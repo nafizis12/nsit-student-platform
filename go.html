@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>NS IT Academy — Redirecting…</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #f4f7f5;
+    color: #1c2b22;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+  }
+  .card {
+    background: #ffffff;
+    border: 1px solid #dfe8e1;
+    border-radius: 16px;
+    padding: 40px 32px;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 8px 30px rgba(20, 60, 35, 0.08);
+  }
+  .brand {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0b6b3a;
+    letter-spacing: 0.3px;
+    margin-bottom: 6px;
+  }
+  .brand span { color: #d8232a; }
+  .tagline { font-size: 13px; color: #6b7d70; margin-bottom: 28px; }
+  .spinner {
+    width: 42px; height: 42px;
+    margin: 0 auto 18px;
+    border: 4px solid #dcebe1;
+    border-top-color: #0b6b3a;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .status { font-size: 16px; font-weight: 600; }
+  .sub { font-size: 13px; color: #6b7d70; margin-top: 8px; line-height: 1.5; }
+  #message { display: none; }
+  #message h1 { font-size: 19px; margin-bottom: 10px; }
+  #message p { font-size: 14px; color: #54665a; line-height: 1.6; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">NS IT <span>Academy</span></div>
+    <div class="tagline">Learn Skills, Build Your Future</div>
+
+    <div id="loading">
+      <div class="spinner" aria-hidden="true"></div>
+      <div class="status">Redirecting…</div>
+      <div class="sub">Please wait a moment.</div>
+    </div>
+
+    <div id="message" role="alert">
+      <h1>This link is not available</h1>
+      <p>The link you opened is invalid, expired, or no longer active.
+         Please contact NS IT Academy for a fresh link.</p>
+    </div>
+  </main>
+
+  <!-- Firebase compat SDK v10 (app + Firestore only, kept minimal for speed) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <!-- window.FIREBASE_CONFIG = { apiKey: ..., authDomain: ..., projectId: ..., ... } -->
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var DEFAULT_COIN_PER_100_CLICKS = 10;
+      var COUNT_TIMEOUT_MS = 3000; // max wait for counting before redirecting anyway
+
+      var redirected = false;
+      var fallbackTimer = null;
+      var knownDirectLink = null;
+
+      function showMessage() {
+        if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('message').style.display = 'block';
+      }
+
+      function redirect(url) {
+        if (redirected || !url) return;
+        redirected = true;
+        if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+        window.location.replace(url);
+      }
+
+      // Only http(s) destinations are ever redirected to.
+      function validHttpUrl(value) {
+        if (typeof value !== 'string' || !value.trim()) return null;
+        try {
+          var u = new URL(value.trim());
+          if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+          return u.href;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+      // Local calendar date as YYYY-MM-DD.
+      function todayString(d) {
+        d = d || new Date();
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+
+      function makeUuid() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return window.crypto.randomUUID();
+        }
+        // RFC 4122 v4 fallback.
+        var bytes = new Uint8Array(16);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(bytes);
+        } else {
+          for (var i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+        }
+        bytes[6] = (bytes[6] & 0x0f) | 0x40;
+        bytes[8] = (bytes[8] & 0x3f) | 0x80;
+        var hex = '';
+        for (var j = 0; j < 16; j++) hex += ('0' + bytes[j].toString(16)).slice(-2);
+        return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) +
+               '-' + hex.slice(16, 20) + '-' + hex.slice(20);
+      }
+
+      var UUID_RE = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+
+      function getVisitorId() {
+        var id = null;
+        try { id = window.localStorage.getItem('nsit_visitor_id'); } catch (e) { /* storage blocked */ }
+        if (!id || !UUID_RE.test(id)) {
+          id = makeUuid();
+          try { window.localStorage.setItem('nsit_visitor_id', id); } catch (e) { /* storage blocked */ }
+        }
+        return id;
+      }
+
+      function num(value) {
+        var n = Number(value);
+        return isFinite(n) ? n : 0;
+      }
+
+      function main() {
+        var params = new URLSearchParams(window.location.search);
+        var studentId = (params.get('s') || '').trim();
+
+        if (!studentId || studentId.length > 128 || studentId.indexOf('/') !== -1) {
+          showMessage();
+          return;
+        }
+
+        if (!window.FIREBASE_CONFIG || typeof firebase === 'undefined') {
+          showMessage();
+          return;
+        }
+
+        var db;
+        try {
+          if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
+          db = firebase.firestore();
+        } catch (e) {
+          showMessage();
+          return;
+        }
+
+        var visitorId = getVisitorId();
+        var today = todayString();
+        var studentRef = db.collection('students').doc(studentId);
+        var visitRef = db.collection('visits').doc(studentId + '_' + visitorId + '_' + today);
+        var settingsRef = db.collection('settings').doc('config');
+
+        // Step 1: fetch the student first so the destination is known even if
+        // counting later fails or times out.
+        studentRef.get().then(function (snap) {
+          if (!snap.exists) { showMessage(); return; }
+          var student = snap.data() || {};
+          var directLink = validHttpUrl(student.directLink);
+          if (student.active !== true || !directLink) { showMessage(); return; }
+
+          knownDirectLink = directLink;
+
+          // Step 2: never make the visitor wait more than ~3s for counting.
+          fallbackTimer = setTimeout(function () { redirect(knownDirectLink); }, COUNT_TIMEOUT_MS);
+
+          // Step 3: count this visit once per visitor per day, atomically.
+          return db.runTransaction(function (tx) {
+            return Promise.all([tx.get(studentRef), tx.get(visitRef), tx.get(settingsRef)])
+              .then(function (results) {
+                var studentSnap = results[0];
+                var visitSnap = results[1];
+                var settingsSnap = results[2];
+
+                if (!studentSnap.exists) return { action: 'message' };
+                var s = studentSnap.data() || {};
+                var link = validHttpUrl(s.directLink);
+                if (s.active !== true || !link) return { action: 'message' };
+
+                // Already counted today for this visitor: redirect, no count.
+                if (visitSnap.exists) return { action: 'redirect', url: link };
+
+                var rate = DEFAULT_COIN_PER_100_CLICKS;
+                if (settingsSnap.exists) {
+                  var configured = Number((settingsSnap.data() || {}).coinPer100Clicks);
+                  if (isFinite(configured) && configured > 0) rate = configured;
+                }
+
+                var oldTotalVisits = num(s.totalVisits);
+                var newTotalVisits = oldTotalVisits + 1;
+
+                // Coins are earned on cumulative visits, so fractional
+                // progress is never lost between visits.
+                var delta = Math.floor(newTotalVisits * rate / 100) -
+                            Math.floor(oldTotalVisits * rate / 100);
+                if (delta < 0) delta = 0; // rate was lowered; never take coins away
+
+                var todayVisits, todayCoins;
+                if (s.todayDate !== today) {
+                  todayVisits = 1;
+                  todayCoins = delta;
+                } else {
+                  todayVisits = num(s.todayVisits) + 1;
+                  todayCoins = num(s.todayCoins) + delta;
+                }
+
+                // weekVisits: map of YYYY-MM-DD -> count, pruned to the
+                // last 7 calendar days (including today).
+                var weekVisits = {};
+                var cutoff = todayString(new Date(Date.now() - 6 * 24 * 60 * 60 * 1000));
+                var oldWeek = (s.weekVisits && typeof s.weekVisits === 'object') ? s.weekVisits : {};
+                Object.keys(oldWeek).forEach(function (date) {
+                  if (date >= cutoff && date <= today) weekVisits[date] = num(oldWeek[date]);
+                });
+                weekVisits[today] = num(weekVisits[today]) + 1;
+
+                tx.set(visitRef, {
+                  studentId: studentId,
+                  visitorId: visitorId,
+                  date: today,
+                  createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+
+                tx.update(studentRef, {
+                  totalVisits: newTotalVisits,
+                  todayVisits: todayVisits,
+                  todayCoins: todayCoins,
+                  todayDate: today,
+                  weekVisits: weekVisits,
+                  coins: num(s.coins) + delta,
+                  totalCoinsEarned: num(s.totalCoinsEarned) + delta
+                });
+
+                return { action: 'redirect', url: link };
+              });
+          }).then(function (result) {
+            if (result && result.action === 'message') {
+              showMessage();
+            } else {
+              redirect((result && result.url) || knownDirectLink);
+            }
+          }).catch(function (err) {
+            // Counting failed (offline, rules, contention…) but the
+            // destination is known: send the visitor there anyway.
+            if (window.console && console.warn) console.warn('Visit counting failed:', err);
+            redirect(knownDirectLink);
+          });
+        }).catch(function (err) {
+          if (window.console && console.warn) console.warn('Student lookup failed:', err);
+          if (knownDirectLink) redirect(knownDirectLink);
+          else showMessage();
+        });
+      }
+
+      main();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>NS IT Student Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --navy:#0f2040; --navy2:#162d57; --navy3:#1e3a5f;
+  --emerald:#059669; --emerald2:#10b981; --emerald-light:#ecfdf5;
+  --gold:#c9970d; --gold2:#f59e0b; --gold-light:#fffbeb;
+  --bg:#f3f6fb; --surface:#ffffff; --surface2:#f8fafc;
+  --text:#0f1e36; --muted:#64748b; --muted2:#94a3b8;
+  --border:#e2e8f0; --border2:#eef2f7;
+  --red:#dc2626; --red-bg:#fef2f2;
+  --shadow:0 4px 24px rgba(15,32,64,.07),0 1px 3px rgba(15,32,64,.06);
+  --shadow-lg:0 12px 40px rgba(15,32,64,.13);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0b1526; --surface:#13233f; --surface2:#162a4a;
+    --text:#e8eef7; --muted:#9db0c9; --muted2:#6b84a3;
+    --border:#243a5e; --border2:#1d3153;
+    --emerald-light:#0a2e22; --gold-light:#2b2103; --red-bg:#2b1111;
+    --shadow:0 4px 24px rgba(0,0,0,.35); --shadow-lg:0 12px 40px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Inter",system-ui,sans-serif;background:var(--bg);color:var(--text);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));-webkit-font-smoothing:antialiased}
+button,[role="button"],select,input{min-height:44px}
+a{color:var(--emerald);text-decoration:none}
+.en{font-family:"Inter",sans-serif}
+.num{font-family:"Inter",sans-serif;font-variant-numeric:tabular-nums}
+
+/* ---------- LOGIN ---------- */
+#loginView{min-height:100dvh;display:flex;flex-direction:column}
+.login-top{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,#0d4d33 130%);color:#fff;padding:28px 20px 64px;position:relative;overflow:hidden}
+.login-top::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.28),transparent 68%)}
+.login-brand{display:flex;align-items:center;gap:12px;max-width:1060px;margin:0 auto;position:relative;z-index:1}
+.logo-mark{width:48px;height:48px;border-radius:13px;background:linear-gradient(135deg,var(--gold2),#d97706);display:grid;place-items:center;font-family:"Inter";font-weight:800;font-size:19px;color:#fff;letter-spacing:-.5px;flex:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.login-brand h1{font-size:20px;margin:0;line-height:1.15}
+.login-brand p{margin:2px 0 0;font-size:13px;color:#b9c8e2}
+.demo-pill{margin-left:auto;background:var(--gold2);color:#231a00;font-weight:700;font-size:12px;padding:6px 12px;border-radius:999px;letter-spacing:.4px;flex:none}
+.login-hero{max-width:1060px;margin:34px auto 0;position:relative;z-index:1}
+.login-hero h2{font-size:clamp(28px,5vw,44px);line-height:1.18;margin:0 0 10px;font-weight:700}
+.login-hero h2 span{color:#fbbf24}
+.login-hero p{color:#c7d4ea;font-size:16px;max-width:560px;margin:0;line-height:1.65}
+.login-wrap{max-width:1060px;width:100%;margin:-36px auto 0;padding:0 20px 40px;display:grid;grid-template-columns:1.05fr .95fr;gap:20px;position:relative;z-index:2}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.login-card{padding:26px}
+.login-card h3{margin:0 0 4px;font-size:20px}
+.login-card .sub{color:var(--muted);font-size:14px;margin:0 0 18px;line-height:1.6}
+.demo-student{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--surface2);border:1.5px solid var(--border);border-radius:14px;padding:14px 16px;cursor:pointer;margin-bottom:12px;font-family:inherit;color:var(--text);transition:border-color .15s,transform .15s}
+.demo-student:hover{border-color:var(--emerald);transform:translateY(-1px)}
+.avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:17px;flex:none;font-family:"Inter"}
+.av1{background:linear-gradient(135deg,#059669,#047857)} .av2{background:linear-gradient(135deg,#1e40af,#1d4ed8)} .av3{background:linear-gradient(135deg,#b45309,#d97706)}
+.demo-student b{font-size:16px;display:block;line-height:1.3}
+.demo-student small{color:var(--muted);font-size:13px}
+.demo-student .go{margin-left:auto;background:var(--navy);color:#fff;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:600;flex:none}
+@media(prefers-color-scheme:dark){.demo-student .go{background:var(--gold2);color:#1c1500}}
+.login-note{font-size:12.5px;color:var(--muted);background:var(--gold-light);border:1px solid #fde68a33;border-radius:10px;padding:10px 12px;line-height:1.6;margin-top:6px}
+@media(prefers-color-scheme:dark){.login-note{border-color:#3a2f08}}
+.feature-card{padding:26px}
+.feature-card h3{margin:0 0 16px;font-size:18px}
+.feat{display:flex;gap:13px;padding:12px 0;border-bottom:1px solid var(--border2)}
+.feat:last-child{border-bottom:0}
+.feat-ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex:none;font-size:19px}
+.feat b{display:block;font-size:15px}
+.feat p{margin:2px 0 0;color:var(--muted);font-size:13.5px;line-height:1.55}
+.login-foot{text-align:center;color:var(--muted);font-size:13px;padding:0 20px 28px;margin-top:auto}
+
+/* ---------- APP SHELL ---------- */
+#appView{display:none}
+.topbar{background:var(--navy);color:#fff;box-shadow:0 4px 18px rgba(15,32,64,.25)}
+.topbar-in{max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px}
+.topbar .logo-mark{width:40px;height:40px;font-size:16px;border-radius:11px}
+.topbar h1{font-size:17px;margin:0;line-height:1.1;white-space:nowrap}
+.topbar .tb-sub{font-size:12px;color:#aebfda}
+.user-chip{margin-left:auto;display:flex;align-items:center;gap:10px}
+.user-chip .avatar{width:38px;height:38px;font-size:15px}
+.user-chip .uc-name{font-size:14px;font-weight:600;line-height:1.2}
+.user-chip .uc-batch{font-size:12px;color:#aebfda}
+.logout-btn{min-height:44px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:10px;padding:8px 14px;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;min-height:40px}
+.logout-btn:hover{background:rgba(255,255,255,.2)}
+.navtabs{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40}
+.navtabs-in{max-width:1120px;margin:0 auto;padding:0 12px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.navtabs-in::-webkit-scrollbar{display:none}
+.tab-btn{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:13px 14px 10px;font-family:inherit;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer;min-height:48px}
+.tab-btn.active{color:var(--navy);border-bottom-color:var(--gold2)}
+@media(prefers-color-scheme:dark){.tab-btn.active{color:#fff}}
+.main{max-width:1120px;margin:0 auto;padding:24px 20px 56px}
+.screen{display:none}.screen.active{display:block}
+.demo-banner{display:flex;gap:10px;align-items:flex-start;background:var(--gold-light);border:1px solid #f59e0b55;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.6;margin-bottom:20px;color:var(--text)}
+.demo-banner b{color:var(--gold)}
+
+/* greeting */
+.greet{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 16px;margin-bottom:18px}
+.greet h2{font-size:clamp(24px,4vw,32px);margin:0;line-height:1.2}
+.greet p{margin:4px 0 0;color:var(--muted);font-size:14.5px;width:100%}
+.batch-badge{background:var(--navy);color:#fff;font-size:13px;font-weight:600;padding:6px 13px;border-radius:999px}
+.batch-badge i{font-style:normal;color:#fbbf24}
+
+/* link card */
+.link-card{background:linear-gradient(120deg,var(--navy) 0%,var(--navy3) 70%,#14532d 140%);color:#fff;border-radius:var(--radius);padding:22px;box-shadow:var(--shadow-lg);margin-bottom:20px}
+.link-card h3{margin:0 0 4px;font-size:17px}
+.link-card p{margin:0 0 14px;color:#b9c8e2;font-size:13.5px;line-height:1.6}
+.link-row{display:flex;gap:10px;flex-wrap:wrap}
+.link-box{flex:1 1 260px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:11px;padding:12px 14px;font-family:"Inter";font-size:13.5px;word-break:break-all;display:flex;align-items:center}
+.copy-btn{background:var(--gold2);color:#231a00;border:0;border-radius:11px;padding:12px 20px;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;min-height:46px}
+.copy-btn:hover{background:#fbbf24}
+.copy-btn.light{background:var(--emerald);color:#fff}
+.copy-btn.light:hover{background:var(--emerald2)}
+
+/* stat grid */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.stat .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:18px;margin-bottom:10px}
+.stat .lbl{font-size:13px;color:var(--muted);font-weight:500}
+.stat .val{font-size:27px;font-weight:700;line-height:1.15;font-family:"Inter"}
+.stat .val small{font-size:14px;color:var(--muted);font-weight:600}
+.stat .sub2{font-size:12.5px;color:var(--muted);margin-top:3px}
+.coin-val{color:var(--gold)}
+.two-col{display:grid;grid-template-columns:1.25fr .75fr;gap:14px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.panel h3{margin:0 0 4px;font-size:17px}
+.panel .p-sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+/* chart */
+.chart{display:flex;align-items:flex-end;gap:8px;height:170px;padding-top:10px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end;min-width:0}
+.bar{width:100%;max-width:44px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,var(--emerald2),var(--emerald));position:relative;min-height:5px}
+.bar.today{background:linear-gradient(180deg,var(--gold2),#d97706)}
+.bar-num{font-size:12px;font-weight:700;font-family:"Inter"}
+.bar-day{font-size:12px;color:var(--muted)}
+.cap-note{margin-top:14px;font-size:13px;color:var(--muted);background:var(--surface2);border-radius:9px;padding:9px 12px;line-height:1.6}
+/* tiers progress */
+.tier-row{padding:13px 0;border-bottom:1px solid var(--border2)}
+.tier-row:last-child{border-bottom:0;padding-bottom:2px}
+.tier-head{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;margin-bottom:7px}
+.tier-head b{font-family:"Inter"}
+.tier-head .taka{color:var(--emerald);font-weight:700}
+.progress{height:10px;background:var(--border2);border-radius:99px;overflow:hidden}
+.progress>div{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold2),var(--emerald2));transition:width .5s}
+.tier-state{font-size:12.5px;color:var(--muted);margin-top:5px}
+.tier-state.done{color:var(--emerald);font-weight:600}
+
+/* leaderboard */
+.seg{display:inline-flex;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:4px;gap:4px;margin-bottom:18px;flex-wrap:wrap}
+.seg button{min-height:44px;border:0;background:transparent;padding:9px 18px;border-radius:9px;font-family:inherit;font-size:14.5px;font-weight:600;color:var(--muted);cursor:pointer;min-height:40px}
+.seg button.on{background:var(--navy);color:#fff}
+.lb-list{display:flex;flex-direction:column;gap:10px}
+.lb-row{display:flex;align-items:center;gap:13px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:13px 16px;box-shadow:var(--shadow)}
+.lb-row.me{border:2px solid var(--gold2);background:var(--gold-light)}
+.rank{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:"Inter";font-weight:800;font-size:15px;background:var(--surface2);border:1px solid var(--border);flex:none;color:var(--muted)}
+.rank.r1{background:linear-gradient(135deg,#fbbf24,#d97706);color:#fff;border:0}
+.rank.r2{background:linear-gradient(135deg,#e2e8f0,#94a3b8);color:#1e293b;border:0}
+.rank.r3{background:linear-gradient(135deg,#f59e0b,#b45309);color:#fff;border:0}
+.lb-row .avatar{width:42px;height:42px;font-size:15px}
+.lb-name{font-weight:600;font-size:15.5px;line-height:1.25}
+.lb-meta{font-size:12.5px;color:var(--muted)}
+.lb-nums{margin-left:auto;text-align:right;flex:none}
+.lb-nums .c1{font-family:"Inter";font-weight:800;font-size:17px}
+.lb-nums .c2{font-size:12px;color:var(--gold);font-weight:600}
+.me-tag{background:var(--gold2);color:#231a00;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+
+/* wallet */
+.wallet-hero{background:linear-gradient(120deg,#7c5a02,#b45309 45%,var(--navy) 130%);color:#fff;border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-lg);margin-bottom:20px;position:relative;overflow:hidden}
+.wallet-hero .lbl{font-size:14px;color:#fde68a}
+.wallet-hero .big{font-size:44px;font-weight:800;font-family:"Inter";line-height:1.1}
+.wallet-hero .big small{font-size:17px;font-weight:600;color:#fde68a}
+.wallet-hero p{margin:8px 0 0;color:#e7edf7;font-size:13.5px;line-height:1.65;max-width:520px}
+.fee-strip{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.fee-chip{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 13px;font-size:13.5px}
+.fee-chip b{font-family:"Inter"}
+.tier-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.tier-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.tier-card.pop{border-color:var(--gold2)}
+.tier-card .tc-coin{font-family:"Inter";font-weight:800;font-size:24px}
+.tier-card .tc-coin small{font-size:13px;color:var(--gold);font-weight:700}
+.tier-card .tc-off{font-size:26px;font-weight:700;color:var(--emerald);margin:4px 0 2px}
+.tier-card .tc-off small{font-size:14px;color:var(--muted);font-weight:500}
+.tier-card .tc-pay{font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.55}
+.redeem-btn{margin-top:auto;background:var(--emerald);color:#fff;border:0;border-radius:11px;padding:12px;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;min-height:46px;width:100%}
+.redeem-btn:hover{background:#047857}
+.redeem-btn:disabled{background:var(--border);color:var(--muted);cursor:not-allowed}
+.pop-tag{align-self:flex-start;background:var(--gold2);color:#231a00;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;margin-bottom:10px}
+.hist-row{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--border2)}
+.hist-row:last-child{border-bottom:0}
+.hist-ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:16px;flex:none}
+.hist-ic.plus{background:var(--emerald-light)} .hist-ic.minus{background:var(--gold-light)}
+.hist-row b{font-size:14.5px;display:block;line-height:1.35}
+.hist-row small{color:var(--muted);font-size:12.5px}
+.hist-amt{margin-left:auto;font-family:"Inter";font-weight:700;font-size:15px;flex:none}
+.hist-amt.plus{color:var(--emerald)} .hist-amt.minus{color:var(--gold)}
+.no-withdraw{display:flex;gap:12px;background:var(--red-bg);border:1px solid #dc262633;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.65;margin-bottom:20px}
+.no-withdraw b{color:var(--red)}
+
+/* sell */
+.sell-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.how .step{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.step .n{width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-family:"Inter";font-weight:800;font-size:14px;margin-bottom:10px}
+.step b{font-size:15px;display:block;margin-bottom:4px}
+.step p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.6}
+
+/* rules */
+.rule{display:flex;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:11px;box-shadow:var(--shadow);align-items:flex-start}
+.rule .x{width:38px;height:38px;border-radius:10px;background:var(--red-bg);display:grid;place-items:center;font-size:17px;flex:none}
+.rule b{font-size:15.5px;display:block}
+.rule p{margin:3px 0 0;color:var(--muted);font-size:13.5px;line-height:1.6}
+.penalty{background:linear-gradient(120deg,#7f1d1d,#991b1b);color:#fff;border-radius:var(--radius);padding:20px 22px;margin-top:18px;box-shadow:var(--shadow-lg)}
+.penalty h3{margin:0 0 6px;font-size:18px}
+.penalty p{margin:0;color:#fecaca;font-size:14.5px;line-height:1.7}
+.rate-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+.rate-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center;box-shadow:var(--shadow)}
+.rate-card .rv{font-family:"Inter";font-weight:800;font-size:22px;color:var(--navy)}
+@media(prefers-color-scheme:dark){.rate-card .rv{color:#fff}}
+.rate-card .rl{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.5}
+.sec-title{font-size:21px;margin:0 0 6px}
+.sec-sub{color:var(--muted);font-size:14.5px;margin:0 0 20px;line-height:1.65}
+
+/* modal + toast */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(8,17,36,.62);z-index:100;align-items:center;justify-content:center;padding:20px}
+.modal-bg.open{display:flex}
+.modal{background:var(--surface);border-radius:20px;max-width:420px;width:100%;padding:30px 26px;text-align:center;box-shadow:var(--shadow-lg)}
+.modal .ok{width:66px;height:66px;border-radius:50%;background:var(--emerald-light);display:grid;place-items:center;font-size:32px;margin:0 auto 14px}
+.modal h3{margin:0 0 8px;font-size:21px}
+.modal p{color:var(--muted);font-size:14.5px;line-height:1.7;margin:0 0 20px}
+.modal p b{color:var(--text)}
+.modal button{background:var(--navy);color:#fff;border:0;border-radius:11px;padding:12px 26px;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;min-height:46px;width:100%}
+@media(prefers-color-scheme:dark){.modal button{background:var(--gold2);color:#1c1500}}
+#toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 22px);background:var(--navy);color:#fff;padding:12px 22px;border-radius:12px;font-size:14.5px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:200;box-shadow:var(--shadow-lg);max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:860px){
+  .login-wrap{grid-template-columns:1fr}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .two-col{grid-template-columns:1fr}
+  .tier-cards{grid-template-columns:1fr}
+  .sell-grid{grid-template-columns:1fr}
+  .how{grid-template-columns:1fr}
+  .rate-cards{grid-template-columns:1fr}
+  .user-chip .uc-txt{display:none}
+  .navtabs-in{flex-wrap:wrap;overflow-x:visible;padding:0 6px}
+  .tab-btn{flex:1 1 28%;text-align:center;padding:11px 6px 8px;font-size:14px;white-space:nowrap}
+  .topbar-in{padding:12px 14px;gap:10px}
+  .topbar .demo-pill{display:none}
+  .user-chip{gap:8px}
+  .main{padding:20px 14px 48px}
+  .wallet-hero .big{font-size:36px}
+}
+
+/* ===== PREMIUM + MOBILE POLISH ===== */
+.topbar{position:sticky;top:0;z-index:60;background:linear-gradient(120deg,#0b1a36,#12294f 60%,#0d3b2a 140%)}
+.navtabs{top:64px}
+.screen.active{animation:fadeUp .35s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.stat,.panel,.tier-card,.lb-row,.rule,.step{transition:transform .18s ease,box-shadow .18s ease}
+.stat:hover,.tier-card:hover,.lb-row:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(15,32,64,.13)}
+.stat .ic{width:44px;height:44px;border-radius:13px;font-size:20px}
+.bar{transition:height .6s cubic-bezier(.22,1,.36,1);box-shadow:inset 0 -8px 14px rgba(0,0,0,.12)}
+.progress>div{transition:width .7s cubic-bezier(.22,1,.36,1)}
+.copy-btn,.redeem-btn,.demo-student,.tab-btn{-webkit-tap-highlight-color:transparent}
+.copy-btn:active,.redeem-btn:active{transform:scale(.97)}
+
+/* dashboard hero */
+.hero{position:relative;overflow:hidden;border-radius:22px;color:#fff;padding:24px;margin-bottom:16px;background:linear-gradient(125deg,#0b1a36 0%,#16305c 52%,#065f46 125%);box-shadow:0 18px 44px rgba(11,26,54,.32)}
+.hero::before{content:"";position:absolute;right:-70px;top:-90px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.34),transparent 68%)}
+.hero::after{content:"";position:absolute;left:-40px;bottom:-110px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,.30),transparent 68%)}
+.hero-in{position:relative;z-index:1}
+.hero-top{display:flex;align-items:center;gap:14px}
+.hero .avatar{width:58px;height:58px;font-size:21px;border:2.5px solid rgba(251,191,36,.85);box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.hero h2{margin:0;font-size:clamp(20px,4.5vw,27px);line-height:1.25}
+.hero .h-sub{color:#b9c8e2;font-size:13.5px;margin-top:2px}
+.hero-badge{margin-left:auto;background:rgba(245,158,11,.16);border:1px solid rgba(251,191,36,.55);color:#fcd34d;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:999px;white-space:nowrap}
+.hero-stats{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px;margin-top:20px}
+.hstat{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px 16px;backdrop-filter:blur(4px)}
+.hstat .hl{font-size:12.5px;color:#b9c8e2;font-weight:600}
+.hstat .hv{font-family:"Inter";font-weight:800;font-size:clamp(22px,5vw,32px);line-height:1.15}
+.hstat.coin .hv{color:#fbbf24}
+.hstat .hs{font-size:12px;color:#9fb4d4}
+.hero-progress{margin-top:16px}
+.hero-progress .hp-head{display:flex;justify-content:space-between;font-size:12.5px;color:#c7d4ea;margin-bottom:7px;gap:10px}
+.hero-progress .progress{background:rgba(255,255,255,.16);height:11px}
+.tier-marks{display:flex;justify-content:space-between;font-size:11px;color:#9fb4d4;margin-top:6px;font-family:"Inter"}
+
+/* top3 preview */
+.top3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.t3{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 12px;text-align:center;box-shadow:var(--shadow);position:relative}
+.t3.first{border:2px solid var(--gold2);background:var(--gold-light)}
+.t3 .avatar{width:50px;height:50px;font-size:17px;margin:0 auto 8px}
+.t3 .medal{font-size:22px;line-height:1}
+.t3 b{display:block;font-size:14.5px;line-height:1.3}
+.t3 .t3c{font-family:"Inter";font-weight:800;font-size:16px;margin-top:3px}
+.t3 small{color:var(--muted);font-size:12px}
+.view-all{margin-top:14px;width:100%;background:var(--navy);color:#fff;border:0;border-radius:12px;padding:13px;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;min-height:48px}
+@media(prefers-color-scheme:dark){.view-all{background:var(--gold2);color:#1c1500}}
+
+/* bottom nav (mobile) */
+.bottomnav{display:none}
+@media(max-width:860px){
+  .navtabs{display:none}
+  .main{padding:16px 14px 110px}
+  .topbar-in{padding:10px 14px}
+  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:80;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -8px 28px rgba(15,32,64,.14);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+  .bn-btn{flex:1;background:none;border:0;font-family:inherit;color:var(--muted);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 5px;border-radius:12px;cursor:pointer;min-height:52px;-webkit-tap-highlight-color:transparent}
+  .bn-btn .bn-ic{font-size:20px;line-height:1}
+  .bn-btn.active{color:var(--navy);background:var(--gold-light)}
+  @media(prefers-color-scheme:dark){.bn-btn.active{color:#fcd34d}}
+  #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  .hero{padding:20px 16px;border-radius:20px}
+  .hero-stats{grid-template-columns:1fr 1fr}
+  .hstat.coin{grid-column:1/-1}
+  .stat-grid{gap:10px}
+  .stat{padding:15px}
+  .stat .val{font-size:23px}
+  .link-card,.wallet-hero{padding:18px 16px}
+  .link-row{flex-direction:column}
+  .copy-btn{width:100%}
+  .demo-student{padding:14px}
+  .login-top{padding:22px 16px 56px}
+  .login-wrap{padding:0 14px 32px}
+  .login-card,.feature-card{padding:20px 16px}
+  .lb-row{padding:12px}
+  .lb-nums .c1{font-size:15px}
+  .seg{display:flex;width:100%}
+  .seg button{flex:1;padding:9px 8px;font-size:13.5px}
+  .chart{gap:5px}
+  .bar-num{font-size:11px}
+}
+@media(max-width:380px){
+  .top3{gap:8px}.t3{padding:13px 6px}.t3 b{font-size:13px}
+  .hero-badge{display:none}
+  .topbar h1{font-size:15px}
+}
+
+/* ===== PREMIUM UI PASS ===== */
+:root{--radius:20px;--shadow:0 6px 28px rgba(15,32,64,.08),0 1px 4px rgba(15,32,64,.05);--shadow-lg:0 20px 50px rgba(15,32,64,.16)}
+body{letter-spacing:-.01em;background:radial-gradient(900px 420px at 85% -80px,rgba(16,185,129,.10),transparent 60%),radial-gradient(700px 380px at -10% 0,rgba(245,158,11,.10),transparent 55%),var(--bg)}
+h1,h2,h3{letter-spacing:-.02em}
+.login-top{background:linear-gradient(135deg,#081630 0%,#12294f 48%,#064e3b 125%)}
+.login-top::before{content:"";position:absolute;left:-80px;bottom:-130px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,.30),transparent 68%)}
+.login-hero h2{font-weight:800}
+.card{border-radius:22px}
+.login-card,.feature-card{box-shadow:0 24px 60px rgba(8,22,48,.18)}
+.demo-student{border-radius:16px}
+.demo-student:hover{box-shadow:0 12px 30px rgba(15,32,64,.12)}
+.topbar{background:linear-gradient(120deg,#081630,#12294f 58%,#064e3b 140%);backdrop-filter:blur(8px)}
+.navtabs{background:rgba(255,255,255,.82);backdrop-filter:blur(12px)}
+@media(prefers-color-scheme:dark){.navtabs{background:rgba(19,35,63,.85)}}
+.tab-btn{transition:color .2s}
+.hero{border-radius:26px;background:linear-gradient(125deg,#081630 0%,#16305c 50%,#065f46 128%);box-shadow:0 24px 56px rgba(8,22,48,.38)}
+.hstat{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.20);backdrop-filter:blur(10px);border-radius:18px}
+.stat,.panel,.tier-card,.lb-row,.rule,.step,.t3{border-radius:20px}
+.stat{position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--emerald2),var(--gold2));opacity:.85}
+.stat .val{font-weight:800}
+.link-card{border-radius:24px;background:linear-gradient(120deg,#0b1f42,#1e3a5f 62%,#065f46 140%)}
+.link-box{background:rgba(255,255,255,.12);backdrop-filter:blur(8px);border-radius:14px}
+.copy-btn,.redeem-btn,.view-all{border-radius:14px;box-shadow:0 10px 24px rgba(245,158,11,.28);transition:transform .15s,box-shadow .15s,background .15s}
+.redeem-btn{box-shadow:0 10px 24px rgba(5,150,105,.28)}
+.copy-btn:hover,.redeem-btn:hover,.view-all:hover{transform:translateY(-1px)}
+.bar{border-radius:9px 9px 4px 4px;background:linear-gradient(180deg,#34d399,#059669)}
+.bar.today{background:linear-gradient(180deg,#fbbf24,#d97706)}
+.wallet-hero{border-radius:24px;background:linear-gradient(120deg,#713f12,#b45309 42%,#0f2040 135%)}
+.tier-card.pop{box-shadow:0 18px 44px rgba(245,158,11,.20)}
+.lb-row.me{box-shadow:0 14px 36px rgba(245,158,11,.18)}
+.seg{border-radius:14px;box-shadow:var(--shadow)}
+.modal{border-radius:26px}
+.bottomnav{background:rgba(255,255,255,.92);backdrop-filter:blur(14px)}
+@media(prefers-color-scheme:dark){.bottomnav{background:rgba(19,35,63,.92)}}
+.bn-btn{transition:background .2s,color .2s}
+.demo-banner{border-radius:16px}
+.sec-title{font-weight:800}
+
+/* link + visits dashboard */
+.share-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.share-btn{flex:1 1 100px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;border-radius:11px;padding:12px 10px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;min-height:46px}
+.share-btn:hover{background:rgba(255,255,255,.2)}
+.share-btn:active{transform:scale(.97)}
+.link-main{display:flex;gap:16px;align-items:stretch}
+.link-main .link-grow{flex:1;min-width:0}
+.qr-box{flex:0 0 104px;background:#fff;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;color:#0b1a36;font-size:11px;font-weight:700;text-align:center}
+.qr-grid{width:64px;height:64px;background:repeating-conic-gradient(#0b1a36 0% 25%,#fff 0% 50%) 0 0/16px 16px;border:4px solid #0b1a36;border-radius:4px}
+.visit-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+.visit-row:last-child{border-bottom:0}
+.visit-ic{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;flex:0 0 40px}
+.visit-row b{font-size:14.5px;display:block}
+.visit-row small{color:var(--muted);font-size:12.5px}
+.visit-n{margin-left:auto;font-weight:800;font-size:16px;text-align:right}
+.visit-n small{display:block;color:var(--muted);font-weight:600;font-size:11.5px}
+.up{color:#059669;font-weight:700}.down{color:#dc2626;font-weight:700}
+@media(max-width:860px){.qr-box{display:none}.share-btn{flex:1 1 30%}}
+
+/* ===== PROFESSIONAL SaaS PASS ===== */
+:root{--sp1:4px;--sp2:8px;--sp3:12px;--sp4:16px;--sp5:24px;--sp6:32px;--r-sm:10px;--r-md:14px;--r-lg:20px;--ring:0 0 0 3px rgba(16,185,129,.35)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:none;box-shadow:var(--ring)}
+::selection{background:rgba(245,158,11,.35)}
+
+/* split login (desktop) */
+@media(min-width:1024px){
+  #loginView{display:grid;grid-template-columns:1.05fr .95fr;min-height:100dvh}
+  .login-top{display:flex;flex-direction:column;justify-content:center;padding:56px 64px}
+  .login-brand,.login-hero{max-width:560px;margin-left:0;margin-right:0;width:100%}
+  .login-hero{margin-top:56px}
+  .login-hero h2{font-size:52px}
+  .login-wrap{grid-template-columns:1fr;align-content:center;margin:0;padding:48px 56px;max-width:640px;width:100%;justify-self:center}
+  .login-foot{grid-column:1/-1}
+}
+
+/* sidebar shell (desktop) */
+.sidebar{display:none}
+@media(min-width:1024px){
+  .sidebar{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;width:264px;z-index:70;background:linear-gradient(180deg,#081630,#0d2247 60%,#0a2e22 140%);color:#fff;padding:22px 16px 18px;box-shadow:8px 0 32px rgba(8,22,48,.18)}
+  #appView .topbar,#appView .main{margin-left:264px}
+  .navtabs{display:none}
+  .topbar .logo-mark,.topbar h1,.topbar .tb-sub,.topbar .demo-pill{display:none}
+  .main{max-width:1180px}
+}
+.side-brand{display:flex;align-items:center;gap:11px;padding:2px 6px 18px;border-bottom:1px solid rgba(255,255,255,.12)}
+.side-brand b{display:block;font-size:15.5px;line-height:1.2}
+.side-brand small{color:#9fb4d4;font-size:12px}
+.side-brand .demo-pill{margin-left:auto;font-size:10.5px;padding:4px 9px}
+.side-label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#7d94b8;margin:20px 10px 8px}
+.side-nav{display:flex;flex-direction:column;gap:4px}
+.side-btn{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:0;color:#c7d4ea;font-family:inherit;font-size:15px;font-weight:600;text-align:left;padding:12px 14px;border-radius:12px;cursor:pointer;transition:background .18s,color .18s,transform .18s}
+.side-btn .sb-ic{font-size:18px;width:24px;text-align:center}
+.side-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+.side-btn.active{background:linear-gradient(90deg,rgba(16,185,129,.28),rgba(245,158,11,.18));color:#fff;box-shadow:inset 3px 0 0 var(--gold2)}
+.side-coin{margin-top:auto;background:rgba(245,158,11,.12);border:1px solid rgba(251,191,36,.4);border-radius:16px;padding:16px}
+.sc-lbl{font-size:12.5px;color:#fcd34d;font-weight:700}
+.sc-val{font-size:30px;font-weight:800;color:#fbbf24;line-height:1.15}
+.sc-btn{margin-top:10px;width:100%;background:var(--gold2);color:#231a00;border:0;border-radius:10px;padding:11px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:transform .15s,background .15s}
+.sc-btn:hover{background:#fbbf24;transform:translateY(-1px)}
+.side-profile{display:flex;align-items:center;gap:11px;margin-top:16px;padding:14px 6px 0;border-top:1px solid rgba(255,255,255,.12)}
+.side-profile .avatar{width:42px;height:42px;font-size:15px}
+.sp-txt{min-width:0}.sp-txt b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-txt small{color:#9fb4d4;font-size:12px}
+.sp-logout{margin-left:auto;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;width:40px;height:40px;border-radius:10px;cursor:pointer;font-size:16px}
+.sp-logout:hover{background:rgba(220,38,38,.35)}
+
+/* header tools */
+.head-tools{display:flex;align-items:center;gap:14px;flex:1;min-width:0}
+.page-title{font-size:19px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.head-search{margin-left:auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:0 14px;min-height:44px}
+.head-search input{background:transparent;border:0;color:#fff;font-family:inherit;font-size:14px;width:190px;min-height:40px}
+.head-search input::placeholder{color:#9fb4d4}
+.head-search input:focus{box-shadow:none}
+.bell-btn{position:relative;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;width:44px;height:44px;border-radius:12px;cursor:pointer;font-size:18px;flex:none}
+.bell-dot{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--gold2);border:2px solid #12294f}
+@media(max-width:1023px){.head-search{display:none}.page-title{display:none}}
+@media(max-width:860px){.bell-btn{display:none}}
+
+/* KPI sparkline + chart gridlines */
+.spark{margin-top:10px;height:30px}
+.spark svg{width:100%;height:30px;display:block}
+.chart{background:repeating-linear-gradient(180deg,transparent 0,transparent 41px,var(--border2) 41px,var(--border2) 42px);border-bottom:2px solid var(--border);border-radius:6px;padding-left:6px;padding-right:6px}
+.bar-col{cursor:default}
+.bar-col:hover .bar{filter:brightness(1.12)}
+
+/* professional lists */
+.lb-row{transition:transform .18s,box-shadow .18s,border-color .18s}
+.lb-row:hover{border-color:#cbd5e1}
+.hist-row,.visit-row{border-radius:10px;padding-left:8px;padding-right:8px;transition:background .15s}
+.hist-row:hover,.visit-row:hover{background:var(--surface2)}
+.rank{box-shadow:0 2px 8px rgba(15,32,64,.12)}
+
+/* toast + modal polish */
+#toast{border:1px solid rgba(251,191,36,.45);backdrop-filter:blur(8px)}
+.modal-bg{backdrop-filter:blur(4px)}
+.modal{animation:fadeUp .3s ease both}
+.demo-student:active{transform:scale(.99)}
+
+/* ===== DAILY LEADERBOARD + EASY DASHBOARD ===== */
+.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 16px}
+.qa-btn{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);font-family:inherit;cursor:pointer;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13.5px;font-weight:700;color:var(--text);padding:10px 4px;-webkit-tap-highlight-color:transparent;transition:transform .15s,box-shadow .15s}
+.qa-btn:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(15,32,64,.13)}
+.qa-btn:active{transform:scale(.97)}
+.qa-btn .qa-ic{font-size:22px;line-height:1}
+.qa-btn.primary{background:linear-gradient(120deg,#f59e0b,#d97706);color:#fff;border:0;box-shadow:0 10px 24px rgba(245,158,11,.32)}
+.hero-meta{margin-top:14px;font-size:13px;color:#b9c8e2;display:flex;flex-wrap:wrap;gap:6px 18px}
+.hero-meta b{color:#fff;font-family:"Inter"}
+.seg-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.seg-row .seg{margin-bottom:0}
+.lb-row .c1 .coin-plus{color:var(--gold)}
+.today-list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.today-row{display:flex;align-items:center;gap:12px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:10px 14px;min-height:56px}
+.today-row.me{border:2px solid var(--gold2);background:var(--gold-light)}
+.today-row .avatar{width:38px;height:38px;font-size:14px}
+.today-row .rank{width:34px;height:34px;font-size:14px}
+.today-nums{margin-left:auto;text-align:right;flex:none}
+.today-nums .tc{font-family:"Inter";font-weight:800;font-size:17px;color:var(--gold)}
+.today-nums .tv{font-size:12px;color:var(--muted)}
+@media(max-width:860px){
+  .hero-stats{grid-template-columns:repeat(3,1fr);gap:8px}
+  .hstat{padding:12px 10px}
+  .hstat.coin{grid-column:auto}
+  .hstat .hl{font-size:11px}
+  .hstat .hv{font-size:21px}
+  .hstat .hs{font-size:11px}
+  .quick-actions{gap:8px}
+  .qa-btn{min-height:64px;font-size:12px;border-radius:14px}
+  .seg-row .seg{flex:1 1 100%}
+}
+
+/* ===== Real app additions ===== */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px}
+.field input{width:100%;border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;font-family:inherit;font-size:15px;background:var(--surface2);color:var(--text)}
+.field input:focus{outline:none;border-color:var(--emerald);box-shadow:var(--ring)}
+.login-btn{width:100%;background:linear-gradient(120deg,var(--emerald),#047857);color:#fff;border:0;border-radius:12px;padding:14px;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 10px 24px rgba(5,150,105,.28)}
+.login-btn:hover{background:#047857}
+.login-btn:disabled{background:var(--border);color:var(--muted);cursor:not-allowed;box-shadow:none}
+.form-error{display:none;background:var(--red-bg);border:1px solid #dc262655;color:var(--red);border-radius:10px;padding:11px 13px;font-size:14px;line-height:1.55;margin-bottom:14px}
+.form-error.show{display:block}
+.state-view{min-height:100dvh;display:none;align-items:center;justify-content:center;padding:24px}
+.state-card{max-width:460px;width:100%;padding:34px 28px;text-align:center}
+.state-card .state-ic{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;font-size:34px;margin:0 auto 16px;background:var(--gold-light)}
+.state-card h2{margin:0 0 8px;font-size:22px}
+.state-card p{color:var(--muted);font-size:14.5px;line-height:1.7;margin:0 0 20px}
+.state-card .login-btn{max-width:280px}
+.spinner{width:44px;height:44px;border-radius:50%;border:4px solid var(--border);border-top-color:var(--emerald);margin:0 auto 16px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty-note{color:var(--muted);font-size:14px;line-height:1.65;margin:6px 0;padding:14px;background:var(--surface2);border:1px dashed var(--border);border-radius:12px;text-align:center}
+.refresh-btn{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:9px 16px;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;min-height:44px}
+.refresh-btn:hover{border-color:var(--emerald)}
+.refresh-btn:disabled{color:var(--muted);cursor:not-allowed}
+.lb-head{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px}
+.lb-head .refresh-btn{margin-left:auto}
+.modal .modal-actions{display:flex;gap:10px}
+.modal .modal-actions button{flex:1}
+.modal button.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.modal button:disabled{opacity:.55;cursor:not-allowed}
+.share-row.light .share-btn{border-color:var(--border);background:var(--surface2);color:var(--text)}
+.share-row.light .share-btn:hover{background:var(--emerald-light)}
+.share-btn:disabled{opacity:.5;cursor:not-allowed}
+</style>
+</head>
+<body>
+
+<!-- ================= LOADING / SETUP / BLOCKED ================= -->
+<div class="state-view" id="loadingView" style="display:flex">
+  <div class="card state-card"><div class="spinner"></div><h2>NS IT Student Platform</h2><p>Loading…</p></div>
+</div>
+
+<div class="state-view" id="setupView">
+  <div class="card state-card">
+    <div class="state-ic">⚙️</div>
+    <h2>Setup Not Complete</h2>
+    <p>The platform configuration (<b>config.js</b>) is missing or incomplete. Please contact the NS IT Academy admin.</p>
+  </div>
+</div>
+
+<div class="state-view" id="blockedView">
+  <div class="card state-card">
+    <div class="state-ic">⛔</div>
+    <h2 id="blockedTitle">Account Blocked</h2>
+    <p id="blockedText">Your account is currently inactive. Please contact the NS IT Academy admin.</p>
+    <button class="login-btn" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<!-- ================= LOGIN ================= -->
+<div id="loginView" style="display:none">
+  <div class="login-top">
+    <div class="login-brand">
+      <div class="logo-mark">NS</div>
+      <div><h1>NS IT Academy</h1><p>Student Platform • Sreenagar, Munshiganj</p></div>
+    </div>
+    <div class="login-hero">
+      <h2>Learn, Share,<br><span>Earn Coins, Cut Your Course Fee</span></h2>
+      <p>Exclusively for NS IT Academy students. Share your own link, earn coins from clicks — and use those coins for a discount on your course fee.</p>
+    </div>
+  </div>
+
+  <div class="login-wrap">
+    <div class="card login-card">
+      <h3>Student Login</h3>
+      <p class="sub">Log in with the email and password given by the admin. There is no sign-up — accounts are created by the admin only.</p>
+      <div class="form-error" id="loginError"></div>
+      <form id="loginForm">
+        <div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+        <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password" required></div>
+        <button class="login-btn" id="loginBtn" type="submit">Login →</button>
+      </form>
+      <div class="login-note">🔒 This platform is fully private — outsiders cannot open an account. Each batch has a maximum of 10 students, added by the admin.</div>
+    </div>
+
+    <div class="card feature-card">
+      <h3>What Is Inside This Platform</h3>
+      <div class="feat"><div class="feat-ic" style="background:var(--emerald-light)">🔗</div><div><b>Your Own Direct Link</b><p>Every student gets a separate link — copy it, share it with your content, and clicks start counting.</p></div></div>
+      <div class="feat"><div class="feat-ic" style="background:var(--gold-light)">🪙</div><div><b>Coins From Clicks</b><p><span class="rate-text">10 coins for every 100 unique clicks</span>. No daily limit — every unique visit counts.</p></div></div>
+      <div class="feat"><div class="feat-ic" style="background:#eff6ff">🏆</div><div><b>Batch Leaderboard</b><p>See who is leading among the students in your batch — live ranking, plus an all-batch ranking.</p></div></div>
+      <div class="feat"><div class="feat-ic" style="background:#fdf2f8">🎓</div><div><b>Course Fee Discount</b><p>Coins work only as a discount on your own course fee.</p></div></div>
+    </div>
+  </div>
+  <div class="login-foot">NS IT Academy — Student Platform • Coins have no cash value</div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="appView">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-brand"><div class="logo-mark">NS</div><div><b>NS IT Academy</b><small>Student Platform</small></div></div>
+    <div class="side-label">Menu</div>
+    <nav class="side-nav">
+      <button class="side-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><span class="sb-ic">📊</span>Dashboard</button>
+      <button class="side-btn" data-tab="leaderboard" onclick="switchTab('leaderboard')"><span class="sb-ic">🏆</span>Leaderboard</button>
+      <button class="side-btn" data-tab="wallet" onclick="switchTab('wallet')"><span class="sb-ic">🪙</span>Coin Wallet</button>
+      <button class="side-btn" data-tab="sell" onclick="switchTab('sell')"><span class="sb-ic">🎓</span>Course Sell</button>
+      <button class="side-btn" data-tab="rules" onclick="switchTab('rules')"><span class="sb-ic">📜</span>Rules</button>
+    </nav>
+    <div class="side-coin"><div class="sc-lbl">🪙 Coin Balance</div><div class="sc-val num" id="sideCoins">0</div><button class="sc-btn" onclick="switchTab('wallet')">Redeem Coins →</button></div>
+    <div class="side-profile">
+      <span class="avatar av1" id="sideAvatar">?</span>
+      <div class="sp-txt"><b id="sideName">Student</b><small id="sideBatch">—</small></div>
+      <button class="sp-logout" onclick="logout()" title="Logout">⏻</button>
+    </div>
+  </aside>
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="logo-mark">NS</div>
+      <div><h1>NS IT Academy</h1><div class="tb-sub">Student Platform</div></div>
+      <div class="head-tools"><div class="page-title" id="pageTitle">Dashboard</div></div>
+      <div class="user-chip">
+        <span class="avatar av1" id="chipAvatar">?</span>
+        <span class="uc-txt"><div class="uc-name" id="chipName">Student</div><div class="uc-batch" id="chipBatch">—</div></span>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="navtabs"><div class="navtabs-in" id="tabBar">
+    <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 Dashboard</button>
+    <button class="tab-btn" data-tab="leaderboard" onclick="switchTab('leaderboard')">🏆 Leaderboard</button>
+    <button class="tab-btn" data-tab="wallet" onclick="switchTab('wallet')">🪙 Coin Wallet</button>
+    <button class="tab-btn" data-tab="sell" onclick="switchTab('sell')">🎓 Course Sell</button>
+    <button class="tab-btn" data-tab="rules" onclick="switchTab('rules')">📜 Rules</button>
+  </div></nav>
+
+  <main class="main">
+    <!-- DASHBOARD -->
+    <section class="screen active" id="screen-dashboard">
+      <div class="hero"><div class="hero-in">
+        <div class="hero-top">
+          <span class="avatar av1" id="heroAvatar">?</span>
+          <div><h2 id="greetName">Welcome back 👋</h2><div class="h-sub" id="heroSub">—</div></div>
+          <span class="hero-badge" id="heroBadge">⭐ Student</span>
+        </div>
+        <div class="hero-stats">
+          <div class="hstat"><div class="hl">👀 Today's Visits</div><div class="hv num" id="heroToday">0</div><div class="hs" id="heroVsYday">vs yesterday</div></div>
+          <div class="hstat coin"><div class="hl">🪙 Coins Earned Today</div><div class="hv num" id="heroCoinsToday">+0</div><div class="hs" id="heroRate">100 visits = 10 coins</div></div>
+          <div class="hstat"><div class="hl">👛 Coin Balance</div><div class="hv num" id="heroCoins">0</div><div class="hs">For course fee discount</div></div>
+        </div>
+        <div class="hero-meta"><span>📈 Total visits: <b class="num" id="heroTotal">0</b></span><span>🏆 Batch rank: <b class="num" id="heroRank">–</b> <span id="heroRankOf"></span></span><span>📅 Today's rank: <b class="num" id="heroTodayRank">–</b> <span id="heroTodayRankOf"></span></span></div>
+      </div></div>
+
+      <div class="quick-actions">
+        <button class="qa-btn primary" onclick="copyText(myDirectLink(),'Direct link copied ✓')"><span class="qa-ic">📋</span>Copy Link</button>
+        <button class="qa-btn" onclick="shareLink('WhatsApp',myDirectLink())"><span class="qa-ic">🔗</span>Share</button>
+        <button class="qa-btn" onclick="openTodayLb()"><span class="qa-ic">🏆</span>Leaderboard</button>
+        <button class="qa-btn" onclick="switchTab('wallet')"><span class="qa-ic">🪙</span>Wallet</button>
+      </div>
+
+      <div class="link-card">
+        <h3>🔗 My Direct Link</h3>
+        <p>This link is yours — share it with your posts, videos or profile. Every visit counts on your dashboard.</p>
+        <div class="link-row">
+          <div class="link-box" id="myLink">—</div>
+          <button class="copy-btn" onclick="copyText(myDirectLink(),'Direct link copied ✓')">📋 Copy Link</button>
+        </div>
+        <div class="share-row">
+          <button class="share-btn" onclick="shareLink('WhatsApp',myDirectLink())">💬 WhatsApp</button>
+          <button class="share-btn" onclick="shareLink('Facebook',myDirectLink())">📘 Facebook</button>
+          <button class="share-btn" onclick="shareLink('Telegram',myDirectLink())">✈️ Telegram</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <h3>📊 Visits — Last 7 Days</h3>
+          <p class="p-sub">Daily unique visits — the orange bar is today</p>
+          <div class="chart" id="weekChart"></div>
+          <div class="cap-note">ℹ️ <b>No daily limit</b> — every unique visit counts. The same visitor counts once per day.</div>
+        </div>
+        <div class="panel">
+          <h3>🧾 Recent Coin History</h3>
+          <p class="p-sub">Your latest coin transactions</p>
+          <div id="recentHistory"></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:14px">
+        <h3>🪙 Today's Top Earners</h3>
+        <p class="p-sub">Who earned the most coins today in your batch</p>
+        <div class="today-list" id="todayTop"></div>
+        <button class="view-all" onclick="openTodayLb()">View Today's Full Leaderboard →</button>
+      </div>
+    </section>
+
+    <!-- LEADERBOARD -->
+    <section class="screen" id="screen-leaderboard">
+      <div class="lb-head">
+        <div>
+          <h2 class="sec-title">🏆 Leaderboard</h2>
+          <p class="sec-sub" id="lbSub" style="margin-bottom:0">Today's ranking — who earned the most coins today.</p>
+        </div>
+        <button class="refresh-btn" id="lbRefresh" onclick="refreshStudents()">↻ Refresh</button>
+      </div>
+      <div style="height:18px"></div>
+      <div class="seg-row">
+        <div class="seg">
+          <button class="on" id="segToday" onclick="setLbPeriod('today')">📅 Today</button>
+          <button id="segAllTime" onclick="setLbPeriod('alltime')">⭐ All Time</button>
+        </div>
+        <div class="seg">
+          <button class="on" id="segBatch" onclick="setLbScope('batch')">My Batch</button>
+          <button id="segAll" onclick="setLbScope('all')">All Batches</button>
+        </div>
+      </div>
+      <div class="lb-list" id="lbList"></div>
+    </section>
+
+    <!-- WALLET -->
+    <section class="screen" id="screen-wallet">
+      <h2 class="sec-title">🪙 Coin Wallet</h2>
+      <p class="sec-sub">Your saved coins and the place to redeem your course fee discount.</p>
+
+      <div class="wallet-hero">
+        <div class="lbl">My Coin Balance</div>
+        <div class="big num"><span id="wCoins">0</span> <small>coins</small></div>
+        <p>Use these coins for a direct discount on your NS IT Academy course fee. Total coins earned so far: <b class="num" id="wTotalEarned">0</b></p>
+        <div class="fee-strip">
+          <span class="fee-chip">Regular course fee: <b>Tk 15,000</b></span>
+          <span class="fee-chip">Offer fee: <b>Tk 8,999</b></span>
+          <span class="fee-chip">Lowest after coin discount: <b id="wLowestFee">Tk 8,999</b></span>
+        </div>
+      </div>
+
+      <div class="no-withdraw"><span style="font-size:20px">🚫</span><span><b>Remember:</b> coins <b>cannot be withdrawn as cash</b> and <b>cannot be transferred</b> to anyone. Coins can only be used as a discount on your own course fee.</span></div>
+
+      <h3 style="font-size:18px;margin:0 0 14px">🎁 Redeem Tiers — On the Tk 8,999 Course Fee</h3>
+      <div class="tier-cards" id="tierCards"></div>
+
+      <div class="panel">
+        <h3>🧾 Coin History</h3>
+        <p class="p-sub">Recent coin transactions</p>
+        <div id="histList"></div>
+      </div>
+    </section>
+
+    <!-- COURSE SELL -->
+    <section class="screen" id="screen-sell">
+      <h2 class="sec-title">🎓 Course Sell</h2>
+      <p class="sec-sub">When someone enrolls through your sell link, you get bonus coins — <b class="num" id="sellBonusRate">200 coins</b> per admission.</p>
+
+      <div class="link-card">
+        <h3>🎓 My Course Sell Link</h3>
+        <p>Admissions through this link count under your name and bonus coins are added after admin confirmation.</p>
+        <div class="link-row">
+          <div class="link-box" id="sellLink">—</div>
+          <button class="copy-btn light" id="sellCopyBtn" onclick="copySellLink()">📋 Copy Link</button>
+        </div>
+        <div class="share-row">
+          <button class="share-btn" onclick="shareSellLink('WhatsApp')">💬 WhatsApp</button>
+          <button class="share-btn" onclick="shareSellLink('Facebook')">📘 Facebook</button>
+          <button class="share-btn" onclick="shareSellLink('Telegram')">✈️ Telegram</button>
+        </div>
+      </div>
+
+      <div class="sell-grid">
+        <div class="stat"><div class="ic" style="background:var(--emerald-light)">✅</div><div class="lbl">Total Admissions (From My Link)</div><div class="val num" id="sellAdm">0</div><div class="sub2">students enrolled</div></div>
+        <div class="stat"><div class="ic" style="background:var(--gold-light)">🪙</div><div class="lbl">Bonus Coins Earned</div><div class="val num coin-val" id="sellBonus">0</div><div class="sub2" id="sellBonusSub">Per admission = 200 coins</div></div>
+        <div class="stat"><div class="ic" style="background:#eff6ff">🎯</div><div class="lbl">One More Admission</div><div class="val num" id="sellNext">+200 <small>coins</small></div><div class="sub2">Move toward your next milestone</div></div>
+      </div>
+
+      <h3 style="font-size:18px;margin:0 0 14px">How It Works</h3>
+      <div class="how">
+        <div class="step"><div class="n">1</div><b>Share Your Link</b><p>Add your sell link to your project videos, skill posts or reviews.</p></div>
+        <div class="step"><div class="n">2</div><b>Interested Student Enrolls</b><p>They come through your link, fill the form and confirm admission at the academy.</p></div>
+        <div class="step"><div class="n">3</div><b id="sellStep3">Bonus Coins Added</b><p>Once admission is confirmed by the admin, bonus coins are added to your wallet.</p></div>
+      </div>
+    </section>
+
+    <!-- RULES -->
+    <section class="screen" id="screen-rules">
+      <h2 class="sec-title">📜 Rules</h2>
+      <p class="sec-sub">These rules are mandatory so everyone gets a fair chance. Coin rate and limits:</p>
+
+      <div class="rate-cards">
+        <div class="rate-card"><div class="rv num" id="ruleRate">100 → 10</div><div class="rl" id="ruleRateSub">100 unique clicks = 10 coins</div></div>
+        <div class="rate-card"><div class="rv num">No Limit</div><div class="rl">Every unique click counts, no daily cap</div></div>
+        <div class="rate-card"><div class="rv num" id="ruleBonus">+200</div><div class="rl">Bonus coins per course admission</div></div>
+      </div>
+
+      <div class="rule"><div class="x">🚫</div><div><b>Do Not Click Your Own Link</b><p>Clicks from your own phone or computer are detected and do not count. No self-clicking, ever.</p></div></div>
+      <div class="rule"><div class="x">🚫</div><div><b>No VPN / Proxy</b><p>Bringing clicks by changing your location with a VPN is strictly prohibited.</p></div></div>
+      <div class="rule"><div class="x">🚫</div><div><b>No Click-Exchange With Friends</b><p>"You click mine, I click yours" — arranged clicks like this are prohibited.</p></div></div>
+      <div class="rule"><div class="x">🚫</div><div><b>No Spam</b><p>Do not repeat the same post, drop links in irrelevant groups, or promote in an annoying way.</p></div></div>
+      <div class="rule"><div class="x">🚫</div><div><b>No Clicks From Academy WiFi</b><p>Do not click your own or others' links using the academy internet/WiFi — clicks from the same network look suspicious.</p></div></div>
+      <div class="rule"><div class="x">🚫</div><div><b>No False or Misleading Captions</b><p>Do not bring clicks with false promises like "free money" or "income just by clicking". Write only what is true.</p></div></div>
+      <div class="rule"><div class="x">🪙</div><div><b>Coins Are Only for Course Fee Discount</b><p>Coins cannot be withdrawn as cash and cannot be transferred to anyone. They can only reduce your own NS IT Academy course fee.</p></div></div>
+
+      <div class="penalty">
+        <h3>⚠️ Penalty for Breaking Rules</h3>
+        <p>Breaking any rule means all saved <b style="color:#fff">coins are cancelled</b> and the student is <b style="color:#fff">removed from the batch</b>. Access to the platform will be closed. So market honestly, with your own real content.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="bottomnav" id="bottomNav" style="visibility:hidden">
+  <button class="bn-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><span class="bn-ic">📊</span>Dashboard</button>
+  <button class="bn-btn" data-tab="leaderboard" onclick="switchTab('leaderboard')"><span class="bn-ic">🏆</span>Leaderboard</button>
+  <button class="bn-btn" data-tab="wallet" onclick="switchTab('wallet')"><span class="bn-ic">🪙</span>Wallet</button>
+  <button class="bn-btn" data-tab="sell" onclick="switchTab('sell')"><span class="bn-ic">🎓</span>Course Sell</button>
+  <button class="bn-btn" data-tab="rules" onclick="switchTab('rules')"><span class="bn-ic">📜</span>Rules</button>
+</nav>
+
+<!-- REDEEM CONFIRM MODAL -->
+<div class="modal-bg" id="confirmModal">
+  <div class="modal">
+    <div class="ok">🎁</div>
+    <h3>Confirm Redeem Request</h3>
+    <p id="confirmText"></p>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeConfirm()">Cancel</button>
+      <button id="confirmBtn" onclick="submitRedeem()">Send Request</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT MODAL -->
+<div class="modal-bg" id="redeemModal">
+  <div class="modal">
+    <div class="ok">✅</div>
+    <h3>Redeem Request Sent!</h3>
+    <p id="modalText">Your request has been sent.</p>
+    <button onclick="closeModal()">Okay, Thank You</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+'use strict';
+/* ================= State ================= */
+var COURSE_FEE = 8999;
+var DEFAULT_SETTINGS = {
+  coinPer100Clicks: 10,
+  admissionBonusCoins: 200,
+  redeemTiers: [{coin:500,off:500},{coin:1000,off:1200},{coin:2000,off:3000}],
+  adminEmails: []
+};
+var db = null, auth = null;
+var currentUser = null;      // Firebase Auth user
+var me = null;               // own students/{uid} data (+ id)
+var settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+var allStudents = [];        // loaded once per login (small batches), sorted client-side
+var coinHistory = [];
+var lbScope = 'batch';
+var lbPeriod = 'today';
+var pendingTier = null;
+var redeemSending = false;
+var unsubMe = null, unsubSettings = null, unsubHistory = null;
+var studentsLoadedFor = null;
+
+/* ================= Helpers ================= */
+function $(id){ return document.getElementById(id); }
+function num(v){ var n = Number(v); return isFinite(n) ? n : 0; }
+function fmt(n){ return num(n).toLocaleString('en-IN'); }
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function dateKey(d){ return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
+function todayKey(){ return dateKey(new Date()); }
+function initialOf(name){ var t = String(name || '?').trim(); return t ? t.charAt(0).toUpperCase() : '?'; }
+function avatarClass(seed){
+  var s = String(seed || ''), h = 0;
+  for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return 'av' + ((h % 3) + 1);
+}
+function isToday(s){ return !!s && s.todayDate === todayKey(); }
+function todayVisitsOf(s){ return isToday(s) ? num(s.todayVisits) : 0; }
+function todayCoinsOf(s){ return isToday(s) ? num(s.todayCoins) : 0; }
+function batchKeyOf(s){ return s ? (s.batchId || s.batchName || '') : ''; }
+function sameBatch(a, b){ return batchKeyOf(a) !== '' && batchKeyOf(a) === batchKeyOf(b); }
+function myDirectLink(){
+  if (!currentUser) return '';
+  var origin = (location.origin && location.origin !== 'null') ? location.origin : '';
+  return origin + '/go.html?s=' + currentUser.uid;
+}
+function fmtDate(ts){
+  if (!ts) return '';
+  var d = null;
+  if (typeof ts.toDate === 'function') d = ts.toDate();
+  else if (ts.seconds) d = new Date(ts.seconds * 1000);
+  else d = new Date(ts);
+  if (!d || isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'}) +
+         ' • ' + d.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
+}
+var toastTimer = null;
+function showToast(msg){
+  var t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+function copyText(txt, msg){
+  if (!txt){ showToast('Link is not set yet — contact the admin'); return; }
+  function done(){ showToast(msg); }
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta); done();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(fallback);
+  } else fallback();
+}
+function shareLink(platform, link){
+  if (!link){ showToast('Link is not set yet — contact the admin'); return; }
+  var text = 'NS IT Academy — Learn Skills, Build Your Future. ' + link;
+  var url = '';
+  if (platform === 'WhatsApp') url = 'https://wa.me/?text=' + encodeURIComponent(text);
+  else if (platform === 'Facebook') url = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link);
+  else if (platform === 'Telegram') url = 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent('NS IT Academy — Learn Skills, Build Your Future');
+  if (url) window.open(url, '_blank', 'noopener');
+}
+function copySellLink(){ copyText(me ? (me.courseSellLink || '') : '', 'Course sell link copied ✓'); }
+function shareSellLink(platform){ shareLink(platform, me ? (me.courseSellLink || '') : ''); }
+
+/* ================= Views ================= */
+function showOnly(id){
+  ['loadingView','setupView','blockedView','loginView'].forEach(function(v){
+    $(v).style.display = (v === id) ? 'flex' : 'none';
+  });
+  if (id !== 'app'){
+    $('appView').style.display = 'none';
+    $('bottomNav').style.visibility = 'hidden';
+  }
+}
+function showApp(){
+  ['loadingView','setupView','blockedView','loginView'].forEach(function(v){ $(v).style.display = 'none'; });
+  $('appView').style.display = 'block';
+  $('bottomNav').style.visibility = 'visible';
+}
+function showBlocked(title, text){
+  $('blockedTitle').textContent = title;
+  $('blockedText').textContent = text;
+  showOnly('blockedView');
+}
+var PAGE_TITLES = {dashboard:'Dashboard', leaderboard:'Leaderboard', wallet:'Coin Wallet', sell:'Course Sell', rules:'Rules'};
+function switchTab(tab){
+  var pt = $('pageTitle'); if (pt) pt.textContent = PAGE_TITLES[tab] || 'Dashboard';
+  document.querySelectorAll('.side-btn,.tab-btn,.bn-btn').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+  });
+  document.querySelectorAll('.screen').forEach(function(s){
+    s.classList.toggle('active', s.id === 'screen-' + tab);
+  });
+  window.scrollTo(0, 0);
+}
+function openTodayLb(){ setLbPeriod('today'); switchTab('leaderboard'); }
+
+/* ================= Settings-derived text ================= */
+function applySettingsText(){
+  var rate = num(settings.coinPer100Clicks);
+  var bonus = num(settings.admissionBonusCoins);
+  document.querySelectorAll('.rate-text').forEach(function(el){
+    el.textContent = fmt(rate) + ' coins for every 100 unique clicks';
+  });
+  $('heroRate').textContent = '100 visits = ' + fmt(rate) + ' coins';
+  $('ruleRate').textContent = '100 → ' + fmt(rate);
+  $('ruleRateSub').textContent = '100 unique clicks = ' + fmt(rate) + ' coins';
+  $('ruleBonus').textContent = '+' + fmt(bonus);
+  $('sellBonusRate').textContent = fmt(bonus) + ' coins';
+  $('sellBonusSub').textContent = 'Per admission = ' + fmt(bonus) + ' coins';
+  $('sellNext').innerHTML = '+' + fmt(bonus) + ' <small>coins</small>';
+  $('sellStep3').textContent = fmt(bonus) + ' Coins Added';
+  var tiers = settings.redeemTiers || [];
+  var maxOff = tiers.reduce(function(m, t){ return Math.max(m, num(t.off)); }, 0);
+  $('wLowestFee').textContent = 'Tk ' + fmt(Math.max(0, COURSE_FEE - maxOff));
+}
+
+/* ================= Rendering ================= */
+function rankIn(list, sortFn){
+  if (!me) return {rank:'–', total:list.length};
+  var sorted = list.slice().sort(sortFn);
+  for (var i = 0; i < sorted.length; i++){
+    if (sorted[i].id === me.id) return {rank:i + 1, total:sorted.length};
+  }
+  return {rank:'–', total:sorted.length};
+}
+function batchStudents(){
+  if (!me) return [];
+  var list = allStudents.filter(function(s){ return sameBatch(s, me); });
+  return list.length ? list : [me];
+}
+function renderAll(){
+  if (!me) return;
+  var ini = initialOf(me.name), av = avatarClass(me.id);
+  ['chipAvatar','sideAvatar','heroAvatar'].forEach(function(id){
+    $(id).textContent = ini; $(id).className = 'avatar ' + av;
+  });
+  $('chipName').textContent = me.name || 'Student';
+  $('chipBatch').textContent = (me.batchName || '—') + (me.roll != null && me.roll !== '' ? ' • Roll ' + me.roll : '');
+  $('sideName').textContent = me.name || 'Student';
+  $('sideBatch').textContent = $('chipBatch').textContent;
+  $('sideCoins').textContent = fmt(me.coins);
+  $('greetName').textContent = 'Welcome back, ' + String(me.name || 'Student').split(' ')[0] + ' 👋';
+  $('heroSub').textContent = (me.batchName || '—') + (me.roll != null && me.roll !== '' ? ' • Roll ' + me.roll : '') + ' • NS IT Academy';
+  $('heroBadge').textContent = '⭐ ' + (me.batchName || 'Student');
+  $('heroToday').textContent = fmt(todayVisitsOf(me));
+  var week = me.weekVisits || {};
+  var y = new Date(); y.setDate(y.getDate() - 1);
+  var yday = num(week[dateKey(y)]);
+  var diff = todayVisitsOf(me) - yday;
+  $('heroVsYday').textContent = (diff >= 0 ? '▲ +' : '▼ ') + fmt(diff) + ' vs yesterday (' + fmt(yday) + ')';
+  $('heroCoinsToday').textContent = '+' + fmt(todayCoinsOf(me));
+  $('heroCoins').textContent = fmt(me.coins);
+  $('heroTotal').textContent = fmt(me.totalVisits);
+  var batch = batchStudents();
+  var br = rankIn(batch, function(a,b){ return num(b.totalVisits) - num(a.totalVisits); });
+  var tr = rankIn(batch, function(a,b){ return todayCoinsOf(b) - todayCoinsOf(a) || todayVisitsOf(b) - todayVisitsOf(a); });
+  $('heroRank').textContent = br.rank === '–' ? '–' : '#' + br.rank;
+  $('heroRankOf').textContent = 'of ' + br.total;
+  $('heroTodayRank').textContent = tr.rank === '–' ? '–' : '#' + tr.rank;
+  $('heroTodayRankOf').textContent = 'of ' + tr.total;
+  $('myLink').textContent = myDirectLink();
+  $('segBatch').textContent = 'My Batch' + (me.batchName ? ' (' + me.batchName + ')' : '');
+  // Wallet + sell
+  $('wCoins').textContent = fmt(me.coins);
+  $('wTotalEarned').textContent = fmt(me.totalCoinsEarned);
+  var sell = me.courseSellLink || '';
+  $('sellLink').textContent = sell || 'Not set yet — please contact the admin';
+  $('sellCopyBtn').disabled = !sell;
+  $('sellAdm').textContent = fmt(me.admissions);
+  $('sellBonus').textContent = fmt(num(me.admissions) * num(settings.admissionBonusCoins));
+  applySettingsText();
+  renderChart(); renderHistory(); renderTierCards(); renderLb(); renderTodayTop();
+}
+function renderChart(){
+  if (!me) return;
+  var week = me.weekVisits || {};
+  var days = [], values = [];
+  for (var i = 6; i >= 0; i--){
+    var d = new Date(); d.setDate(d.getDate() - i);
+    var key = dateKey(d);
+    var v = (week[key] != null) ? num(week[key]) : (i === 0 ? todayVisitsOf(me) : 0);
+    days.push(i === 0 ? 'Today' : d.toLocaleDateString('en-US', {weekday:'short'}));
+    values.push(v);
+  }
+  var max = Math.max(10, Math.max.apply(null, values));
+  var html = '';
+  for (var j = 0; j < 7; j++){
+    var h = Math.max(4, Math.round(values[j] / max * 118));
+    html += '<div class="bar-col" title="' + esc(days[j]) + ': ' + fmt(values[j]) + ' visits">'
+      + '<span class="bar-num num">' + fmt(values[j]) + '</span>'
+      + '<div class="bar' + (j === 6 ? ' today' : '') + '" style="height:' + h + 'px"></div>'
+      + '<span class="bar-day">' + esc(days[j]) + '</span></div>';
+  }
+  $('weekChart').innerHTML = html;
+}
+function historyHtml(list){
+  if (!list.length) return '<div class="empty-note">No coin transactions yet. Share your link and earn your first coins!</div>';
+  return list.map(function(h){
+    var amt = num(h.amount), plus = amt >= 0;
+    var detail = [h.detail, fmtDate(h.createdAt)].filter(Boolean).join(' • ');
+    return '<div class="hist-row"><div class="hist-ic ' + (plus ? 'plus' : 'minus') + '">' + (plus ? '🪙' : '🎁') + '</div>'
+      + '<div><b>' + esc(h.title || 'Coins') + '</b><small>' + esc(detail) + '</small></div>'
+      + '<span class="hist-amt ' + (plus ? 'plus' : 'minus') + ' num">' + (plus ? '+' : '−') + fmt(Math.abs(amt)) + '</span></div>';
+  }).join('');
+}
+function renderHistory(){
+  $('histList').innerHTML = historyHtml(coinHistory);
+  $('recentHistory').innerHTML = historyHtml(coinHistory.slice(0, 5));
+}
+function renderTodayTop(){
+  var list = batchStudents().slice()
+    .sort(function(a,b){ return todayCoinsOf(b) - todayCoinsOf(a) || todayVisitsOf(b) - todayVisitsOf(a); })
+    .slice(0, 5);
+  if (!list.length){ $('todayTop').innerHTML = '<div class="empty-note">No students yet.</div>'; return; }
+  var medals = ['🥇','🥈','🥉'];
+  $('todayTop').innerHTML = list.map(function(x, i){
+    var isMe = me && x.id === me.id;
+    return '<div class="today-row' + (isMe ? ' me' : '') + '">'
+      + '<span class="rank ' + (i===0?'r1':i===1?'r2':i===2?'r3':'') + '">' + (medals[i] || (i+1)) + '</span>'
+      + '<span class="avatar ' + avatarClass(x.id) + '">' + esc(initialOf(x.name)) + '</span>'
+      + '<div><div class="lb-name">' + esc(x.name || 'Student') + (isMe ? '<span class="me-tag">You</span>' : '') + '</div>'
+      + '<div class="lb-meta">' + esc(x.batchName || '') + (x.roll != null && x.roll !== '' ? ' • Roll ' + esc(x.roll) : '') + '</div></div>'
+      + '<div class="today-nums"><div class="tc num">+' + fmt(todayCoinsOf(x)) + ' 🪙</div>'
+      + '<div class="tv num">' + fmt(todayVisitsOf(x)) + ' visits today</div></div></div>';
+  }).join('');
+}
+function setLbScope(scope){
+  lbScope = scope;
+  $('segBatch').classList.toggle('on', scope === 'batch');
+  $('segAll').classList.toggle('on', scope === 'all');
+  renderLb();
+}
+function setLbPeriod(period){
+  lbPeriod = period;
+  $('segToday').classList.toggle('on', period === 'today');
+  $('segAllTime').classList.toggle('on', period === 'alltime');
+  $('lbSub').textContent = period === 'today'
+    ? "Today's ranking — who earned the most coins today."
+    : 'All-time ranking by total visits. More visits mean more coins.';
+  renderLb();
+}
+function renderLb(){
+  if (!me) return;
+  var today = lbPeriod === 'today';
+  var base = lbScope === 'all' ? allStudents : batchStudents();
+  var list = base.slice().sort(function(a,b){
+    return today
+      ? (todayCoinsOf(b) - todayCoinsOf(a) || todayVisitsOf(b) - todayVisitsOf(a))
+      : (num(b.totalVisits) - num(a.totalVisits) || num(b.coins) - num(a.coins));
+  });
+  if (!list.length){ $('lbList').innerHTML = '<div class="empty-note">No students found yet.</div>'; return; }
+  $('lbList').innerHTML = list.map(function(s, i){
+    var isMe = s.id === me.id;
+    var nums = today
+      ? '<div class="c1 num"><span class="coin-plus">+' + fmt(todayCoinsOf(s)) + ' 🪙</span></div><div class="c2 num">' + fmt(todayVisitsOf(s)) + ' visits today</div>'
+      : '<div class="c1 num">' + fmt(s.totalVisits) + '</div><div class="c2 num">🪙 ' + fmt(s.coins) + ' coins</div>';
+    var meta = esc(s.batchName || '') + (s.roll != null && s.roll !== '' ? ' • Roll ' + esc(s.roll) : '') + ' • Admissions ' + fmt(s.admissions);
+    return '<div class="lb-row' + (isMe ? ' me' : '') + '">'
+      + '<span class="rank ' + (i===0?'r1':i===1?'r2':i===2?'r3':'') + '">' + (i+1) + '</span>'
+      + '<span class="avatar ' + avatarClass(s.id) + '">' + esc(initialOf(s.name)) + '</span>'
+      + '<div><div class="lb-name">' + esc(s.name || 'Student') + (isMe ? '<span class="me-tag">You</span>' : '') + '</div>'
+      + '<div class="lb-meta">' + meta + '</div></div>'
+      + '<div class="lb-nums">' + nums + '</div></div>';
+  }).join('');
+}
+function renderTierCards(){
+  if (!me) return;
+  var tiers = (settings.redeemTiers || []).slice().sort(function(a,b){ return num(a.coin) - num(b.coin); });
+  if (!tiers.length){
+    $('tierCards').innerHTML = '<div class="empty-note">Redeem tiers are not set yet — please contact the admin.</div>';
+    return;
+  }
+  $('tierCards').innerHTML = tiers.map(function(t, i){
+    var coin = num(t.coin), off = num(t.off);
+    var can = num(me.coins) >= coin;
+    var best = i === tiers.length - 1 && tiers.length > 1;
+    return '<div class="tier-card' + (best ? ' pop' : '') + '">'
+      + (best ? '<span class="pop-tag">Best Value</span>' : '')
+      + '<div class="tc-coin num">' + fmt(coin) + ' <small>coins</small></div>'
+      + '<div class="tc-off num">Tk ' + fmt(off) + ' <small>discount</small></div>'
+      + '<div class="tc-pay">Course fee after discount: only <b class="num">Tk ' + fmt(Math.max(0, COURSE_FEE - off)) + '</b><br>'
+      + (can ? 'You have enough coins ✓' : 'Need ' + fmt(coin - num(me.coins)) + ' more coins') + '</div>'
+      + '<button class="redeem-btn" ' + (can ? '' : 'disabled') + ' onclick="askRedeem(' + coin + ',' + off + ')">'
+      + (can ? 'Redeem Now' : 'Not Enough Coins') + '</button></div>';
+  }).join('');
+}
+
+/* ================= Redeem ================= */
+function askRedeem(coin, off){
+  if (!me || num(me.coins) < coin){ showToast('Not enough coins — you need more clicks'); return; }
+  pendingTier = {coin: coin, off: off};
+  $('confirmText').innerHTML = 'Send a redeem request for <b>' + fmt(coin) + ' coins</b> → <b>Tk ' + fmt(off) + ' discount</b>?<br>'
+    + '<span style="font-size:13px">Your coins are <b>not deducted now</b>. The admin will review and approve your request, then apply the discount to your course fee.</span>';
+  $('confirmBtn').disabled = false;
+  $('confirmBtn').textContent = 'Send Request';
+  $('confirmModal').classList.add('open');
+}
+function closeConfirm(){ if (!redeemSending) $('confirmModal').classList.remove('open'); }
+function submitRedeem(){
+  if (!pendingTier || !me || !currentUser || redeemSending) return;
+  redeemSending = true;
+  $('confirmBtn').disabled = true;
+  $('confirmBtn').textContent = 'Sending…';
+  db.collection('redeem_requests').add({
+    studentId: currentUser.uid,
+    name: me.name || '',
+    batchName: me.batchName || '',
+    coins: pendingTier.coin,
+    off: pendingTier.off,
+    status: 'pending',
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(function(){
+    var t = pendingTier;
+    redeemSending = false; pendingTier = null;
+    $('confirmModal').classList.remove('open');
+    $('modalText').innerHTML = 'Your request for <b>' + fmt(t.coin) + ' coins → Tk ' + fmt(t.off) + ' discount</b> has been sent to the admin.<br>'
+      + '<span style="font-size:13px">Coins will be deducted only after admin approval. Please wait for confirmation from NS IT Academy.</span>';
+    $('redeemModal').classList.add('open');
+  }).catch(function(err){
+    redeemSending = false;
+    $('confirmBtn').disabled = false;
+    $('confirmBtn').textContent = 'Send Request';
+    showToast('Could not send request: ' + (err && err.message ? err.message : 'please try again'));
+  });
+}
+function closeModal(){ $('redeemModal').classList.remove('open'); }
+
+/* ================= Data loading ================= */
+function loadAllStudents(){
+  return db.collection('students').get().then(function(snap){
+    allStudents = snap.docs.map(function(d){
+      var data = d.data() || {}; data.id = d.id; return data;
+    });
+    // Keep own entry in sync with the live doc
+    if (me){
+      var idx = allStudents.findIndex(function(s){ return s.id === me.id; });
+      if (idx >= 0) allStudents[idx] = me; else allStudents.push(me);
+    }
+  }).catch(function(err){
+    // Leaderboard may be restricted; dashboard still works with own doc
+    if (me && !allStudents.length) allStudents = [me];
+    console.warn('Could not load students list:', err && err.message);
+  });
+}
+function refreshStudents(){
+  var btn = $('lbRefresh');
+  btn.disabled = true; btn.textContent = '↻ Loading…';
+  loadAllStudents().then(function(){
+    btn.disabled = false; btn.textContent = '↻ Refresh';
+    renderAll();
+    showToast('Leaderboard updated ✓');
+  });
+}
+function cleanupListeners(){
+  if (unsubMe){ unsubMe(); unsubMe = null; }
+  if (unsubSettings){ unsubSettings(); unsubSettings = null; }
+  if (unsubHistory){ unsubHistory(); unsubHistory = null; }
+}
+function startListeners(uid){
+  cleanupListeners();
+  unsubSettings = db.collection('settings').doc('config').onSnapshot(function(doc){
+    if (doc.exists){
+      var d = doc.data() || {};
+      settings = {
+        coinPer100Clicks: d.coinPer100Clicks != null ? num(d.coinPer100Clicks) : DEFAULT_SETTINGS.coinPer100Clicks,
+        admissionBonusCoins: d.admissionBonusCoins != null ? num(d.admissionBonusCoins) : DEFAULT_SETTINGS.admissionBonusCoins,
+        redeemTiers: Array.isArray(d.redeemTiers) ? d.redeemTiers : DEFAULT_SETTINGS.redeemTiers,
+        adminEmails: Array.isArray(d.adminEmails) ? d.adminEmails : []
+      };
+    }
+    if (me) renderAll(); else applySettingsText();
+  }, function(err){ console.warn('Settings listener:', err && err.message); });
+
+  unsubMe = db.collection('students').doc(uid).onSnapshot(function(doc){
+    if (!doc.exists){
+      me = null;
+      showBlocked('Account Not Found', 'No student record was found for this login. Please contact the NS IT Academy admin.');
+      return;
+    }
+    var data = doc.data() || {}; data.id = doc.id;
+    me = data;
+    if (me.active === false){
+      showBlocked('Account Blocked', 'Your account is currently inactive. Please contact the NS IT Academy admin.');
+      return;
+    }
+    var idx = allStudents.findIndex(function(s){ return s.id === me.id; });
+    if (idx >= 0) allStudents[idx] = me;
+    showApp();
+    renderAll();
+    if (studentsLoadedFor !== uid){
+      studentsLoadedFor = uid;
+      loadAllStudents().then(function(){ if (me) renderAll(); });
+    }
+  }, function(err){
+    showBlocked('Could Not Load Account', 'Something went wrong while loading your student record. ' + (err && err.message ? err.message : 'Please try again later.'));
+  });
+
+  unsubHistory = db.collection('students').doc(uid).collection('coin_history')
+    .orderBy('createdAt', 'desc').limit(30)
+    .onSnapshot(function(snap){
+      coinHistory = snap.docs.map(function(d){
+        var data = d.data() || {}; data.id = d.id; return data;
+      });
+      if (me) renderHistory();
+    }, function(err){ console.warn('Coin history listener:', err && err.message); });
+}
+
+/* ================= Auth ================= */
+function loginErrorText(err){
+  var code = err && err.code ? err.code : '';
+  if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found')
+    return 'Wrong email or password. Please check and try again.';
+  if (code === 'auth/invalid-email') return 'Please enter a valid email address.';
+  if (code === 'auth/user-disabled') return 'This account has been disabled. Please contact the admin.';
+  if (code === 'auth/too-many-requests') return 'Too many attempts. Please wait a few minutes and try again.';
+  if (code === 'auth/network-request-failed') return 'Network problem. Check your internet connection and try again.';
+  return (err && err.message) ? err.message : 'Login failed. Please try again.';
+}
+function logout(){
+  cleanupListeners();
+  me = null; allStudents = []; coinHistory = []; studentsLoadedFor = null;
+  if (auth) auth.signOut().catch(function(){});
+  showOnly('loginView');
+  window.scrollTo(0, 0);
+}
+$('loginForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var email = $('loginEmail').value.trim();
+  var password = $('loginPassword').value;
+  var btn = $('loginBtn'), errBox = $('loginError');
+  errBox.classList.remove('show');
+  btn.disabled = true; btn.textContent = 'Logging in…';
+  auth.signInWithEmailAndPassword(email, password).then(function(){
+    btn.disabled = false; btn.textContent = 'Login →';
+    $('loginPassword').value = '';
+    showOnly('loadingView');
+  }).catch(function(err){
+    btn.disabled = false; btn.textContent = 'Login →';
+    errBox.textContent = loginErrorText(err);
+    errBox.classList.add('show');
+  });
+});
+$('redeemModal').addEventListener('click', function(e){ if (e.target === this) closeModal(); });
+$('confirmModal').addEventListener('click', function(e){ if (e.target === this) closeConfirm(); });
+
+/* ================= Init ================= */
+(function init(){
+  var cfg = window.FIREBASE_CONFIG;
+  if (!cfg || !cfg.apiKey || !cfg.projectId || typeof firebase === 'undefined'){
+    showOnly('setupView');
+    return;
+  }
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(cfg);
+    auth = firebase.auth();
+    db = firebase.firestore();
+  } catch (err){
+    console.error(err);
+    showOnly('setupView');
+    return;
+  }
+  auth.onAuthStateChanged(function(user){
+    currentUser = user;
+    if (user){
+      showOnly('loadingView');
+      startListeners(user.uid);
+    } else {
+      cleanupListeners();
+      me = null; allStudents = []; coinHistory = []; studentsLoadedFor = null;
+      showOnly('loginView');
+    }
+  });
+})();
+</script>
+</body>
+</html>

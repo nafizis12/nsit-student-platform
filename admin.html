@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NS IT Student Platform — Admin Panel</title>
+<style>
+  :root{
+    --navy:#0b1f3a; --navy2:#122c52; --navy3:#1a3a6b;
+    --emerald:#0e9f6e; --emerald-dark:#0b7d57; --emerald-soft:#e6f6ef;
+    --gold:#c9a227; --gold-soft:#fbf3d9;
+    --bg:#f4f6fa; --card:#ffffff; --text:#16233a; --muted:#64748b;
+    --border:#e2e8f0; --danger:#dc2626; --danger-soft:#fef2f2;
+    --radius:14px; --shadow:0 2px 10px rgba(11,31,58,.07);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  a{color:var(--emerald-dark)}
+  button{font-family:inherit;cursor:pointer}
+  input,select,textarea{font-family:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--text);width:100%;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--emerald);box-shadow:0 0 0 3px rgba(14,159,110,.15)}
+  label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
+  .hidden{display:none!important}
+
+  /* ---------- Buttons ---------- */
+  .btn{display:inline-flex;align-items:center;gap:7px;border:none;border-radius:9px;padding:10px 18px;font-size:14px;font-weight:600;transition:.15s}
+  .btn-emerald{background:var(--emerald);color:#fff}.btn-emerald:hover{background:var(--emerald-dark)}
+  .btn-navy{background:var(--navy);color:#fff}.btn-navy:hover{background:var(--navy3)}
+  .btn-gold{background:var(--gold);color:#1a1400}.btn-gold:hover{filter:brightness(1.07)}
+  .btn-outline{background:#fff;border:1px solid var(--border);color:var(--text)}.btn-outline:hover{border-color:var(--emerald);color:var(--emerald-dark)}
+  .btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{filter:brightness(1.1)}
+  .btn-sm{padding:6px 12px;font-size:12.5px;border-radius:7px}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+
+  /* ---------- Login ---------- */
+  #loginView{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(140deg,var(--navy) 0%,var(--navy2) 55%,#0d3b2e 100%)}
+  .login-card{background:#fff;border-radius:20px;padding:38px 34px;width:100%;max-width:410px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+  .brand-badge{width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,var(--navy),var(--emerald));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:19px;margin-bottom:16px;border:2px solid var(--gold)}
+  .login-card h1{font-size:22px;color:var(--navy)}
+  .login-card .sub{color:var(--muted);font-size:13.5px;margin:5px 0 24px}
+  .login-card .field{margin-bottom:15px}
+  .login-card .btn{width:100%;justify-content:center;padding:12px;font-size:15px}
+  .login-note{margin-top:18px;font-size:12px;color:var(--muted);line-height:1.55;background:var(--gold-soft);border:1px solid #efe0a8;border-radius:9px;padding:10px 12px}
+  .alert{border-radius:9px;padding:11px 14px;font-size:13.5px;margin-bottom:15px;line-height:1.45}
+  .alert-error{background:var(--danger-soft);border:1px solid #fecaca;color:#991b1b}
+  .alert-ok{background:var(--emerald-soft);border:1px solid #a7e8cb;color:#065f46}
+
+  /* ---------- App shell / sidebar ---------- */
+  #appView{display:flex;min-height:100vh}
+  .sidebar{width:248px;flex-shrink:0;background:linear-gradient(180deg,var(--navy) 0%,var(--navy2) 100%);color:#dbe6f5;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+  .sidebar-brand{padding:22px 20px 16px;border-bottom:1px solid rgba(255,255,255,.1)}
+  .sidebar-brand .row{display:flex;align-items:center;gap:11px}
+  .sidebar-brand .brand-badge{width:42px;height:42px;font-size:15px;border-radius:12px;margin:0}
+  .sidebar-brand h2{font-size:15.5px;color:#fff;line-height:1.25}
+  .sidebar-brand p{font-size:11.5px;color:#93a9c9}
+  .nav{padding:14px 12px;flex:1;overflow-y:auto}
+  .nav button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:none;color:#c3d3ea;padding:11px 13px;border-radius:10px;font-size:14px;font-weight:500;margin-bottom:3px;transition:.15s}
+  .nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+  .nav button.active{background:var(--emerald);color:#fff;font-weight:700}
+  .nav .badge{margin-left:auto;background:var(--gold);color:#1a1400;font-size:11px;font-weight:800;border-radius:20px;padding:1px 8px}
+  .sidebar-foot{padding:15px 20px;border-top:1px solid rgba(255,255,255,.1);font-size:12.5px}
+  .sidebar-foot .email{color:#fff;font-weight:600;word-break:break-all;margin-bottom:9px}
+  .sidebar-foot .btn{width:100%;justify-content:center;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22)}
+  .sidebar-foot .btn:hover{background:rgba(220,38,38,.85)}
+  .main{flex:1;min-width:0;padding:26px 28px 50px}
+  .topbar{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+  .topbar h1{font-size:23px;color:var(--navy)}
+  .topbar .sub{color:var(--muted);font-size:13.5px;margin-top:2px}
+  #menuBtn{display:none;background:var(--navy);color:#fff;border:none;border-radius:9px;width:42px;height:42px;font-size:19px;flex-shrink:0}
+  .gold-rule{height:3px;width:64px;background:var(--gold);border-radius:3px;margin-top:8px}
+
+  /* ---------- Cards / stats / tables ---------- */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:22px}
+  .stat{background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border-top:4px solid var(--navy)}
+  .stat.emerald{border-top-color:var(--emerald)} .stat.gold{border-top-color:var(--gold)}
+  .stat .num{font-size:30px;font-weight:800;color:var(--navy);line-height:1.1}
+  .stat .lbl{font-size:12.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-top:5px}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-bottom:20px}
+  .card h3{font-size:16.5px;color:var(--navy);margin-bottom:4px}
+  .card .hint{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px}
+  .field{margin-bottom:14px}
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:760px}
+  th{text-align:left;padding:10px 12px;background:var(--navy);color:#fff;font-size:12px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+  th:first-child{border-radius:9px 0 0 0} th:last-child{border-radius:0 9px 0 0}
+  td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+  tr:hover td{background:#f8fafc}
+  .pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11.5px;font-weight:700}
+  .pill-green{background:var(--emerald-soft);color:var(--emerald-dark)}
+  .pill-gold{background:var(--gold-soft);color:#8a6d10}
+  .pill-red{background:var(--danger-soft);color:var(--danger)}
+  .pill-navy{background:#e3ebf7;color:var(--navy2)}
+  .coin{font-weight:800;color:#8a6d10}
+  .muted{color:var(--muted)} .small{font-size:12.5px}
+  .actions{display:flex;gap:6px;flex-wrap:wrap}
+  .empty{padding:34px 16px;text-align:center;color:var(--muted);font-size:14px}
+  .switch{position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0}
+  .switch input{opacity:0;width:0;height:0}
+  .slider{position:absolute;inset:0;background:#cbd5e1;border-radius:24px;transition:.2s;cursor:pointer}
+  .slider:before{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  .switch input:checked + .slider{background:var(--emerald)}
+  .switch input:checked + .slider:before{transform:translateX(20px)}
+  .tier-row{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-bottom:12px}
+  .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .toolbar input[type=search]{max-width:320px}
+  .toolbar select{max-width:220px}
+
+  /* ---------- Modal & toast ---------- */
+  .modal-bg{position:fixed;inset:0;background:rgba(11,31,58,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:60}
+  .modal{background:#fff;border-radius:16px;padding:26px;width:100%;max-width:460px;max-height:92vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+  .modal h3{font-size:17px;color:var(--navy);margin-bottom:4px}
+  .modal .hint{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+  #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--navy);color:#fff;padding:13px 22px;border-radius:11px;font-size:14px;font-weight:600;box-shadow:0 14px 34px rgba(0,0,0,.3);z-index:80;transition:.3s;max-width:92vw;text-align:center}
+  #toast.show{transform:translateX(-50%) translateY(0)}
+  #toast.error{background:var(--danger)}
+  .spinner{display:inline-block;width:16px;height:16px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-3px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #bootView{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--navy);color:#fff;font-size:15px}
+  #bootView .spinner{margin-right:10px}
+
+  /* ---------- Mobile ---------- */
+  @media (max-width:860px){
+    .sidebar{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s;box-shadow:0 0 50px rgba(0,0,0,.4)}
+    .sidebar.open{transform:translateX(0)}
+    #menuBtn{display:block}
+    .main{padding:18px 15px 44px}
+    .grid2,.grid3{grid-template-columns:1fr}
+    .topbar h1{font-size:19px}
+    .card{padding:17px}
+  }
+</style>
+</head>
+<body>
+
+<div id="bootView"><span class="spinner"></span> Loading NS IT Admin Panel…</div>
+
+<!-- ================= LOGIN ================= -->
+<div id="loginView" class="hidden">
+  <div class="login-card">
+    <div class="brand-badge">NS</div>
+    <h1>NS IT Student Platform</h1>
+    <p class="sub">Admin Panel — sign in with your admin account.</p>
+    <div id="loginAlert"></div>
+    <form id="loginForm">
+      <div class="field"><label for="loginEmail">Admin Email</label>
+        <input type="email" id="loginEmail" placeholder="admin@example.com" required autocomplete="email"></div>
+      <div class="field"><label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password"></div>
+      <button type="submit" class="btn btn-emerald" id="loginBtn">Sign In</button>
+    </form>
+    <div class="login-note"><strong>First-time setup:</strong> create your admin user in Firebase Console → Authentication, then add a document <code>admins/{your-uid}</code> in Firestore (with an <code>email</code> field) — or list your email in <code>settings/config</code> → <code>adminEmails</code>. Only those accounts can open this panel.</div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="appView" class="hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="row"><div class="brand-badge">NS</div>
+        <div><h2>NS IT Academy</h2><p>Student Platform · Admin</p></div>
+      </div>
+    </div>
+    <nav class="nav" id="mainNav">
+      <button data-page="overview" class="active">📊 Overview</button>
+      <button data-page="students">🎓 Students</button>
+      <button data-page="batches">👥 Batches</button>
+      <button data-page="redeems">🎁 Redeem Requests <span class="badge hidden" id="redeemBadge">0</span></button>
+      <button data-page="settings">⚙️ Settings</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="email" id="adminEmailLabel"></div>
+      <button class="btn btn-sm" id="logoutBtn">Sign Out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <button id="menuBtn" aria-label="Menu">☰</button>
+      <div><h1 id="pageTitle">Overview</h1><div class="sub" id="pageSub">Platform summary at a glance</div><div class="gold-rule"></div></div>
+    </div>
+
+    <!-- ===== Overview ===== -->
+    <section id="page-overview">
+      <div class="stats">
+        <div class="stat"><div class="num" id="statStudents">–</div><div class="lbl">Total Students</div></div>
+        <div class="stat emerald"><div class="num" id="statBatches">–</div><div class="lbl">Batches</div></div>
+        <div class="stat"><div class="num" id="statVisits">–</div><div class="lbl">Total Visits</div></div>
+        <div class="stat gold"><div class="num" id="statCoins">–</div><div class="lbl">Coins Issued (all time)</div></div>
+        <div class="stat gold"><div class="num" id="statRedeems">–</div><div class="lbl">Pending Redeems</div></div>
+      </div>
+      <div class="card">
+        <h3>How earning works</h3>
+        <p class="hint" id="earnSummary">Loading settings…</p>
+        <div class="actions">
+          <button class="btn btn-emerald btn-sm" data-goto="students">＋ Add a Student</button>
+          <button class="btn btn-outline btn-sm" data-goto="redeems">Review Redeem Requests</button>
+          <button class="btn btn-outline btn-sm" data-goto="settings">Adjust Coin Settings</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Top Students by Coins</h3>
+        <p class="hint">Highest current coin balances across all batches.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Student</th><th>Batch</th><th>Coins</th><th>Total Visits</th><th>Admissions</th></tr></thead>
+          <tbody id="topStudentsBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ===== Students ===== -->
+    <section id="page-students" class="hidden">
+      <div class="card">
+        <h3>Add New Student</h3>
+        <p class="hint">Creates the student's login account and platform profile. You stay signed in as admin — the student account is created on a separate Firebase instance. Share the email + password with the student afterwards.</p>
+        <div id="addStudentAlert"></div>
+        <form id="addStudentForm">
+          <div class="grid3">
+            <div class="field"><label for="stName">Full Name *</label><input id="stName" placeholder="e.g. Rahim Uddin" required></div>
+            <div class="field"><label for="stEmail">Email (login) *</label><input type="email" id="stEmail" placeholder="student@example.com" required></div>
+            <div class="field"><label for="stPassword">Password *</label><input type="text" id="stPassword" placeholder="Min. 6 characters" required minlength="6"></div>
+          </div>
+          <div class="grid3">
+            <div class="field"><label for="stBatch">Batch *</label><select id="stBatch" required></select></div>
+            <div class="field"><label for="stRoll">Roll</label><input id="stRoll" placeholder="e.g. 12"></div>
+            <div class="field"><label for="stDirectLink">Direct Link (Adsterra URL)</label><input type="url" id="stDirectLink" placeholder="https://…"></div>
+          </div>
+          <div class="field"><label for="stCourseLink">Course Sell Link</label><input type="url" id="stCourseLink" placeholder="https://… (course landing / enrolment link)"></div>
+          <button type="submit" class="btn btn-emerald" id="addStudentBtn">＋ Create Student Account</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>All Students</h3>
+        <p class="hint">Toggle Active to allow/block a student. Use Edit Links to update their Adsterra direct link or course sell link, Coins to manually add/remove coins, and Admission to credit a course admission bonus.</p>
+        <div class="toolbar">
+          <input type="search" id="studentSearch" placeholder="🔍 Search by name, email or roll…">
+          <select id="studentBatchFilter"><option value="">All batches</option></select>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Student</th><th>Batch</th><th>Today Visits / Coins</th><th>Total Visits</th><th>Coins</th><th>Admissions</th><th>Active</th><th>Actions</th></tr></thead>
+          <tbody id="studentsBody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ===== Batches ===== -->
+    <section id="page-batches" class="hidden">
+      <div class="card">
+        <h3>Create Batch</h3>
+        <p class="hint">A batch groups students (for example “Batch 10 — Morning”). Create the batch first, then add students into it.</p>
+        <form id="addBatchForm" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+          <div class="field" style="flex:1;min-width:220px;margin:0"><label for="batchName">Batch Name *</label>
+            <input id="batchName" placeholder="e.g. Batch 10" required></div>
+          <button type="submit" class="btn btn-emerald" id="addBatchBtn">＋ Create Batch</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>All Batches</h3>
+        <p class="hint">Student counts update automatically as students are added.</p>
+        <div class="table-wrap"><table style="min-width:520px">
+          <thead><tr><th>Batch</th><th>Students</th><th>Status</th><th>Created</th></tr></thead>
+          <tbody id="batchesBody"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ===== Redeems ===== -->
+    <section id="page-redeems" class="hidden">
+      <div class="card">
+        <h3>Pending Redeem Requests</h3>
+        <p class="hint">Approving deducts the coins from the student's balance (checked inside a transaction, so a balance can never go negative) and records it in their coin history. Apply the discount on their course fee after approving.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Student</th><th>Batch</th><th>Coins</th><th>Discount</th><th>Requested</th><th>Actions</th></tr></thead>
+          <tbody id="redeemsBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h3>Recent Decisions</h3>
+        <p class="hint">Latest approved / rejected requests.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Student</th><th>Batch</th><th>Coins</th><th>Discount</th><th>Status</th><th>Requested</th></tr></thead>
+          <tbody id="redeemHistoryBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ===== Settings ===== -->
+    <section id="page-settings" class="hidden">
+      <div class="card">
+        <h3>Coin Settings</h3>
+        <p class="hint">These values control earning across the whole platform and take effect as soon as you save.</p>
+        <div id="settingsAlert"></div>
+        <form id="settingsForm">
+          <div class="grid2">
+            <div class="field"><label for="setCoinPer100">Coins per 100 Clicks</label>
+              <input type="number" id="setCoinPer100" min="0" step="1" required>
+              <div class="small muted" style="margin-top:5px">Coins a student earns for every 100 visits on their direct link.</div></div>
+            <div class="field"><label for="setAdmissionBonus">Admission Bonus (coins)</label>
+              <input type="number" id="setAdmissionBonus" min="0" step="1" required>
+              <div class="small muted" style="margin-top:5px">Bonus coins credited each time you record a course admission for a student.</div></div>
+          </div>
+          <h3 style="margin-top:14px">Redeem Tiers</h3>
+          <p class="hint">Students exchange coins for a discount (৳ off) on their course fee. Example: 500 coins = ৳500 off.</p>
+          <div id="tierRows"></div>
+          <button type="button" class="btn btn-outline btn-sm" id="addTierBtn">＋ Add Tier</button>
+          <div style="margin-top:22px"><button type="submit" class="btn btn-gold" id="saveSettingsBtn">💾 Save Settings</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Admin Access</h3>
+        <p class="hint">Accounts that can open this panel: anyone with a document in the <code>admins</code> collection, plus the emails listed in <code>settings/config → adminEmails</code> (currently: <span id="adminEmailsLabel">—</span>). Manage these in the Firebase Console. Saving settings above never removes admin emails.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ================= MODAL ================= -->
+<div class="modal-bg hidden" id="modalBg">
+  <div class="modal">
+    <h3 id="modalTitle"></h3>
+    <p class="hint" id="modalHint"></p>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="modalCancel">Cancel</button>
+      <button class="btn btn-emerald" id="modalOk">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ================= State ================= */
+  var auth = null, db = null;
+  var currentAdmin = null;
+  var students = [], batches = [], redeemRequests = [];
+  var settings = { coinPer100Clicks: 10, admissionBonusCoins: 200, redeemTiers: [{ coin: 500, off: 500 }, { coin: 1000, off: 1200 }, { coin: 2000, off: 3000 }], adminEmails: [] };
+  var unsubscribers = [];
+  var deniedMessage = '';
+  var settingsLoadedOnce = false;
+
+  /* ================= Helpers ================= */
+  function $(id) { return document.getElementById(id); }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function fmt(v) { return num(v).toLocaleString('en-US'); }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function fmtDate(ts) {
+    if (!ts) return '—';
+    var d = ts.toDate ? ts.toDate() : new Date(ts);
+    if (isNaN(d.getTime())) return '—';
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) +
+      ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  }
+  function tsMillis(ts) { return ts && ts.toMillis ? ts.toMillis() : 0; }
+  var toastTimer = null;
+  function toast(msg, isError) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.className = 'show' + (isError ? ' error' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.className = ''; }, 3800);
+  }
+  function showAlert(elId, msg, ok) {
+    $(elId).innerHTML = msg ? '<div class="alert ' + (ok ? 'alert-ok' : 'alert-error') + '">' + esc(msg) + '</div>' : '';
+  }
+  function friendlyError(e) {
+    var code = (e && e.code) || '';
+    var map = {
+      'auth/invalid-email': 'That email address is not valid.',
+      'auth/user-not-found': 'No account found with this email.',
+      'auth/wrong-password': 'Incorrect password.',
+      'auth/invalid-credential': 'Incorrect email or password.',
+      'auth/email-already-in-use': 'An account with this email already exists. Use a different email for the student.',
+      'auth/weak-password': 'Password is too weak — use at least 6 characters.',
+      'auth/too-many-requests': 'Too many attempts. Please wait a few minutes and try again.',
+      'auth/network-request-failed': 'Network error. Check your internet connection.',
+      'permission-denied': 'Permission denied by Firestore rules. Check that your admin account is allowed in the security rules.'
+    };
+    return map[code] || (e && e.message) || 'Something went wrong. Please try again.';
+  }
+  function setBusy(btn, busy, busyText) {
+    if (!btn) return;
+    if (busy) { btn.dataset.label = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> ' + esc(busyText || 'Working…'); }
+    else { btn.disabled = false; if (btn.dataset.label) btn.innerHTML = btn.dataset.label; }
+  }
+
+  /* ================= Modal ================= */
+  var modalResolve = null;
+  function openModal(title, hint, bodyHtml, okText) {
+    $('modalTitle').textContent = title;
+    $('modalHint').textContent = hint || '';
+    $('modalBody').innerHTML = bodyHtml || '';
+    $('modalOk').textContent = okText || 'Save';
+    $('modalBg').classList.remove('hidden');
+    var first = $('modalBody').querySelector('input,select,textarea');
+    if (first) setTimeout(function () { first.focus(); if (first.select) first.select(); }, 60);
+    return new Promise(function (resolve) { modalResolve = resolve; });
+  }
+  function closeModal(result) {
+    $('modalBg').classList.add('hidden');
+    if (modalResolve) { var r = modalResolve; modalResolve = null; r(result); }
+  }
+  $('modalCancel').addEventListener('click', function () { closeModal(false); });
+  $('modalOk').addEventListener('click', function () { closeModal(true); });
+  $('modalBg').addEventListener('click', function (e) { if (e.target === $('modalBg')) closeModal(false); });
+
+  /* ================= Navigation ================= */
+  var pageMeta = {
+    overview: ['Overview', 'Platform summary at a glance'],
+    students: ['Students', 'Add students, manage links, coins and admissions'],
+    batches: ['Batches', 'Group students by batch'],
+    redeems: ['Redeem Requests', 'Approve coin-for-discount requests'],
+    settings: ['Settings', 'Coin rates and redeem tiers']
+  };
+  function gotoPage(page) {
+    Object.keys(pageMeta).forEach(function (p) { $('page-' + p).classList.toggle('hidden', p !== page); });
+    document.querySelectorAll('#mainNav button').forEach(function (b) { b.classList.toggle('active', b.dataset.page === page); });
+    $('pageTitle').textContent = pageMeta[page][0];
+    $('pageSub').textContent = pageMeta[page][1];
+    $('sidebar').classList.remove('open');
+    window.scrollTo(0, 0);
+  }
+  $('mainNav').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-page]');
+    if (b) gotoPage(b.dataset.page);
+  });
+  document.querySelectorAll('[data-goto]').forEach(function (b) {
+    b.addEventListener('click', function () { gotoPage(b.dataset.goto); });
+  });
+  $('menuBtn').addEventListener('click', function () { $('sidebar').classList.toggle('open'); });
+
+  /* ================= Firebase init ================= */
+  function configReady() {
+    var c = window.FIREBASE_CONFIG;
+    return c && c.apiKey && c.apiKey.indexOf('YOUR_') !== 0 && c.projectId && c.projectId.indexOf('YOUR_') !== 0;
+  }
+  function showLogin(msg) {
+    $('bootView').classList.add('hidden');
+    $('appView').classList.add('hidden');
+    $('loginView').classList.remove('hidden');
+    if (msg) showAlert('loginAlert', msg, false);
+  }
+  function showApp() {
+    $('bootView').classList.add('hidden');
+    $('loginView').classList.add('hidden');
+    $('appView').classList.remove('hidden');
+    $('adminEmailLabel').textContent = currentAdmin.email || '';
+  }
+
+  if (!configReady()) {
+    showLogin('Firebase is not configured yet. Open config.js and paste your Firebase project config from the Firebase Console, then reload this page.');
+    $('loginBtn').disabled = true;
+    return;
+  }
+  firebase.initializeApp(window.FIREBASE_CONFIG);
+  auth = firebase.auth();
+  db = firebase.firestore();
+
+  /* ================= Auth + admin check ================= */
+  auth.onAuthStateChanged(function (user) {
+    if (!user) {
+      stopListeners();
+      currentAdmin = null;
+      showLogin(deniedMessage);
+      deniedMessage = '';
+      return;
+    }
+    verifyAdmin(user);
+  });
+
+  function verifyAdmin(user) {
+    $('bootView').classList.remove('hidden');
+    $('loginView').classList.add('hidden');
+    var email = (user.email || '').toLowerCase();
+    db.collection('admins').doc(user.uid).get()
+      .then(function (doc) {
+        if (doc.exists) return true;
+        return db.collection('settings').doc('config').get().then(function (sdoc) {
+          var emails = (sdoc.exists && Array.isArray(sdoc.data().adminEmails)) ? sdoc.data().adminEmails : [];
+          return emails.some(function (e) { return String(e).toLowerCase() === email; });
+        });
+      })
+      .then(function (isAdmin) {
+        if (!isAdmin) {
+          deniedMessage = 'Access denied: ' + (user.email || 'this account') + ' is not an admin. Add admins/' + user.uid + ' in Firestore, or list this email in settings/config → adminEmails.';
+          return auth.signOut();
+        }
+        currentAdmin = user;
+        showApp();
+        startListeners();
+      })
+      .catch(function (e) {
+        deniedMessage = 'Could not verify admin access: ' + friendlyError(e);
+        auth.signOut();
+      });
+  }
+
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    showAlert('loginAlert', '');
+    setBusy($('loginBtn'), true, 'Signing in…');
+    auth.signInWithEmailAndPassword($('loginEmail').value.trim(), $('loginPassword').value)
+      .catch(function (err) { showAlert('loginAlert', friendlyError(err), false); })
+      .finally(function () { setBusy($('loginBtn'), false); });
+  });
+  $('logoutBtn').addEventListener('click', function () { auth.signOut(); });
+
+  /* ================= Live data ================= */
+  function startListeners() {
+    stopListeners();
+    unsubscribers.push(db.collection('students').onSnapshot(function (snap) {
+      students = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+      renderOverview(); renderStudents(); renderBatches();
+    }, onListenError));
+    unsubscribers.push(db.collection('batches').onSnapshot(function (snap) {
+      batches = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); })
+        .sort(function (a, b) { return tsMillis(a.createdAt) - tsMillis(b.createdAt); });
+      renderOverview(); renderBatches(); renderBatchSelects();
+    }, onListenError));
+    unsubscribers.push(db.collection('redeem_requests').onSnapshot(function (snap) {
+      redeemRequests = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); })
+        .sort(function (a, b) { return tsMillis(b.createdAt) - tsMillis(a.createdAt); });
+      renderOverview(); renderRedeems();
+    }, onListenError));
+    unsubscribers.push(db.collection('settings').doc('config').onSnapshot(function (doc) {
+      if (doc.exists) {
+        var d = doc.data();
+        settings = {
+          coinPer100Clicks: d.coinPer100Clicks != null ? num(d.coinPer100Clicks) : settings.coinPer100Clicks,
+          admissionBonusCoins: d.admissionBonusCoins != null ? num(d.admissionBonusCoins) : settings.admissionBonusCoins,
+          redeemTiers: Array.isArray(d.redeemTiers) ? d.redeemTiers : settings.redeemTiers,
+          adminEmails: Array.isArray(d.adminEmails) ? d.adminEmails : []
+        };
+      }
+      renderSettingsForm();
+      renderOverview();
+    }, onListenError));
+  }
+  function stopListeners() {
+    unsubscribers.forEach(function (u) { try { u(); } catch (e) {} });
+    unsubscribers = [];
+  }
+  function onListenError(e) { toast('Could not load data: ' + friendlyError(e), true); }
+
+  /* ================= Overview ================= */
+  function renderOverview() {
+    var totalVisits = 0, coinsIssued = 0;
+    students.forEach(function (s) { totalVisits += num(s.totalVisits); coinsIssued += num(s.totalCoinsEarned); });
+    var pending = redeemRequests.filter(function (r) { return r.status === 'pending'; }).length;
+    $('statStudents').textContent = fmt(students.length);
+    $('statBatches').textContent = fmt(batches.length);
+    $('statVisits').textContent = fmt(totalVisits);
+    $('statCoins').textContent = fmt(coinsIssued);
+    $('statRedeems').textContent = fmt(pending);
+    var badge = $('redeemBadge');
+    badge.textContent = pending;
+    badge.classList.toggle('hidden', pending === 0);
+    var tiers = (settings.redeemTiers || []).map(function (t) { return fmt(t.coin) + ' coins = ৳' + fmt(t.off) + ' off'; }).join(' · ');
+    $('earnSummary').textContent =
+      'Students earn ' + fmt(settings.coinPer100Clicks) + ' coins per 100 visits on their direct link, plus ' +
+      fmt(settings.admissionBonusCoins) + ' bonus coins for every course admission you credit.' +
+      (tiers ? ' Redeem tiers: ' + tiers + '.' : ' No redeem tiers set yet — add them in Settings.');
+    var top = students.slice().sort(function (a, b) { return num(b.coins) - num(a.coins); }).slice(0, 8);
+    $('topStudentsBody').innerHTML = top.length ? top.map(function (s, i) {
+      return '<tr><td>' + (i + 1) + '</td><td><strong>' + esc(s.name) + '</strong><br><span class="muted small">' + esc(s.email) + '</span></td>' +
+        '<td>' + esc(s.batchName || '—') + '</td><td class="coin">🪙 ' + fmt(s.coins) + '</td>' +
+        '<td>' + fmt(s.totalVisits) + '</td><td>' + fmt(s.admissions) + '</td></tr>';
+    }).join('') : '<tr><td colspan="6" class="empty">No students yet. Add your first student from the Students page.</td></tr>';
+  }
+
+  /* ================= Batches ================= */
+  function batchStudentCount(batchId) {
+    return students.filter(function (s) { return s.batchId === batchId; }).length;
+  }
+  function renderBatches() {
+    $('batchesBody').innerHTML = batches.length ? batches.map(function (b) {
+      return '<tr><td><strong>' + esc(b.name) + '</strong></td><td>' + fmt(batchStudentCount(b.id)) + '</td>' +
+        '<td>' + (b.active === false ? '<span class="pill pill-red">Inactive</span>' : '<span class="pill pill-green">Active</span>') + '</td>' +
+        '<td class="muted">' + fmtDate(b.createdAt) + '</td></tr>';
+    }).join('') : '<tr><td colspan="4" class="empty">No batches yet. Create your first batch above.</td></tr>';
+  }
+  function renderBatchSelects() {
+    var current = $('stBatch').value;
+    $('stBatch').innerHTML = batches.length
+      ? batches.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(b.name) + '</option>'; }).join('')
+      : '<option value="">— create a batch first —</option>';
+    if (current) $('stBatch').value = current;
+    var filter = $('studentBatchFilter').value;
+    $('studentBatchFilter').innerHTML = '<option value="">All batches</option>' +
+      batches.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(b.name) + '</option>'; }).join('');
+    $('studentBatchFilter').value = filter;
+  }
+  $('addBatchForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('batchName').value.trim();
+    if (!name) return;
+    if (batches.some(function (b) { return String(b.name).toLowerCase() === name.toLowerCase(); })) {
+      toast('A batch named "' + name + '" already exists.', true); return;
+    }
+    setBusy($('addBatchBtn'), true, 'Creating…');
+    db.collection('batches').add({
+      name: name,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      active: true
+    }).then(function () {
+      $('batchName').value = '';
+      toast('Batch "' + name + '" created.');
+    }).catch(function (err) { toast(friendlyError(err), true); })
+      .finally(function () { setBusy($('addBatchBtn'), false); });
+  });
+
+  /* ================= Students ================= */
+  function findStudent(id) { return students.find(function (s) { return s.id === id; }); }
+  function renderStudents() {
+    var q = $('studentSearch').value.trim().toLowerCase();
+    var batchFilter = $('studentBatchFilter').value;
+    var today = todayStr();
+    var list = students.filter(function (s) {
+      if (batchFilter && s.batchId !== batchFilter) return false;
+      if (!q) return true;
+      return [s.name, s.email, s.roll].some(function (v) { return String(v || '').toLowerCase().indexOf(q) !== -1; });
+    }).sort(function (a, b) { return String(a.name || '').localeCompare(String(b.name || '')); });
+    $('studentsBody').innerHTML = list.length ? list.map(function (s) {
+      var isToday = s.todayDate === today;
+      return '<tr>' +
+        '<td><strong>' + esc(s.name) + '</strong>' + (s.roll ? ' <span class="pill pill-navy">Roll ' + esc(s.roll) + '</span>' : '') +
+          '<br><span class="muted small">' + esc(s.email) + '</span></td>' +
+        '<td>' + esc(s.batchName || '—') + '</td>' +
+        '<td>' + fmt(isToday ? s.todayVisits : 0) + ' visits<br><span class="coin small">🪙 ' + fmt(isToday ? s.todayCoins : 0) + '</span></td>' +
+        '<td>' + fmt(s.totalVisits) + '</td>' +
+        '<td class="coin">🪙 ' + fmt(s.coins) + '</td>' +
+        '<td>' + fmt(s.admissions) + '</td>' +
+        '<td><label class="switch" title="Active"><input type="checkbox" data-action="toggle-active" data-id="' + esc(s.id) + '"' + (s.active === false ? '' : ' checked') + '><span class="slider"></span></label></td>' +
+        '<td><div class="actions">' +
+          '<button class="btn btn-outline btn-sm" data-action="edit-links" data-id="' + esc(s.id) + '">🔗 Edit Links</button>' +
+          '<button class="btn btn-outline btn-sm" data-action="adjust-coins" data-id="' + esc(s.id) + '">🪙 Coins</button>' +
+          '<button class="btn btn-emerald btn-sm" data-action="credit-admission" data-id="' + esc(s.id) + '">🎓 Admission</button>' +
+        '</div></td></tr>';
+    }).join('') : '<tr><td colspan="8" class="empty">' +
+      (students.length ? 'No students match your search / filter.' : 'No students yet. Add your first student using the form above.') + '</td></tr>';
+  }
+  $('studentSearch').addEventListener('input', renderStudents);
+  $('studentBatchFilter').addEventListener('change', renderStudents);
+
+  /* ---- Add student via SECONDARY Firebase app (admin stays signed in) ---- */
+  $('addStudentForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    showAlert('addStudentAlert', '');
+    var name = $('stName').value.trim();
+    var email = $('stEmail').value.trim();
+    var password = $('stPassword').value;
+    var batchId = $('stBatch').value;
+    var batch = batches.find(function (b) { return b.id === batchId; });
+    if (!batch) { showAlert('addStudentAlert', 'Please create a batch first (Batches page), then add the student.', false); return; }
+
+    setBusy($('addStudentBtn'), true, 'Creating account…');
+    var secondaryApp = firebase.apps.find(function (a) { return a.name === 'secondary'; }) ||
+      firebase.initializeApp(window.FIREBASE_CONFIG, 'secondary');
+    var secondaryAuth = secondaryApp.auth();
+    var newUid = null;
+
+    secondaryAuth.createUserWithEmailAndPassword(email, password)
+      .then(function (cred) {
+        newUid = cred.user.uid;
+        return db.collection('students').doc(newUid).set({
+          name: name,
+          email: email,
+          batchId: batch.id,
+          batchName: batch.name,
+          roll: $('stRoll').value.trim(),
+          directLink: $('stDirectLink').value.trim(),
+          courseSellLink: $('stCourseLink').value.trim(),
+          coins: 0,
+          totalCoinsEarned: 0,
+          totalVisits: 0,
+          todayVisits: 0,
+          todayCoins: 0,
+          todayDate: todayStr(),
+          weekVisits: {},
+          admissions: 0,
+          active: true,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      })
+      .then(function () {
+        showAlert('addStudentAlert', 'Student "' + name + '" created in ' + batch.name + '. Login email: ' + email + ' — share the password with the student.', true);
+        $('addStudentForm').reset();
+        renderBatchSelects();
+        toast('Student account created: ' + name);
+      })
+      .catch(function (err) {
+        var msg = friendlyError(err);
+        if (newUid) msg += ' (The login account was created but the profile could not be saved — check Firestore rules, then add the students/' + newUid + ' document manually or delete the auth user and retry.)';
+        showAlert('addStudentAlert', msg, false);
+      })
+      .finally(function () {
+        secondaryAuth.signOut().catch(function () {});
+        setBusy($('addStudentBtn'), false);
+      });
+  });
+
+  /* ---- Student row actions ---- */
+  $('studentsBody').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-action]');
+    if (!btn || btn.dataset.action === 'toggle-active') return;
+    var s = findStudent(btn.dataset.id);
+    if (!s) return;
+    if (btn.dataset.action === 'edit-links') editLinks(s);
+    else if (btn.dataset.action === 'adjust-coins') adjustCoins(s);
+    else if (btn.dataset.action === 'credit-admission') creditAdmission(s);
+  });
+  $('studentsBody').addEventListener('change', function (e) {
+    var input = e.target.closest('[data-action="toggle-active"]');
+    if (!input) return;
+    var s = findStudent(input.dataset.id);
+    db.collection('students').doc(input.dataset.id).update({ active: input.checked })
+      .then(function () { toast((s ? s.name : 'Student') + (input.checked ? ' activated.' : ' deactivated.')); })
+      .catch(function (err) { input.checked = !input.checked; toast(friendlyError(err), true); });
+  });
+
+  function editLinks(s) {
+    openModal('Edit Links — ' + s.name,
+      'These links belong to this student only. The direct link is their Adsterra URL; visits on it earn coins.',
+      '<div class="field"><label for="mDirectLink">Direct Link (Adsterra URL)</label><input type="url" id="mDirectLink" value="' + esc(s.directLink || '') + '" placeholder="https://…"></div>' +
+      '<div class="field"><label for="mCourseLink">Course Sell Link</label><input type="url" id="mCourseLink" value="' + esc(s.courseSellLink || '') + '" placeholder="https://…"></div>',
+      'Save Links'
+    ).then(function (ok) {
+      if (!ok) return;
+      db.collection('students').doc(s.id).update({
+        directLink: $('mDirectLink').value.trim(),
+        courseSellLink: $('mCourseLink').value.trim()
+      }).then(function () { toast('Links updated for ' + s.name + '.'); })
+        .catch(function (err) { toast(friendlyError(err), true); });
+    });
+  }
+
+  function coinHistoryRef(studentId) {
+    return db.collection('students').doc(studentId).collection('coin_history').doc();
+  }
+
+  function adjustCoins(s) {
+    openModal('Adjust Coins — ' + s.name,
+      'Current balance: ' + fmt(s.coins) + ' coins. Enter a positive number to add coins, or a negative number (e.g. -100) to remove coins. The change is recorded in the student\'s coin history.',
+      '<div class="field"><label for="mCoinAmount">Amount (+ add / − remove)</label><input type="number" id="mCoinAmount" step="1" placeholder="e.g. 200 or -100"></div>' +
+      '<div class="field"><label for="mCoinReason">Reason</label><input id="mCoinReason" placeholder="e.g. Bonus for best performer"></div>',
+      'Apply'
+    ).then(function (ok) {
+      if (!ok) return;
+      var amount = Math.trunc(num($('mCoinAmount').value));
+      var reason = $('mCoinReason').value.trim();
+      if (!amount) { toast('Enter a non-zero coin amount.', true); return; }
+      var studentRef = db.collection('students').doc(s.id);
+      var historyRef = coinHistoryRef(s.id);
+      db.runTransaction(function (tx) {
+        return tx.get(studentRef).then(function (doc) {
+          if (!doc.exists) throw new Error('Student not found.');
+          var data = doc.data();
+          var newBalance = num(data.coins) + amount;
+          if (newBalance < 0) throw new Error(s.name + ' only has ' + fmt(data.coins) + ' coins — cannot remove ' + fmt(-amount) + '.');
+          var update = { coins: newBalance };
+          if (amount > 0) update.totalCoinsEarned = num(data.totalCoinsEarned) + amount;
+          tx.update(studentRef, update);
+          tx.set(historyRef, {
+            title: amount > 0 ? 'Coins added by admin' : 'Coins removed by admin',
+            detail: reason || 'Manual adjustment by admin',
+            amount: amount,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        });
+      }).then(function () {
+        toast((amount > 0 ? '+' : '') + fmt(amount) + ' coins for ' + s.name + '.');
+      }).catch(function (err) { toast(friendlyError(err), true); });
+    });
+  }
+
+  function creditAdmission(s) {
+    var bonus = num(settings.admissionBonusCoins);
+    openModal('Credit Admission — ' + s.name,
+      'This records 1 new course admission for ' + s.name + ' (currently ' + fmt(s.admissions) + ') and adds the admission bonus of ' + fmt(bonus) + ' coins to their balance.',
+      '', 'Credit Admission +' + fmt(bonus) + ' 🪙'
+    ).then(function (ok) {
+      if (!ok) return;
+      var studentRef = db.collection('students').doc(s.id);
+      var historyRef = coinHistoryRef(s.id);
+      db.runTransaction(function (tx) {
+        return tx.get(studentRef).then(function (doc) {
+          if (!doc.exists) throw new Error('Student not found.');
+          var data = doc.data();
+          tx.update(studentRef, {
+            admissions: num(data.admissions) + 1,
+            coins: num(data.coins) + bonus,
+            totalCoinsEarned: num(data.totalCoinsEarned) + bonus
+          });
+          tx.set(historyRef, {
+            title: 'Admission bonus',
+            detail: 'Course admission credited by admin (+' + fmt(bonus) + ' coins)',
+            amount: bonus,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        });
+      }).then(function () {
+        toast('Admission credited to ' + s.name + ' (+' + fmt(bonus) + ' coins).');
+      }).catch(function (err) { toast(friendlyError(err), true); });
+    });
+  }
+
+  /* ================= Redeem requests ================= */
+  function renderRedeems() {
+    var pending = redeemRequests.filter(function (r) { return r.status === 'pending'; });
+    var decided = redeemRequests.filter(function (r) { return r.status !== 'pending'; }).slice(0, 20);
+    $('redeemsBody').innerHTML = pending.length ? pending.map(function (r) {
+      var s = findStudent(r.studentId);
+      return '<tr><td><strong>' + esc(r.name) + '</strong>' +
+        (s ? '<br><span class="muted small">Balance: 🪙 ' + fmt(s.coins) + '</span>' : '<br><span class="pill pill-red">Student not found</span>') + '</td>' +
+        '<td>' + esc(r.batchName || '—') + '</td>' +
+        '<td class="coin">🪙 ' + fmt(r.coins) + '</td>' +
+        '<td><span class="pill pill-gold">৳' + fmt(r.off) + ' off</span></td>' +
+        '<td class="muted">' + fmtDate(r.createdAt) + '</td>' +
+        '<td><div class="actions">' +
+          '<button class="btn btn-emerald btn-sm" data-redeem="approve" data-id="' + esc(r.id) + '">✓ Approve</button>' +
+          '<button class="btn btn-danger btn-sm" data-redeem="reject" data-id="' + esc(r.id) + '">✕ Reject</button>' +
+        '</div></td></tr>';
+    }).join('') : '<tr><td colspan="6" class="empty">No pending redeem requests. 🎉</td></tr>';
+    $('redeemHistoryBody').innerHTML = decided.length ? decided.map(function (r) {
+      return '<tr><td><strong>' + esc(r.name) + '</strong></td><td>' + esc(r.batchName || '—') + '</td>' +
+        '<td class="coin">🪙 ' + fmt(r.coins) + '</td><td>৳' + fmt(r.off) + ' off</td>' +
+        '<td>' + (r.status === 'approved' ? '<span class="pill pill-green">Approved</span>' : '<span class="pill pill-red">Rejected</span>') + '</td>' +
+        '<td class="muted">' + fmtDate(r.createdAt) + '</td></tr>';
+    }).join('') : '<tr><td colspan="6" class="empty">No decisions yet.</td></tr>';
+  }
+
+  $('redeemsBody').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-redeem]');
+    if (!btn) return;
+    var r = redeemRequests.find(function (x) { return x.id === btn.dataset.id; });
+    if (!r) return;
+    if (btn.dataset.redeem === 'approve') approveRedeem(r, btn);
+    else rejectRedeem(r, btn);
+  });
+
+  function approveRedeem(r, btn) {
+    openModal('Approve Redeem — ' + r.name,
+      'Deduct ' + fmt(r.coins) + ' coins from ' + r.name + ' and approve a ৳' + fmt(r.off) +
+      ' discount on their course fee? Apply the discount when they pay.',
+      '', '✓ Approve & Deduct'
+    ).then(function (ok) {
+      if (!ok) return;
+      setBusy(btn, true, 'Approving…');
+      var requestRef = db.collection('redeem_requests').doc(r.id);
+      var studentRef = db.collection('students').doc(r.studentId);
+      var historyRef = coinHistoryRef(r.studentId);
+      db.runTransaction(function (tx) {
+        return tx.get(requestRef).then(function (reqDoc) {
+          if (!reqDoc.exists) throw new Error('This request no longer exists.');
+          var req = reqDoc.data();
+          if (req.status !== 'pending') throw new Error('This request was already ' + req.status + '.');
+          return tx.get(studentRef).then(function (stuDoc) {
+            if (!stuDoc.exists) throw new Error('Student account not found — cannot approve.');
+            var balance = num(stuDoc.data().coins);
+            if (balance < num(req.coins)) {
+              throw new Error(req.name + ' has only ' + fmt(balance) + ' coins, but this request needs ' + fmt(req.coins) + '. Reject it or add coins first.');
+            }
+            tx.update(studentRef, { coins: balance - num(req.coins) });
+            tx.update(requestRef, { status: 'approved' });
+            tx.set(historyRef, {
+              title: 'Redeem approved',
+              detail: fmt(req.coins) + ' coins redeemed for ৳' + fmt(req.off) + ' course fee discount',
+              amount: -num(req.coins),
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          });
+        });
+      }).then(function () {
+        toast('Redeem approved for ' + r.name + ' — ৳' + fmt(r.off) + ' discount, ' + fmt(r.coins) + ' coins deducted.');
+      }).catch(function (err) {
+        toast(friendlyError(err), true);
+        setBusy(btn, false);
+      });
+    });
+  }
+
+  function rejectRedeem(r, btn) {
+    openModal('Reject Redeem — ' + r.name,
+      'Reject this request for ' + fmt(r.coins) + ' coins (৳' + fmt(r.off) + ' off)? No coins will be deducted.',
+      '', '✕ Reject Request'
+    ).then(function (ok) {
+      if (!ok) return;
+      setBusy(btn, true, 'Rejecting…');
+      var requestRef = db.collection('redeem_requests').doc(r.id);
+      db.runTransaction(function (tx) {
+        return tx.get(requestRef).then(function (doc) {
+          if (!doc.exists) throw new Error('This request no longer exists.');
+          if (doc.data().status !== 'pending') throw new Error('This request was already ' + doc.data().status + '.');
+          tx.update(requestRef, { status: 'rejected' });
+        });
+      }).then(function () {
+        toast('Redeem request from ' + r.name + ' rejected.');
+      }).catch(function (err) {
+        toast(friendlyError(err), true);
+        setBusy(btn, false);
+      });
+    });
+  }
+
+  /* ================= Settings ================= */
+  function tierRowHtml(tier) {
+    return '<div class="tier-row">' +
+      '<div><label>Coins</label><input type="number" class="tier-coin" min="1" step="1" value="' + esc(tier.coin) + '" placeholder="500"></div>' +
+      '<div><label>Discount (৳ off)</label><input type="number" class="tier-off" min="1" step="1" value="' + esc(tier.off) + '" placeholder="500"></div>' +
+      '<button type="button" class="btn btn-danger btn-sm tier-remove" title="Remove tier">✕</button></div>';
+  }
+  function renderSettingsForm() {
+    // Don't clobber the form while the admin is editing it; only fill on first load.
+    if (!settingsLoadedOnce) {
+      $('setCoinPer100').value = settings.coinPer100Clicks;
+      $('setAdmissionBonus').value = settings.admissionBonusCoins;
+      $('tierRows').innerHTML = (settings.redeemTiers.length ? settings.redeemTiers : [{ coin: '', off: '' }])
+        .map(tierRowHtml).join('');
+      settingsLoadedOnce = true;
+    }
+    $('adminEmailsLabel').textContent = settings.adminEmails.length ? settings.adminEmails.join(', ') : '(none listed)';
+  }
+  $('addTierBtn').addEventListener('click', function () {
+    $('tierRows').insertAdjacentHTML('beforeend', tierRowHtml({ coin: '', off: '' }));
+  });
+  $('tierRows').addEventListener('click', function (e) {
+    var btn = e.target.closest('.tier-remove');
+    if (btn) btn.closest('.tier-row').remove();
+  });
+
+  $('settingsForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    showAlert('settingsAlert', '');
+    var coinPer100 = Math.trunc(num($('setCoinPer100').value));
+    var admissionBonus = Math.trunc(num($('setAdmissionBonus').value));
+    if (coinPer100 < 0 || admissionBonus < 0) {
+      showAlert('settingsAlert', 'Coin values cannot be negative.', false); return;
+    }
+    var tiers = [];
+    var rows = document.querySelectorAll('#tierRows .tier-row');
+    for (var i = 0; i < rows.length; i++) {
+      var coin = Math.trunc(num(rows[i].querySelector('.tier-coin').value));
+      var off = Math.trunc(num(rows[i].querySelector('.tier-off').value));
+      if (!coin && !off) continue; // skip blank rows
+      if (coin <= 0 || off <= 0) {
+        showAlert('settingsAlert', 'Every redeem tier needs both a coin amount and a discount above 0 (or leave the row fully blank).', false);
+        return;
+      }
+      tiers.push({ coin: coin, off: off });
+    }
+    tiers.sort(function (a, b) { return a.coin - b.coin; });
+    setBusy($('saveSettingsBtn'), true, 'Saving…');
+    // adminEmails is preserved (never wiped by saving settings); if the
+    // settings doc is being created for the first time, seed it with the
+    // current admin so they keep access via the email list too.
+    var adminEmails = settings.adminEmails.length ? settings.adminEmails
+      : (currentAdmin && currentAdmin.email ? [currentAdmin.email] : []);
+    db.collection('settings').doc('config').set({
+      coinPer100Clicks: coinPer100,
+      admissionBonusCoins: admissionBonus,
+      redeemTiers: tiers,
+      adminEmails: adminEmails
+    }, { merge: true }).then(function () {
+      settingsLoadedOnce = false; // re-fill form from the saved values
+      renderSettingsForm();
+      showAlert('settingsAlert', 'Settings saved. Coin rates and redeem tiers are now live on the student platform.', true);
+      toast('Settings saved.');
+    }).catch(function (err) {
+      showAlert('settingsAlert', friendlyError(err), false);
+    }).finally(function () { setBusy($('saveSettingsBtn'), false); });
+  });
+})();
+</script>
+</body>
+</html>
