@@ -92,6 +92,22 @@
   .pill-gold{background:var(--gold-soft);color:#8a6d10}
   .pill-red{background:var(--danger-soft);color:var(--danger)}
   .pill-navy{background:#e3ebf7;color:var(--navy2)}
+  .pill-gray{background:#eef2f7;color:#64748b}
+  .modal.wide{max-width:880px}
+  .detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:11px;margin:14px 0}
+  .detail-stat{background:#f8fafc;border:1px solid var(--border);border-radius:11px;padding:12px}
+  .detail-stat .v{font-size:20px;font-weight:800;color:var(--navy)}
+  .detail-stat .k{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+  .detail-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}
+  .detail-cols h4{font-size:13.5px;color:var(--navy);margin:10px 0 9px}
+  .bar-row{display:grid;grid-template-columns:92px 1fr 44px;gap:9px;align-items:center;font-size:12.5px;margin-bottom:7px}
+  .bar-track{height:10px;background:#e8eef6;border-radius:99px;overflow:hidden}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--emerald),#34d399);border-radius:99px;min-width:2px}
+  .bar-fill.gold{background:linear-gradient(90deg,var(--gold),#e8c84a)}
+  .mini-list{font-size:13px;line-height:1.55}
+  .mini-list .row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--border)}
+  .detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  @media (max-width:700px){.detail-cols{grid-template-columns:1fr}}
   .coin{font-weight:800;color:#8a6d10}
   .muted{color:var(--muted)} .small{font-size:12.5px}
   .actions{display:flex;gap:6px;flex-wrap:wrap}
@@ -165,7 +181,7 @@
     </div>
     <nav class="nav" id="mainNav">
       <button data-page="overview" class="active">📊 Overview</button>
-      <button data-page="students">🎓 Students</button>
+      <button data-page="students">🎓 Students <span class="badge hidden" id="pendingBadge">0</span></button>
       <button data-page="batches">👥 Batches</button>
       <button data-page="redeems">🎁 Redeem Requests <span class="badge hidden" id="redeemBadge">0</span></button>
       <button data-page="settings">⚙️ Settings</button>
@@ -190,6 +206,8 @@
         <div class="stat"><div class="num" id="statVisits">–</div><div class="lbl">Total Visits</div></div>
         <div class="stat gold"><div class="num" id="statCoins">–</div><div class="lbl">Coins Issued (all time)</div></div>
         <div class="stat gold"><div class="num" id="statRedeems">–</div><div class="lbl">Pending Redeems</div></div>
+        <div class="stat gold"><div class="num" id="statPending">–</div><div class="lbl">⏳ Pending Approvals</div></div>
+        <div class="stat emerald"><div class="num" id="statActive">–</div><div class="lbl">Active Students</div></div>
       </div>
       <div class="card">
         <h3>How earning works</h3>
@@ -212,6 +230,14 @@
 
     <!-- ===== Students ===== -->
     <section id="page-students" class="hidden">
+      <div class="card" id="pendingCard">
+        <h3>⏳ Pending Approvals <span class="pill pill-gold" id="pendingCount">0</span></h3>
+        <p class="hint">Students who created their own account from the website. Approve kore batch + roll + direct link bosiye dilei tader dashboard khule jabe.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Student</th><th>Phone</th><th>Applied</th><th>Actions</th></tr></thead>
+          <tbody id="pendingBody"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody>
+        </table></div>
+      </div>
       <div class="card">
         <h3>Add New Student</h3>
         <p class="hint">Creates the student's login account and platform profile. You stay signed in as admin — the student account is created on a separate Firebase instance. Share the email + password with the student afterwards.</p>
@@ -227,20 +253,31 @@
             <div class="field"><label for="stRoll">Roll</label><input id="stRoll" placeholder="e.g. 12"></div>
             <div class="field"><label for="stDirectLink">Direct Link (Adsterra URL)</label><input type="url" id="stDirectLink" placeholder="https://…"></div>
           </div>
+          <div class="grid3">
+            <div class="field"><label for="stPhone">Phone</label><input type="tel" id="stPhone" placeholder="01XXXXXXXXX"></div>
+          </div>
           <button type="submit" class="btn btn-emerald" id="addStudentBtn">＋ Create Student Account</button>
         </form>
       </div>
 
       <div class="card">
         <h3>All Students</h3>
-        <p class="hint">Toggle Active to allow/block a student. Use Edit Link to update their Adsterra direct link, and Coins to manually add/remove coins.</p>
+        <p class="hint">View = full detail (visits, source, hour, coin history, redeems). Edit = name/phone/batch/roll/link. Coins = add/remove with reason. Toggle Active to allow/block.</p>
         <div class="toolbar">
-          <input type="search" id="studentSearch" placeholder="🔍 Search by name, email or roll…">
+          <input type="search" id="studentSearch" placeholder="🔍 Search name, email, phone or roll…">
           <select id="studentBatchFilter"><option value="">All batches</option></select>
+          <select id="studentStatusFilter">
+            <option value="">All status</option>
+            <option value="active">✅ Active</option>
+            <option value="pending">⏳ Pending</option>
+            <option value="inactive">⏸ Inactive</option>
+            <option value="rejected">✕ Rejected</option>
+          </select>
+          <button type="button" class="btn btn-outline btn-sm" id="exportCsvBtn">⬇ Export CSV</button>
         </div>
-        <div class="table-wrap"><table>
-          <thead><tr><th>Student</th><th>Batch</th><th>Today Visits / Coins</th><th>Total Visits</th><th>Coins</th><th>Active</th><th>Actions</th></tr></thead>
-          <tbody id="studentsBody"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody>
+        <div class="table-wrap"><table style="min-width:920px">
+          <thead><tr><th>Student</th><th>Batch</th><th>Status</th><th>Today Visits / Coins</th><th>Total Visits</th><th>Coins</th><th>Active</th><th>Actions</th></tr></thead>
+          <tbody id="studentsBody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
         </table></div>
       </div>
     </section>
@@ -257,11 +294,11 @@
         </form>
       </div>
       <div class="card">
-        <h3>All Batches</h3>
-        <p class="hint">Student counts update automatically as students are added.</p>
-        <div class="table-wrap"><table style="min-width:520px">
-          <thead><tr><th>Batch</th><th>Students</th><th>Status</th><th>Created</th></tr></thead>
-          <tbody id="batchesBody"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody>
+        <h3>All Batches — Overview</h3>
+        <p class="hint">Per-batch students, active count, today's visits, total visits and coins — live update hoy.</p>
+        <div class="table-wrap"><table style="min-width:820px">
+          <thead><tr><th>Batch</th><th>Students</th><th>Active</th><th>Today Visits</th><th>Total Visits</th><th>Coins (balance)</th><th>Status</th><th>Created</th></tr></thead>
+          <tbody id="batchesBody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
         </table></div>
       </div>
     </section>
@@ -403,7 +440,8 @@
 
   /* ================= Modal ================= */
   var modalResolve = null;
-  function openModal(title, hint, bodyHtml, okText) {
+  function openModal(title, hint, bodyHtml, okText, wide) {
+    document.querySelector('.modal').classList.toggle('wide', !!wide);
     $('modalTitle').textContent = title;
     $('modalHint').textContent = hint || '';
     $('modalBody').innerHTML = bodyHtml || '';
@@ -527,7 +565,7 @@
     stopListeners();
     unsubscribers.push(db.collection('students').onSnapshot(function (snap) {
       students = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
-      renderOverview(); renderStudents(); renderBatches();
+      renderOverview(); renderPending(); renderStudents(); renderBatches();
     }, onListenError));
     unsubscribers.push(db.collection('batches').onSnapshot(function (snap) {
       batches = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); })
@@ -561,6 +599,19 @@
   }
   function onListenError(e) { toast('Could not load data: ' + friendlyError(e), true); }
 
+  function studentStatus(s) {
+    if (!s) return 'inactive';
+    if (s.status) return s.status;
+    return s.active === true ? 'active' : 'inactive';
+  }
+  function statusPill(s) {
+    var st = studentStatus(s);
+    if (st === 'active') return '<span class="pill pill-green">✅ Active</span>';
+    if (st === 'pending') return '<span class="pill pill-gold">⏳ Pending</span>';
+    if (st === 'rejected') return '<span class="pill pill-red">✕ Rejected</span>';
+    return '<span class="pill pill-gray">⏸ Inactive</span>';
+  }
+
   /* ================= Overview ================= */
   function renderOverview() {
     var totalVisits = 0, coinsIssued = 0;
@@ -574,6 +625,12 @@
     var badge = $('redeemBadge');
     badge.textContent = pending;
     badge.classList.toggle('hidden', pending === 0);
+    var pendingStudents = students.filter(function (s) { return studentStatus(s) === 'pending'; }).length;
+    $('statPending').textContent = fmt(pendingStudents);
+    $('statActive').textContent = fmt(students.filter(function (s) { return s.active === true; }).length);
+    var pb = $('pendingBadge');
+    pb.textContent = pendingStudents;
+    pb.classList.toggle('hidden', pendingStudents === 0);
     var tiers = (settings.redeemTiers || []).map(function (t) { return fmt(t.coin) + ' coins = ৳' + fmt(t.off) + ' off'; }).join(' · ');
     $('earnSummary').textContent =
       'Students earn ' + fmt(settings.coinPer100Clicks) + ' coins per 100 visits on their direct link. ' +
@@ -592,11 +649,21 @@
     return students.filter(function (s) { return s.batchId === batchId; }).length;
   }
   function renderBatches() {
+    var today = todayStr();
     $('batchesBody').innerHTML = batches.length ? batches.map(function (b) {
-      return '<tr><td><strong>' + esc(b.name) + '</strong></td><td>' + fmt(batchStudentCount(b.id)) + '</td>' +
+      var list = students.filter(function (s) { return s.batchId === b.id; });
+      var active = list.filter(function (s) { return s.active === true; }).length;
+      var todayVisits = 0, totalVisits = 0, coins = 0;
+      list.forEach(function (s) {
+        if (s.todayDate === today) todayVisits += num(s.todayVisits);
+        totalVisits += num(s.totalVisits); coins += num(s.coins);
+      });
+      return '<tr><td><strong>' + esc(b.name) + '</strong></td><td>' + fmt(list.length) + '</td>' +
+        '<td>' + fmt(active) + '</td><td>' + fmt(todayVisits) + '</td><td>' + fmt(totalVisits) + '</td>' +
+        '<td class="coin">🪙 ' + fmt(coins) + '</td>' +
         '<td>' + (b.active === false ? '<span class="pill pill-red">Inactive</span>' : '<span class="pill pill-green">Active</span>') + '</td>' +
         '<td class="muted">' + fmtDate(b.createdAt) + '</td></tr>';
-    }).join('') : '<tr><td colspan="4" class="empty">No batches yet. Create your first batch above.</td></tr>';
+    }).join('') : '<tr><td colspan="8" class="empty">No batches yet. Create your first batch above.</td></tr>';
   }
   function renderBatchSelects() {
     var current = $('stBatch').value;
@@ -630,34 +697,118 @@
 
   /* ================= Students ================= */
   function findStudent(id) { return students.find(function (s) { return s.id === id; }); }
-  function renderStudents() {
+  function filteredStudents() {
     var q = $('studentSearch').value.trim().toLowerCase();
     var batchFilter = $('studentBatchFilter').value;
-    var today = todayStr();
-    var list = students.filter(function (s) {
+    var statusFilter = $('studentStatusFilter').value;
+    return students.filter(function (s) {
       if (batchFilter && s.batchId !== batchFilter) return false;
+      if (statusFilter && studentStatus(s) !== statusFilter) return false;
       if (!q) return true;
-      return [s.name, s.email, s.roll].some(function (v) { return String(v || '').toLowerCase().indexOf(q) !== -1; });
+      return [s.name, s.email, s.phone, s.roll].some(function (v) { return String(v || '').toLowerCase().indexOf(q) !== -1; });
     }).sort(function (a, b) { return String(a.name || '').localeCompare(String(b.name || '')); });
+  }
+  function renderStudents() {
+    var today = todayStr();
+    var list = filteredStudents();
     $('studentsBody').innerHTML = list.length ? list.map(function (s) {
       var isToday = s.todayDate === today;
       return '<tr>' +
         '<td><strong>' + esc(s.name) + '</strong>' + (s.roll ? ' <span class="pill pill-navy">Roll ' + esc(s.roll) + '</span>' : '') +
-          '<br><span class="muted small">' + esc(s.email) + '</span></td>' +
+          '<br><span class="muted small">' + esc(s.email) + (s.phone ? ' · 📱 ' + esc(s.phone) : '') + '</span></td>' +
         '<td>' + esc(s.batchName || '—') + '</td>' +
+        '<td>' + statusPill(s) + '</td>' +
         '<td>' + fmt(isToday ? s.todayVisits : 0) + ' visits<br><span class="coin small">🪙 ' + fmt(isToday ? s.todayCoins : 0) + '</span></td>' +
         '<td>' + fmt(s.totalVisits) + '</td>' +
         '<td class="coin">🪙 ' + fmt(s.coins) + '</td>' +
-        '<td><label class="switch" title="Active"><input type="checkbox" data-action="toggle-active" data-id="' + esc(s.id) + '"' + (s.active === false ? '' : ' checked') + '><span class="slider"></span></label></td>' +
+        '<td><label class="switch" title="Active"><input type="checkbox" data-action="toggle-active" data-id="' + esc(s.id) + '"' + (s.active === true ? ' checked' : '') + '><span class="slider"></span></label></td>' +
         '<td><div class="actions">' +
-          '<button class="btn btn-outline btn-sm" data-action="edit-links" data-id="' + esc(s.id) + '">🔗 Edit Link</button>' +
+          '<button class="btn btn-navy btn-sm" data-action="view-student" data-id="' + esc(s.id) + '">👁 View</button>' +
+          '<button class="btn btn-outline btn-sm" data-action="edit-student" data-id="' + esc(s.id) + '">✏️ Edit</button>' +
           '<button class="btn btn-outline btn-sm" data-action="adjust-coins" data-id="' + esc(s.id) + '">🪙 Coins</button>' +
         '</div></td></tr>';
-    }).join('') : '<tr><td colspan="7" class="empty">' +
+    }).join('') : '<tr><td colspan="8" class="empty">' +
       (students.length ? 'No students match your search / filter.' : 'No students yet. Add your first student using the form above.') + '</td></tr>';
   }
   $('studentSearch').addEventListener('input', renderStudents);
   $('studentBatchFilter').addEventListener('change', renderStudents);
+  $('studentStatusFilter').addEventListener('change', renderStudents);
+
+  /* ---- Pending approvals ---- */
+  function renderPending() {
+    var list = students.filter(function (s) { return studentStatus(s) === 'pending'; })
+      .sort(function (a, b) { return tsMillis(b.createdAt) - tsMillis(a.createdAt); });
+    $('pendingCount').textContent = list.length;
+    $('pendingBody').innerHTML = list.length ? list.map(function (s) {
+      return '<tr><td><strong>' + esc(s.name) + '</strong><br><span class="muted small">' + esc(s.email) + '</span></td>' +
+        '<td>' + esc(s.phone || '—') + '</td>' +
+        '<td class="muted">' + fmtDate(s.createdAt) + '</td>' +
+        '<td><div class="actions">' +
+          '<button class="btn btn-emerald btn-sm" data-pending="approve" data-id="' + esc(s.id) + '">✓ Approve</button>' +
+          '<button class="btn btn-danger btn-sm" data-pending="reject" data-id="' + esc(s.id) + '">✕ Reject</button>' +
+          '<button class="btn btn-outline btn-sm" data-pending="view" data-id="' + esc(s.id) + '">👁 View</button>' +
+        '</div></td></tr>';
+    }).join('') : '<tr><td colspan="4" class="empty">No pending approvals. 🎉</td></tr>';
+  }
+  $('pendingBody').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-pending]');
+    if (!btn) return;
+    var s = findStudent(btn.dataset.id);
+    if (!s) return;
+    if (btn.dataset.pending === 'approve') approveStudent(s);
+    else if (btn.dataset.pending === 'reject') rejectStudent(s);
+    else viewStudent(s);
+  });
+
+  function batchOptions(selectedId, allowNone) {
+    var html = allowNone ? '<option value="">— No batch yet —</option>' : '';
+    html += batches.map(function (b) {
+      return '<option value="' + esc(b.id) + '"' + (b.id === selectedId ? ' selected' : '') + '>' + esc(b.name) + '</option>';
+    }).join('');
+    return html;
+  }
+  function validLink(v) { return !v || /^https?:\/\//i.test(v); }
+
+  function approveStudent(s) {
+    if (!batches.length) { toast('Age Batches page theke ekta batch banao, tarpor approve koro.', true); return; }
+    openModal('✓ Approve — ' + s.name,
+      'Batch, roll ar direct link bosiye approve korlei student dashboard e dhukte parbe.',
+      '<div class="grid2">' +
+      '<div class="field"><label for="mBatch">Batch *</label><select id="mBatch">' + batchOptions(s.batchId, false) + '</select></div>' +
+      '<div class="field"><label for="mRoll">Roll</label><input id="mRoll" value="' + esc(s.roll || '') + '" placeholder="e.g. 12"></div></div>' +
+      '<div class="field"><label for="mDirectLink">Direct Link (Adsterra URL)</label><input type="url" id="mDirectLink" value="' + esc(s.directLink || '') + '" placeholder="https://…"></div>' +
+      '<div class="field"><label for="mPhone">Phone</label><input type="tel" id="mPhone" value="' + esc(s.phone || '') + '" placeholder="01XXXXXXXXX"></div>',
+      '✓ Approve & Activate'
+    ).then(function (ok) {
+      if (!ok) return;
+      var batch = batches.find(function (b) { return b.id === $('mBatch').value; });
+      var link = $('mDirectLink').value.trim();
+      if (!batch) { toast('Batch select koro.', true); return; }
+      if (!validLink(link)) { toast('Direct link https:// diye shuru hote hobe.', true); return; }
+      db.collection('students').doc(s.id).update({
+        batchId: batch.id, batchName: batch.name,
+        roll: $('mRoll').value.trim(), directLink: link,
+        phone: $('mPhone').value.trim(),
+        active: true, status: 'active',
+        approvedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }).then(function () { toast(s.name + ' approved — ' + batch.name + ' e active hoye geche. ✅'); })
+        .catch(function (err) { toast(friendlyError(err), true); });
+    });
+  }
+
+  function rejectStudent(s) {
+    openModal('✕ Reject — ' + s.name,
+      'Reject korle student dashboard e dhukte parbe na. Pore chaile All Students theke abar approve kora jabe.',
+      '', '✕ Reject'
+    ).then(function (ok) {
+      if (!ok) return;
+      db.collection('students').doc(s.id).update({
+        active: false, status: 'rejected',
+        rejectedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }).then(function () { toast(s.name + ' rejected.'); })
+        .catch(function (err) { toast(friendlyError(err), true); });
+    });
+  }
 
   /* ---- Add student via SECONDARY Firebase app (admin stays signed in) ---- */
   $('addStudentForm').addEventListener('submit', function (e) {
@@ -685,6 +836,7 @@
           batchId: batch.id,
           batchName: batch.name,
           roll: $('stRoll').value.trim(),
+          phone: $('stPhone').value.trim(),
           directLink: $('stDirectLink').value.trim(),
           coins: 0,
           totalCoinsEarned: 0,
@@ -697,6 +849,7 @@
           sourceDate: todayStr(),
           hourVisits: {},
           active: true,
+          status: 'active',
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
       })
@@ -723,31 +876,221 @@
     if (!btn || btn.dataset.action === 'toggle-active') return;
     var s = findStudent(btn.dataset.id);
     if (!s) return;
-    if (btn.dataset.action === 'edit-links') editLinks(s);
+    if (btn.dataset.action === 'view-student') viewStudent(s);
+    else if (btn.dataset.action === 'edit-student') editStudent(s);
     else if (btn.dataset.action === 'adjust-coins') adjustCoins(s);
   });
   $('studentsBody').addEventListener('change', function (e) {
     var input = e.target.closest('[data-action="toggle-active"]');
     if (!input) return;
     var s = findStudent(input.dataset.id);
-    db.collection('students').doc(input.dataset.id).update({ active: input.checked })
+    if (input.checked && s && studentStatus(s) !== 'active' && studentStatus(s) !== 'inactive') {
+      input.checked = false;
+      approveStudent(s);
+      return;
+    }
+    db.collection('students').doc(input.dataset.id).update({
+        active: input.checked, status: input.checked ? 'active' : 'inactive'
+      })
       .then(function () { toast((s ? s.name : 'Student') + (input.checked ? ' activated.' : ' deactivated.')); })
       .catch(function (err) { input.checked = !input.checked; toast(friendlyError(err), true); });
   });
 
-  function editLinks(s) {
-    openModal('Edit Link — ' + s.name,
-      'This direct link belongs to this student only. It is their Adsterra URL; visits on it earn coins.',
+  function editStudent(s) {
+    openModal('✏️ Edit Student — ' + s.name,
+      'Name, phone, batch, roll ar direct link change kora jabe. Email (login) change hobe na.',
+      '<div class="grid2">' +
+      '<div class="field"><label for="mName">Full Name *</label><input id="mName" value="' + esc(s.name || '') + '"></div>' +
+      '<div class="field"><label for="mPhone">Phone</label><input type="tel" id="mPhone" value="' + esc(s.phone || '') + '" placeholder="01XXXXXXXXX"></div></div>' +
+      '<div class="grid2">' +
+      '<div class="field"><label for="mBatch">Batch</label><select id="mBatch">' + batchOptions(s.batchId, true) + '</select></div>' +
+      '<div class="field"><label for="mRoll">Roll</label><input id="mRoll" value="' + esc(s.roll || '') + '" placeholder="e.g. 12"></div></div>' +
       '<div class="field"><label for="mDirectLink">Direct Link (Adsterra URL)</label><input type="url" id="mDirectLink" value="' + esc(s.directLink || '') + '" placeholder="https://…"></div>',
-      'Save Link'
+      'Save Changes'
     ).then(function (ok) {
       if (!ok) return;
+      var name = $('mName').value.trim();
+      var link = $('mDirectLink').value.trim();
+      if (name.length < 3) { toast('Puro nam likho.', true); return; }
+      if (!validLink(link)) { toast('Direct link https:// diye shuru hote hobe.', true); return; }
+      var batch = batches.find(function (b) { return b.id === $('mBatch').value; });
       db.collection('students').doc(s.id).update({
-        directLink: $('mDirectLink').value.trim()
-      }).then(function () { toast('Link updated for ' + s.name + '.'); })
+        name: name,
+        phone: $('mPhone').value.trim(),
+        batchId: batch ? batch.id : '',
+        batchName: batch ? batch.name : '',
+        roll: $('mRoll').value.trim(),
+        directLink: link
+      }).then(function () { toast('Student updated: ' + name + '.'); })
         .catch(function (err) { toast(friendlyError(err), true); });
     });
   }
+
+  function deleteStudent(s) {
+    openModal('🗑 Delete — ' + s.name,
+      'Student profile (visits/coins/history) permanently delete hobe. Login account (email) Firebase Auth e theke jabe — seta delete korte hole Firebase Console lagbe. Sure?',
+      '', '🗑 Delete Student'
+    ).then(function (ok) {
+      if (!ok) return;
+      var ref = db.collection('students').doc(s.id);
+      ref.collection('coin_history').get().then(function (snap) {
+        var batch = db.batch();
+        snap.docs.forEach(function (d) { batch.delete(d.ref); });
+        batch.delete(ref);
+        return batch.commit();
+      }).then(function () { toast(s.name + ' deleted.'); })
+        .catch(function (err) { toast(friendlyError(err), true); });
+    });
+  }
+
+  /* ---- Student detail view ---- */
+  var detailStudentId = null;
+  function hourText(h) {
+    h = ((num(h) % 24) + 24) % 24;
+    var suffix = h < 12 ? 'AM' : 'PM', hh = h % 12; if (hh === 0) hh = 12;
+    return hh + ' ' + suffix;
+  }
+  function barRows(items, gold) {
+    var max = items.reduce(function (m, it) { return Math.max(m, num(it.value)); }, 0);
+    if (!max) return '<div class="muted small">No data yet.</div>';
+    return items.map(function (it) {
+      var pct = Math.max(2, Math.round(num(it.value) / max * 100));
+      return '<div class="bar-row"><span>' + esc(it.label) + '</span>' +
+        '<span class="bar-track"><span class="bar-fill' + (gold ? ' gold' : '') + '" style="display:block;width:' + pct + '%"></span></span>' +
+        '<b>' + fmt(it.value) + '</b></div>';
+    }).join('');
+  }
+  function detailHtml(s, history) {
+    var today = todayStr();
+    var isToday = s.todayDate === today;
+    var src = (isToday && s.sourceToday && typeof s.sourceToday === 'object') ? s.sourceToday : {};
+    var srcItems = ['facebook','whatsapp','youtube','telegram','direct','other']
+      .map(function (k) { return { label: k.charAt(0).toUpperCase() + k.slice(1), value: num(src[k]) }; })
+      .filter(function (it) { return it.value > 0; })
+      .sort(function (a, b) { return b.value - a.value; });
+    var hv = (s.hourVisits && typeof s.hourVisits === 'object') ? s.hourVisits : {};
+    var hourItems = [];
+    for (var h = 0; h < 24; h++) if (num(hv[String(h)]) > 0) hourItems.push({ label: hourText(h), value: num(hv[String(h)]) });
+    hourItems.sort(function (a, b) { return b.value - a.value; });
+    var week = (s.weekVisits && typeof s.weekVisits === 'object') ? s.weekVisits : {};
+    var weekItems = [];
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(); d.setDate(d.getDate() - i);
+      var key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      weekItems.push({
+        label: i === 0 ? 'Today' : d.toLocaleDateString('en-US', { weekday: 'short' }),
+        value: i === 0 ? (isToday ? num(s.todayVisits) : 0) : num(week[key])
+      });
+    }
+    var myRedeems = redeemRequests.filter(function (r) { return r.studentId === s.id; }).slice(0, 8);
+    var st = studentStatus(s);
+    return '' +
+      '<div>' + statusPill(s) +
+        ' <span class="pill pill-navy">' + esc(s.batchName || 'No batch') + (s.roll ? ' · Roll ' + esc(s.roll) : '') + '</span></div>' +
+      '<div class="small muted" style="margin-top:8px;line-height:1.65">' +
+        '✉️ ' + esc(s.email || '—') + (s.phone ? ' · 📱 ' + esc(s.phone) : '') +
+        '<br>🔗 ' + (s.directLink ? esc(s.directLink) : 'Direct link not set') +
+        '<br>Joined: ' + fmtDate(s.createdAt) + '</div>' +
+      '<div class="detail-grid">' +
+        '<div class="detail-stat"><div class="v">' + fmt(isToday ? s.todayVisits : 0) + '</div><div class="k">Visits Today</div></div>' +
+        '<div class="detail-stat"><div class="v">' + fmt(s.totalVisits) + '</div><div class="k">Total Visits</div></div>' +
+        '<div class="detail-stat"><div class="v">🪙 ' + fmt(s.coins) + '</div><div class="k">Coin Balance</div></div>' +
+        '<div class="detail-stat"><div class="v">🪙 ' + fmt(isToday ? s.todayCoins : 0) + '</div><div class="k">Coins Today</div></div>' +
+        '<div class="detail-stat"><div class="v">🪙 ' + fmt(s.totalCoinsEarned) + '</div><div class="k">Coins Earned (all)</div></div>' +
+      '</div>' +
+      '<div class="detail-cols">' +
+        '<div><h4>📈 Last 7 Days Visits</h4>' + barRows(weekItems, false) +
+          '<h4>🌐 Traffic Source (today)</h4>' + barRows(srcItems, false) + '</div>' +
+        '<div><h4>🕐 Best Hours (all time)</h4>' + barRows(hourItems.slice(0, 8), true) +
+          '<h4>🎁 Redeem Requests</h4><div class="mini-list">' +
+          (myRedeems.length ? myRedeems.map(function (r) {
+            return '<div class="row"><span>🪙 ' + fmt(r.coins) + ' → ৳' + fmt(r.off) + ' off</span><b>' + esc(r.status) + '</b></div>';
+          }).join('') : '<div class="muted small">No redeem requests yet.</div>') +
+          '</div></div>' +
+      '</div>' +
+      '<h4 style="font-size:13.5px;color:var(--navy);margin:14px 0 6px">🪙 Coin History</h4>' +
+      '<div class="mini-list">' +
+      (history === null ? '<div class="muted small">Loading history…</div>' :
+        history.length ? history.map(function (hst) {
+          return '<div class="row"><span>' + esc(hst.title || 'Coins') +
+            (hst.detail ? '<br><span class="muted small">' + esc(hst.detail) + ' · ' + fmtDate(hst.createdAt) + '</span>' : '') +
+            '</span><b style="color:' + (num(hst.amount) >= 0 ? '#0b7d57' : '#dc2626') + '">' +
+            (num(hst.amount) > 0 ? '+' : '') + fmt(hst.amount) + '</b></div>';
+        }).join('') : '<div class="muted small">No coin history entries (visit-earned coins are counted in balance directly).</div>') +
+      '</div>' +
+      '<div class="detail-actions">' +
+        (st === 'pending' || st === 'rejected'
+          ? '<button type="button" class="btn btn-emerald btn-sm" data-detail="approve">✓ Approve</button>' +
+            (st === 'pending' ? '<button type="button" class="btn btn-danger btn-sm" data-detail="reject">✕ Reject</button>' : '')
+          : '<button type="button" class="btn btn-outline btn-sm" data-detail="toggle">' + (s.active === true ? '⏸ Deactivate' : '✅ Activate') + '</button>') +
+        '<button type="button" class="btn btn-outline btn-sm" data-detail="edit">✏️ Edit</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" data-detail="coins">🪙 Coins</button>' +
+        '<button type="button" class="btn btn-danger btn-sm" data-detail="delete">🗑 Delete</button>' +
+      '</div>';
+  }
+  function viewStudent(s) {
+    detailStudentId = s.id;
+    var promise = openModal('👁 ' + (s.name || 'Student'),
+      'Full student detail — visits, source, hours, coins, redeems.',
+      detailHtml(s, null), 'Close', true);
+    db.collection('students').doc(s.id).collection('coin_history')
+      .orderBy('createdAt', 'desc').limit(30).get()
+      .then(function (snap) {
+        if (detailStudentId !== s.id) return;
+        var history = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+        var fresh = findStudent(s.id) || s;
+        $('modalBody').innerHTML = detailHtml(fresh, history);
+      })
+      .catch(function () {
+        if (detailStudentId === s.id) $('modalBody').innerHTML = detailHtml(findStudent(s.id) || s, []);
+      });
+    promise.then(function () { if (detailStudentId === s.id) detailStudentId = null; });
+  }
+  $('modalBody').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-detail]');
+    if (!btn || !detailStudentId) return;
+    var s = findStudent(detailStudentId);
+    if (!s) return;
+    var action = btn.dataset.detail;
+    closeModal(false);
+    detailStudentId = null;
+    setTimeout(function () {
+      if (action === 'approve') approveStudent(s);
+      else if (action === 'reject') rejectStudent(s);
+      else if (action === 'edit') editStudent(s);
+      else if (action === 'coins') adjustCoins(s);
+      else if (action === 'delete') deleteStudent(s);
+      else if (action === 'toggle') {
+        var next = s.active !== true;
+        db.collection('students').doc(s.id).update({ active: next, status: next ? 'active' : 'inactive' })
+          .then(function () { toast(s.name + (next ? ' activated.' : ' deactivated.')); })
+          .catch(function (err) { toast(friendlyError(err), true); });
+      }
+    }, 60);
+  });
+
+  /* ---- Export CSV (current filter) ---- */
+  $('exportCsvBtn').addEventListener('click', function () {
+    var list = filteredStudents();
+    if (!list.length) { toast('Export korar moto student nai.', true); return; }
+    var today = todayStr();
+    function cell(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
+    var rows = [['Name','Email','Phone','Batch','Roll','Status','Active','Today Visits','Today Coins','Total Visits','Coins','Total Coins Earned','Direct Link','Joined']];
+    list.forEach(function (s) {
+      var isToday = s.todayDate === today;
+      rows.push([s.name, s.email, s.phone || '', s.batchName || '', s.roll || '', studentStatus(s),
+        s.active === true ? 'yes' : 'no', isToday ? num(s.todayVisits) : 0, isToday ? num(s.todayCoins) : 0,
+        num(s.totalVisits), num(s.coins), num(s.totalCoinsEarned), s.directLink || '', fmtDate(s.createdAt)]);
+    });
+    var csv = rows.map(function (r) { return r.map(cell).join(','); }).join('\r\n');
+    var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'nsit-students-' + today + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    toast(list.length + ' student CSV export hoyeche.');
+  });
 
   function coinHistoryRef(studentId) {
     return db.collection('students').doc(studentId).collection('coin_history').doc();
@@ -764,6 +1107,7 @@
       var amount = Math.trunc(num($('mCoinAmount').value));
       var reason = $('mCoinReason').value.trim();
       if (!amount) { toast('Enter a non-zero coin amount.', true); return; }
+      if (!reason) { toast('Reason likhte hobe — coin history te dekhabe.', true); return; }
       var studentRef = db.collection('students').doc(s.id);
       var historyRef = coinHistoryRef(s.id);
       db.runTransaction(function (tx) {

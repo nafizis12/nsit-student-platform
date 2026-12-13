@@ -13,6 +13,11 @@ rules_version = '2';
 //   Listing/enumerating those collections is NOT public.
 // * A student can never edit their own student doc (coins, links, batch…).
 //   Only an admin can, apart from the visit-increment update below.
+// * Self-signup: a signed-in user may CREATE their own students/{uid} doc
+//   only as a safe pending profile (active=false, status='pending', all
+//   counters 0, no batch/link). They can never self-activate or edit it;
+//   an admin approves by assigning batch + direct link and setting
+//   active=true / status='active'.
 // * Admin = signed in AND an admins/{uid} doc exists. The first admin doc
 //   must be created manually in the Firebase Console (console bypasses
 //   rules); after that, admins can manage admins from the app.
@@ -111,6 +116,36 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/students/$(d.studentId));
     }
 
+    // Self-signup profile: exactly the safe pending shape index.html writes.
+    function isSafeSelfSignup(studentId) {
+      let d = request.resource.data;
+      return isSignedIn()
+        && request.auth.uid == studentId
+        && d.keys().hasOnly([
+             'name', 'email', 'phone', 'batchId', 'batchName', 'roll',
+             'directLink', 'coins', 'totalCoinsEarned', 'totalVisits',
+             'todayVisits', 'todayCoins', 'todayDate', 'weekVisits',
+             'sourceToday', 'sourceDate', 'hourVisits',
+             'active', 'status', 'createdAt'
+           ])
+        && d.name is string && d.name.size() >= 3 && d.name.size() <= 80
+        && d.email is string && d.email.size() <= 120
+        && d.email == request.auth.token.email
+        && d.phone is string && d.phone.size() <= 20
+        && d.batchId == '' && d.batchName == '' && d.roll == ''
+        && d.directLink == ''
+        && d.coins == 0 && d.totalCoinsEarned == 0 && d.totalVisits == 0
+        && d.todayVisits == 0 && d.todayCoins == 0
+        && d.todayDate is string && d.todayDate.size() == 10
+        && d.weekVisits is map && d.weekVisits.size() == 0
+        && d.sourceToday is map && d.sourceToday.size() == 0
+        && d.sourceDate is string && d.sourceDate.size() == 10
+        && d.hourVisits is map && d.hourVisits.size() == 0
+        && d.active == false
+        && d.status == 'pending'
+        && d.createdAt == request.time;
+    }
+
     // ---------- settings ----------
     // settings/config is publicly readable (go.html needs the coin rate
     // before any sign-in). Only admins write settings.
@@ -125,14 +160,17 @@ service cloud.firestore {
     // get: public single-doc read so go.html can resolve the redirect for
     //      unauthenticated visitors (the uid is already in the shared link).
     // list: signed-in only (leaderboard); no public enumeration.
-    // create/delete: admin only.
+    // create: admin, or safe self-signup pending profile (own uid only).
+    // delete: admin only.
     // update: admin, or the scoped visit increment from go.html.
     //         A student cannot otherwise edit their own doc.
 
     match /students/{studentId} {
       allow get: if true;
       allow list: if isSignedIn();
-      allow create, delete: if isAdmin();
+      allow create: if isAdmin();
+      allow create: if isSafeSelfSignup(studentId);
+      allow delete: if isAdmin();
       allow update: if isAdmin();
       allow update: if isVisitIncrement();
 

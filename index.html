@@ -412,23 +412,64 @@ body[data-dir="back"] .screen.on{animation-name:screenBack}
 .modal .mok:disabled{opacity:.6}
 .feed .fic{color:#0f1e36}
 @media(max-width:820px){.authcard{padding:26px 20px}.logoutbtn{padding:9px 13px}}
+.authtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(4,12,28,.55);border:1px solid var(--bd);border-radius:14px;padding:5px;margin:0 0 6px}
+.authtabs button{min-height:46px;border-radius:10px;background:transparent;color:#b9c8e2;font-weight:800;font-size:14.5px}
+.authtabs button.on{background:linear-gradient(135deg,#34d399,#059669);color:#fff;box-shadow:0 8px 20px rgba(5,150,105,.4)}
+.authswitch{width:100%;background:none;color:#6ee7b7;font-weight:700;font-size:14px;padding:14px 6px 2px}
+.pending-ic{width:74px;height:74px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:rgba(245,197,66,.15);border:1px solid rgba(245,197,66,.45)}
+.pending-meta{background:rgba(4,12,28,.5);border:1px solid var(--bd);border-radius:14px;padding:13px 15px;text-align:left;font-size:13.5px;line-height:1.7;color:#dbeafe;margin:16px 0 4px;word-break:break-word}
+.pending-meta b{color:#fff}
 </style></head><body>
 <div id="loader" aria-hidden="true"><div class="lbox"><div class="lmark">NS</div><b>NS IT Academy</b><p>Student Platform loading…</p><div class="skel s1"></div><div class="skel s2"></div><div class="skel s3"></div></div></div>
 
-<!-- LOGIN -->
+<!-- LOGIN / SIGNUP -->
 <div class="authwrap hidden" id="loginView">
-  <form class="authcard" id="loginForm">
+  <div class="authcard">
     <div class="mark">NS</div>
     <h1>NS IT Academy</h1>
-    <p class="asub">Student Platform — share your link, earn coins, and get a discount on your course fee. Login with the account given by your admin.</p>
-    <label for="loginEmail">Email</label>
-    <input type="email" id="loginEmail" autocomplete="username" placeholder="you@example.com" required>
-    <label for="loginPassword">Password</label>
-    <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Your password" required>
-    <div class="autherr" id="loginError" role="alert"></div>
-    <button class="loginbtn" id="loginBtn" type="submit">Login →</button>
-    <p class="authnote">🔒 This platform is private — only NS IT Academy students added by the admin can login. There is no public signup.</p>
-  </form>
+    <p class="asub">Student Platform — share your link, earn coins, and get a discount on your course fee.</p>
+    <div class="authtabs" role="tablist">
+      <button type="button" id="tabLogin" class="on">Login</button>
+      <button type="button" id="tabSignup">Create Account</button>
+    </div>
+    <form id="loginForm">
+      <label for="loginEmail">Email</label>
+      <input type="email" id="loginEmail" autocomplete="username" placeholder="you@example.com" required>
+      <label for="loginPassword">Password</label>
+      <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Your password" required>
+      <div class="autherr" id="loginError" role="alert"></div>
+      <button class="loginbtn" id="loginBtn" type="submit">Login →</button>
+      <button class="authswitch" id="goSignup" type="button">New student? Create your account →</button>
+    </form>
+    <form id="signupForm" class="hidden">
+      <label for="suName">Full Name *</label>
+      <input id="suName" autocomplete="name" placeholder="e.g. Rahim Uddin" maxlength="80" required>
+      <label for="suEmail">Email *</label>
+      <input type="email" id="suEmail" autocomplete="email" placeholder="you@example.com" required>
+      <label for="suPhone">Phone (optional)</label>
+      <input type="tel" id="suPhone" autocomplete="tel" placeholder="01XXXXXXXXX" maxlength="20">
+      <label for="suPassword">Password *</label>
+      <input type="password" id="suPassword" autocomplete="new-password" placeholder="Min. 6 characters" minlength="6" required>
+      <label for="suPassword2">Confirm Password *</label>
+      <input type="password" id="suPassword2" autocomplete="new-password" placeholder="Type password again" minlength="6" required>
+      <div class="autherr" id="signupError" role="alert"></div>
+      <button class="loginbtn" id="signupBtn" type="submit">Create Account →</button>
+      <p class="authnote">⏳ Account kholar por admin approve korle dashboard khulbe. Admin batch + direct link bosiye active kore dibe.</p>
+      <button class="authswitch" id="goLogin" type="button">Already have an account? Login →</button>
+    </form>
+  </div>
+</div>
+
+<!-- PENDING APPROVAL -->
+<div class="authwrap hidden" id="pendingView">
+  <div class="authcard" style="text-align:center">
+    <div class="pending-ic">⏳</div>
+    <h1>Waiting for Approval</h1>
+    <p class="asub">Tomar account toiri hoye geche. NS IT Academy admin approve korlei dashboard khule jabe — ei page ta khula rakhle approve howar sathe sathei auto dhuke jaba.</p>
+    <div class="pending-meta" id="pendingMeta"></div>
+    <button class="loginbtn" id="pendingRefresh" type="button">↻ Check Again</button>
+    <button class="authswitch" id="pendingLogout" type="button">Logout</button>
+  </div>
 </div>
 
 <!-- BLOCKED / SETUP -->
@@ -567,6 +608,7 @@ var allStudents = [], coinHistory = [], myVisits = [], visitsError = '';
 var boardPeriod = 'today', analysisDays = 7, histFilter = 'all', selectedBar = -1;
 var pendingTier = null, redeemSending = false, openReports = {};
 var unsubs = [], visitsFallbackTried = false, loaderHidden = false;
+var signingUp = false;
 var SOURCES = {
   facebook:{label:'Facebook', icon:'📘', color:'#1877f2', bg:'#dbeafe'},
   whatsapp:{label:'WhatsApp', icon:'💬', color:'#25d366', bg:'#dcfce7'},
@@ -641,7 +683,7 @@ function showToast(msg){
 /* ================= Derived data ================= */
 function batchStudents(){
   if (!me) return [];
-  var list = allStudents.filter(function(s){ return sameBatch(s, me); });
+  var list = allStudents.filter(function(s){ return sameBatch(s, me) && s.active === true; });
   if (!list.some(function(s){ return s.id === me.id; })) list.push(me);
   return list;
 }
@@ -723,7 +765,7 @@ function hideLoader(){
   l.classList.add('hide'); setTimeout(function(){ if (l.parentNode) l.remove(); }, 520);
 }
 function showView(id){
-  ['loginView','blockedView','appView'].forEach(function(v){
+  ['loginView','pendingView','blockedView','appView'].forEach(function(v){
     $(v).classList.toggle('hidden', v !== id);
   });
   $('bottomNav').classList.toggle('hidden', id !== 'appView');
@@ -1308,16 +1350,28 @@ function startListeners(uid){
 
   unsubs.push(db.collection('students').doc(uid).onSnapshot(function(doc){
     if (!doc.exists){
+      if (signingUp) return; // signup doc is being written right now
       me = null;
       showBlocked('Account Not Found',
-        'No student record was found for this login. Please contact the NS IT Academy admin.');
+        'No student record was found for this login. Please contact the NS IT Academy admin, or logout and create a new account.');
       return;
     }
     var data = doc.data() || {}; data.id = doc.id;
     me = data;
     if (me.active !== true){
-      showBlocked('Account Blocked',
-        'Your account is currently inactive. Please contact the NS IT Academy admin.');
+      if (me.status === 'pending' || !me.status){
+        $('pendingMeta').innerHTML =
+          '<b>' + esc(me.name || 'Student') + '</b><br>' + esc(me.email || '') +
+          (me.phone ? '<br>📱 ' + esc(me.phone) : '') +
+          '<br>Status: <b>⏳ Pending admin approval</b>';
+        showView('pendingView');
+      } else if (me.status === 'rejected'){
+        showBlocked('Account Not Approved',
+          'Tomar account ta admin approve kore nai. NS IT Academy te jogajog koro.');
+      } else {
+        showBlocked('Account Blocked',
+          'Your account is currently inactive. Please contact the NS IT Academy admin.');
+      }
       return;
     }
     var idx = allStudents.findIndex(function(s){ return s.id === me.id; });
@@ -1377,6 +1431,78 @@ function logout(){
 $('sideLogout').addEventListener('click', logout);
 $('topLogout').addEventListener('click', logout);
 $('blockedLogout').addEventListener('click', logout);
+function setAuthMode(mode){
+  var signup = mode === 'signup';
+  $('loginForm').classList.toggle('hidden', signup);
+  $('signupForm').classList.toggle('hidden', !signup);
+  $('tabLogin').classList.toggle('on', !signup);
+  $('tabSignup').classList.toggle('on', signup);
+}
+$('tabLogin').addEventListener('click', function(){ setAuthMode('login'); });
+$('tabSignup').addEventListener('click', function(){ setAuthMode('signup'); });
+$('goSignup').addEventListener('click', function(){ setAuthMode('signup'); });
+$('goLogin').addEventListener('click', function(){ setAuthMode('login'); });
+$('pendingLogout').addEventListener('click', logout);
+$('pendingRefresh').addEventListener('click', function(){
+  if (currentUser) startListeners(currentUser.uid);
+  showToast('Checking approval status…');
+});
+function signupErrorText(err){
+  var code = err && err.code ? err.code : '';
+  if (code === 'auth/email-already-in-use') return 'Ei email diye already account ache. Login koro, ba onno email use koro.';
+  if (code === 'auth/weak-password') return 'Password durbol — kompokkhe 6 character dao.';
+  if (code === 'auth/invalid-email') return 'Sothik email address dao.';
+  if (code === 'auth/too-many-requests') return 'Onekbar try hoyeche. Kichukkhon pore abar try koro.';
+  if (code === 'auth/network-request-failed') return 'Network problem. Internet check kore abar try koro.';
+  if (code === 'permission-denied') return 'Account toiri holo na — admin ke bolo platform update publish korte. Pore abar try koro.';
+  return (err && err.message) ? err.message : 'Account toiri holo na. Abar try koro.';
+}
+$('signupForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  if (!auth || !db){ showBlocked('Platform Not Ready', 'The platform is not configured yet. Please contact the admin.'); return; }
+  var name = $('suName').value.trim();
+  var email = $('suEmail').value.trim().toLowerCase();
+  var phone = $('suPhone').value.trim();
+  var password = $('suPassword').value;
+  var btn = $('signupBtn'), errBox = $('signupError');
+  errBox.classList.remove('show');
+  function fail(msg){ errBox.textContent = msg; errBox.classList.add('show'); }
+  if (name.length < 3){ fail('Puro nam likho.'); return; }
+  if (password.length < 6){ fail('Password kompokkhe 6 character hote hobe.'); return; }
+  if (password !== $('suPassword2').value){ fail('Dui password mile nai. Abar check koro.'); return; }
+  btn.disabled = true; btn.textContent = 'Creating account…';
+  signingUp = true;
+  var createdUser = null;
+  auth.createUserWithEmailAndPassword(email, password).then(function(cred){
+    createdUser = cred.user;
+    var today = todayKey();
+    // Safe pending profile only — admin assigns batch/link and activates.
+    return db.collection('students').doc(createdUser.uid).set({
+      name: name, email: email, phone: phone,
+      batchId: '', batchName: '', roll: '', directLink: '',
+      coins: 0, totalCoinsEarned: 0, totalVisits: 0,
+      todayVisits: 0, todayCoins: 0, todayDate: today,
+      weekVisits: {}, sourceToday: {}, sourceDate: today, hourVisits: {},
+      active: false, status: 'pending',
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  }).then(function(){
+    signingUp = false;
+    btn.disabled = false; btn.textContent = 'Create Account →';
+    $('suPassword').value = ''; $('suPassword2').value = '';
+    if (createdUser) startListeners(createdUser.uid);
+    hideLoader();
+  }).catch(function(err){
+    signingUp = false;
+    btn.disabled = false; btn.textContent = 'Create Account →';
+    fail(signupErrorText(err));
+    // Roll back the auth user if the profile write failed, so the
+    // student can retry signup cleanly with the same email.
+    if (createdUser && err && err.code === 'permission-denied'){
+      createdUser.delete().catch(function(){});
+    }
+  });
+});
 $('loginForm').addEventListener('submit', function(e){
   e.preventDefault();
   if (!auth){ showBlocked('Platform Not Ready', 'The platform is not configured yet. Please contact the admin.'); return; }
