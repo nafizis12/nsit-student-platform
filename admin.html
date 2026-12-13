@@ -204,8 +204,8 @@
         <h3>Top Students by Coins</h3>
         <p class="hint">Highest current coin balances across all batches.</p>
         <div class="table-wrap"><table>
-          <thead><tr><th>#</th><th>Student</th><th>Batch</th><th>Coins</th><th>Total Visits</th><th>Admissions</th></tr></thead>
-          <tbody id="topStudentsBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+          <thead><tr><th>#</th><th>Student</th><th>Batch</th><th>Coins</th><th>Total Visits</th></tr></thead>
+          <tbody id="topStudentsBody"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
         </table></div>
       </div>
     </section>
@@ -227,21 +227,20 @@
             <div class="field"><label for="stRoll">Roll</label><input id="stRoll" placeholder="e.g. 12"></div>
             <div class="field"><label for="stDirectLink">Direct Link (Adsterra URL)</label><input type="url" id="stDirectLink" placeholder="https://…"></div>
           </div>
-          <div class="field"><label for="stCourseLink">Course Sell Link</label><input type="url" id="stCourseLink" placeholder="https://… (course landing / enrolment link)"></div>
           <button type="submit" class="btn btn-emerald" id="addStudentBtn">＋ Create Student Account</button>
         </form>
       </div>
 
       <div class="card">
         <h3>All Students</h3>
-        <p class="hint">Toggle Active to allow/block a student. Use Edit Links to update their Adsterra direct link or course sell link, Coins to manually add/remove coins, and Admission to credit a course admission bonus.</p>
+        <p class="hint">Toggle Active to allow/block a student. Use Edit Link to update their Adsterra direct link, and Coins to manually add/remove coins.</p>
         <div class="toolbar">
           <input type="search" id="studentSearch" placeholder="🔍 Search by name, email or roll…">
           <select id="studentBatchFilter"><option value="">All batches</option></select>
         </div>
         <div class="table-wrap"><table>
-          <thead><tr><th>Student</th><th>Batch</th><th>Today Visits / Coins</th><th>Total Visits</th><th>Coins</th><th>Admissions</th><th>Active</th><th>Actions</th></tr></thead>
-          <tbody id="studentsBody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
+          <thead><tr><th>Student</th><th>Batch</th><th>Today Visits / Coins</th><th>Total Visits</th><th>Coins</th><th>Active</th><th>Actions</th></tr></thead>
+          <tbody id="studentsBody"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody>
         </table></div>
       </div>
     </section>
@@ -298,9 +297,9 @@
             <div class="field"><label for="setCoinPer100">Coins per 100 Clicks</label>
               <input type="number" id="setCoinPer100" min="0" step="1" required>
               <div class="small muted" style="margin-top:5px">Coins a student earns for every 100 visits on their direct link.</div></div>
-            <div class="field"><label for="setAdmissionBonus">Admission Bonus (coins)</label>
-              <input type="number" id="setAdmissionBonus" min="0" step="1" required>
-              <div class="small muted" style="margin-top:5px">Bonus coins credited each time you record a course admission for a student.</div></div>
+            <div class="field"><label for="setDailyTarget">Daily Target (visits)</label>
+              <input type="number" id="setDailyTarget" min="1" step="1" required>
+              <div class="small muted" style="margin-top:5px">Daily visit target shown on each student's dashboard and office reports.</div></div>
           </div>
           <h3 style="margin-top:14px">Redeem Tiers</h3>
           <p class="hint">Students exchange coins for a discount (৳ off) on their course fee. Example: 500 coins = ৳500 off.</p>
@@ -344,7 +343,7 @@
   var auth = null, db = null;
   var currentAdmin = null;
   var students = [], batches = [], redeemRequests = [];
-  var settings = { coinPer100Clicks: 10, admissionBonusCoins: 200, redeemTiers: [{ coin: 500, off: 500 }, { coin: 1000, off: 1200 }, { coin: 2000, off: 3000 }], adminEmails: [] };
+  var settings = { coinPer100Clicks: 10, dailyTarget: 200, admissionBonusCoins: 200, redeemTiers: [{ coin: 500, off: 500 }, { coin: 1000, off: 1200 }, { coin: 2000, off: 3000 }], adminEmails: [] };
   var unsubscribers = [];
   var deniedMessage = '';
   var settingsLoadedOnce = false;
@@ -425,7 +424,7 @@
   /* ================= Navigation ================= */
   var pageMeta = {
     overview: ['Overview', 'Platform summary at a glance'],
-    students: ['Students', 'Add students, manage links, coins and admissions'],
+    students: ['Students', 'Add students, manage direct links and coins'],
     batches: ['Batches', 'Group students by batch'],
     redeems: ['Redeem Requests', 'Approve coin-for-discount requests'],
     settings: ['Settings', 'Coin rates and redeem tiers']
@@ -545,6 +544,8 @@
         var d = doc.data();
         settings = {
           coinPer100Clicks: d.coinPer100Clicks != null ? num(d.coinPer100Clicks) : settings.coinPer100Clicks,
+          dailyTarget: d.dailyTarget != null ? num(d.dailyTarget) : settings.dailyTarget,
+          // Kept only so saving settings preserves any existing value.
           admissionBonusCoins: d.admissionBonusCoins != null ? num(d.admissionBonusCoins) : settings.admissionBonusCoins,
           redeemTiers: Array.isArray(d.redeemTiers) ? d.redeemTiers : settings.redeemTiers,
           adminEmails: Array.isArray(d.adminEmails) ? d.adminEmails : []
@@ -575,15 +576,15 @@
     badge.classList.toggle('hidden', pending === 0);
     var tiers = (settings.redeemTiers || []).map(function (t) { return fmt(t.coin) + ' coins = ৳' + fmt(t.off) + ' off'; }).join(' · ');
     $('earnSummary').textContent =
-      'Students earn ' + fmt(settings.coinPer100Clicks) + ' coins per 100 visits on their direct link, plus ' +
-      fmt(settings.admissionBonusCoins) + ' bonus coins for every course admission you credit.' +
+      'Students earn ' + fmt(settings.coinPer100Clicks) + ' coins per 100 visits on their direct link. ' +
+      'Daily target: ' + fmt(settings.dailyTarget) + ' visits.' +
       (tiers ? ' Redeem tiers: ' + tiers + '.' : ' No redeem tiers set yet — add them in Settings.');
     var top = students.slice().sort(function (a, b) { return num(b.coins) - num(a.coins); }).slice(0, 8);
     $('topStudentsBody').innerHTML = top.length ? top.map(function (s, i) {
       return '<tr><td>' + (i + 1) + '</td><td><strong>' + esc(s.name) + '</strong><br><span class="muted small">' + esc(s.email) + '</span></td>' +
         '<td>' + esc(s.batchName || '—') + '</td><td class="coin">🪙 ' + fmt(s.coins) + '</td>' +
-        '<td>' + fmt(s.totalVisits) + '</td><td>' + fmt(s.admissions) + '</td></tr>';
-    }).join('') : '<tr><td colspan="6" class="empty">No students yet. Add your first student from the Students page.</td></tr>';
+        '<td>' + fmt(s.totalVisits) + '</td></tr>';
+    }).join('') : '<tr><td colspan="5" class="empty">No students yet. Add your first student from the Students page.</td></tr>';
   }
 
   /* ================= Batches ================= */
@@ -647,14 +648,12 @@
         '<td>' + fmt(isToday ? s.todayVisits : 0) + ' visits<br><span class="coin small">🪙 ' + fmt(isToday ? s.todayCoins : 0) + '</span></td>' +
         '<td>' + fmt(s.totalVisits) + '</td>' +
         '<td class="coin">🪙 ' + fmt(s.coins) + '</td>' +
-        '<td>' + fmt(s.admissions) + '</td>' +
         '<td><label class="switch" title="Active"><input type="checkbox" data-action="toggle-active" data-id="' + esc(s.id) + '"' + (s.active === false ? '' : ' checked') + '><span class="slider"></span></label></td>' +
         '<td><div class="actions">' +
-          '<button class="btn btn-outline btn-sm" data-action="edit-links" data-id="' + esc(s.id) + '">🔗 Edit Links</button>' +
+          '<button class="btn btn-outline btn-sm" data-action="edit-links" data-id="' + esc(s.id) + '">🔗 Edit Link</button>' +
           '<button class="btn btn-outline btn-sm" data-action="adjust-coins" data-id="' + esc(s.id) + '">🪙 Coins</button>' +
-          '<button class="btn btn-emerald btn-sm" data-action="credit-admission" data-id="' + esc(s.id) + '">🎓 Admission</button>' +
         '</div></td></tr>';
-    }).join('') : '<tr><td colspan="8" class="empty">' +
+    }).join('') : '<tr><td colspan="7" class="empty">' +
       (students.length ? 'No students match your search / filter.' : 'No students yet. Add your first student using the form above.') + '</td></tr>';
   }
   $('studentSearch').addEventListener('input', renderStudents);
@@ -687,7 +686,6 @@
           batchName: batch.name,
           roll: $('stRoll').value.trim(),
           directLink: $('stDirectLink').value.trim(),
-          courseSellLink: $('stCourseLink').value.trim(),
           coins: 0,
           totalCoinsEarned: 0,
           totalVisits: 0,
@@ -695,7 +693,9 @@
           todayCoins: 0,
           todayDate: todayStr(),
           weekVisits: {},
-          admissions: 0,
+          sourceToday: {},
+          sourceDate: todayStr(),
+          hourVisits: {},
           active: true,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
@@ -725,7 +725,6 @@
     if (!s) return;
     if (btn.dataset.action === 'edit-links') editLinks(s);
     else if (btn.dataset.action === 'adjust-coins') adjustCoins(s);
-    else if (btn.dataset.action === 'credit-admission') creditAdmission(s);
   });
   $('studentsBody').addEventListener('change', function (e) {
     var input = e.target.closest('[data-action="toggle-active"]');
@@ -737,17 +736,15 @@
   });
 
   function editLinks(s) {
-    openModal('Edit Links — ' + s.name,
-      'These links belong to this student only. The direct link is their Adsterra URL; visits on it earn coins.',
-      '<div class="field"><label for="mDirectLink">Direct Link (Adsterra URL)</label><input type="url" id="mDirectLink" value="' + esc(s.directLink || '') + '" placeholder="https://…"></div>' +
-      '<div class="field"><label for="mCourseLink">Course Sell Link</label><input type="url" id="mCourseLink" value="' + esc(s.courseSellLink || '') + '" placeholder="https://…"></div>',
-      'Save Links'
+    openModal('Edit Link — ' + s.name,
+      'This direct link belongs to this student only. It is their Adsterra URL; visits on it earn coins.',
+      '<div class="field"><label for="mDirectLink">Direct Link (Adsterra URL)</label><input type="url" id="mDirectLink" value="' + esc(s.directLink || '') + '" placeholder="https://…"></div>',
+      'Save Link'
     ).then(function (ok) {
       if (!ok) return;
       db.collection('students').doc(s.id).update({
-        directLink: $('mDirectLink').value.trim(),
-        courseSellLink: $('mCourseLink').value.trim()
-      }).then(function () { toast('Links updated for ' + s.name + '.'); })
+        directLink: $('mDirectLink').value.trim()
+      }).then(function () { toast('Link updated for ' + s.name + '.'); })
         .catch(function (err) { toast(friendlyError(err), true); });
     });
   }
@@ -791,36 +788,6 @@
     });
   }
 
-  function creditAdmission(s) {
-    var bonus = num(settings.admissionBonusCoins);
-    openModal('Credit Admission — ' + s.name,
-      'This records 1 new course admission for ' + s.name + ' (currently ' + fmt(s.admissions) + ') and adds the admission bonus of ' + fmt(bonus) + ' coins to their balance.',
-      '', 'Credit Admission +' + fmt(bonus) + ' 🪙'
-    ).then(function (ok) {
-      if (!ok) return;
-      var studentRef = db.collection('students').doc(s.id);
-      var historyRef = coinHistoryRef(s.id);
-      db.runTransaction(function (tx) {
-        return tx.get(studentRef).then(function (doc) {
-          if (!doc.exists) throw new Error('Student not found.');
-          var data = doc.data();
-          tx.update(studentRef, {
-            admissions: num(data.admissions) + 1,
-            coins: num(data.coins) + bonus,
-            totalCoinsEarned: num(data.totalCoinsEarned) + bonus
-          });
-          tx.set(historyRef, {
-            title: 'Admission bonus',
-            detail: 'Course admission credited by admin (+' + fmt(bonus) + ' coins)',
-            amount: bonus,
-            createdAt: firebase.firestore.FieldValue.serverTimestamp()
-          });
-        });
-      }).then(function () {
-        toast('Admission credited to ' + s.name + ' (+' + fmt(bonus) + ' coins).');
-      }).catch(function (err) { toast(friendlyError(err), true); });
-    });
-  }
 
   /* ================= Redeem requests ================= */
   function renderRedeems() {
@@ -931,7 +898,7 @@
     // Don't clobber the form while the admin is editing it; only fill on first load.
     if (!settingsLoadedOnce) {
       $('setCoinPer100').value = settings.coinPer100Clicks;
-      $('setAdmissionBonus').value = settings.admissionBonusCoins;
+      $('setDailyTarget').value = settings.dailyTarget;
       $('tierRows').innerHTML = (settings.redeemTiers.length ? settings.redeemTiers : [{ coin: '', off: '' }])
         .map(tierRowHtml).join('');
       settingsLoadedOnce = true;
@@ -950,9 +917,12 @@
     e.preventDefault();
     showAlert('settingsAlert', '');
     var coinPer100 = Math.trunc(num($('setCoinPer100').value));
-    var admissionBonus = Math.trunc(num($('setAdmissionBonus').value));
-    if (coinPer100 < 0 || admissionBonus < 0) {
+    var dailyTarget = Math.trunc(num($('setDailyTarget').value));
+    if (coinPer100 < 0) {
       showAlert('settingsAlert', 'Coin values cannot be negative.', false); return;
+    }
+    if (dailyTarget <= 0) {
+      showAlert('settingsAlert', 'Daily target must be at least 1 visit.', false); return;
     }
     var tiers = [];
     var rows = document.querySelectorAll('#tierRows .tier-row');
@@ -968,14 +938,16 @@
     }
     tiers.sort(function (a, b) { return a.coin - b.coin; });
     setBusy($('saveSettingsBtn'), true, 'Saving…');
-    // adminEmails is preserved (never wiped by saving settings); if the
-    // settings doc is being created for the first time, seed it with the
-    // current admin so they keep access via the email list too.
+    // adminEmails and any existing admissionBonusCoins are preserved
+    // (never wiped by saving settings); if the settings doc is being
+    // created for the first time, seed adminEmails with the current
+    // admin so they keep access via the email list too.
     var adminEmails = settings.adminEmails.length ? settings.adminEmails
       : (currentAdmin && currentAdmin.email ? [currentAdmin.email] : []);
     db.collection('settings').doc('config').set({
       coinPer100Clicks: coinPer100,
-      admissionBonusCoins: admissionBonus,
+      dailyTarget: dailyTarget,
+      admissionBonusCoins: settings.admissionBonusCoins,
       redeemTiers: tiers,
       adminEmails: adminEmails
     }, { merge: true }).then(function () {

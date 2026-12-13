@@ -1,852 +1,556 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"/>
+<html lang="en"><head><meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-<meta name="color-scheme" content="light dark"/>
-<link rel="icon" href="data:,"/>
+<meta name="theme-color" content="#071224"/>
 <title>NS IT Student Platform</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-
-:root{
-  --navy:#0f2040; --navy2:#162d57; --navy3:#1e3a5f;
-  --emerald:#059669; --emerald2:#10b981; --emerald-light:#ecfdf5;
-  --gold:#c9970d; --gold2:#f59e0b; --gold-light:#fffbeb;
-  --bg:#f3f6fb; --surface:#ffffff; --surface2:#f8fafc;
-  --text:#0f1e36; --muted:#64748b; --muted2:#94a3b8;
-  --border:#e2e8f0; --border2:#eef2f7;
-  --red:#dc2626; --red-bg:#fef2f2;
-  --shadow:0 4px 24px rgba(15,32,64,.07),0 1px 3px rgba(15,32,64,.06);
-  --shadow-lg:0 12px 40px rgba(15,32,64,.13);
-  --radius:16px;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#0b1526; --surface:#13233f; --surface2:#162a4a;
-    --text:#e8eef7; --muted:#9db0c9; --muted2:#6b84a3;
-    --border:#243a5e; --border2:#1d3153;
-    --emerald-light:#0a2e22; --gold-light:#2b2103; --red-bg:#2b1111;
-    --shadow:0 4px 24px rgba(0,0,0,.35); --shadow-lg:0 12px 40px rgba(0,0,0,.45);
-  }
-}
-*{box-sizing:border-box}
+:root{--navy:#0f2040;--navy2:#162d57;--em:#059669;--em2:#10b981;--gold:#f59e0b;--bg:#f3f6fb;--card:#fff;--text:#0f1e36;--mut:#64748b;--bd:#e2e8f0;--r:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:"Inter",system-ui,sans-serif;background:var(--bg);color:var(--text);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));-webkit-font-smoothing:antialiased}
-button,[role="button"],select,input{min-height:44px}
-a{color:var(--emerald);text-decoration:none}
-.en{font-family:"Inter",sans-serif}
-.num{font-family:"Inter",sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text)}
+button{font-family:inherit;cursor:pointer;border:0}
+button:active{transform:scale(.97)}
+.app{display:flex;min-height:100dvh}
+.side{width:240px;background:linear-gradient(180deg,var(--navy),var(--navy2));color:#fff;padding:22px 16px;position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;gap:6px;flex:none}
+.logo{display:flex;gap:10px;align-items:center;margin-bottom:18px}
+.logo b{font-size:17px}.logo small{color:#b9c8e2;display:block}
+.mark{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--gold),#d97706);display:grid;place-items:center;font-weight:900}
+.nav{width:100%;text-align:left;background:none;padding:13px;border-radius:12px;color:#cbd8ee;font-weight:600;font-size:14px;display:block}
+.nav.on,.nav:hover{background:rgba(255,255,255,.12);color:#fff}
+.side .coin{margin-top:auto;background:rgba(255,255,255,.1);border-radius:14px;padding:14px}
+.main{flex:1;padding:22px;max-width:1180px;margin:0 auto;width:100%;min-width:0}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--em2),var(--em));color:#fff;display:grid;place-items:center;font-weight:900;font-size:19px;flex:none}
+.top h1{font-size:20px;margin:0}.top p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.demo{background:var(--gold);font-weight:800;font-size:12px;padding:7px 13px;border-radius:999px;margin-left:auto;flex:none}
+.screen{display:none}.screen.on{display:block;animation:up .4s ease}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:18px;box-shadow:0 4px 24px rgba(15,32,64,.06);margin-top:14px}
+.screen .card:first-child{margin-top:0}
+.card h2{font-size:16px;margin:0 0 4px}.card .sub{color:var(--mut);font-size:13px;margin:0 0 14px}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
-/* ---------- LOGIN ---------- */
-#loginView{min-height:100dvh;display:flex;flex-direction:column}
-.login-top{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,#0d4d33 130%);color:#fff;padding:28px 20px 64px;position:relative;overflow:hidden}
-.login-top::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.28),transparent 68%)}
-.login-brand{display:flex;align-items:center;gap:12px;max-width:1060px;margin:0 auto;position:relative;z-index:1}
-.logo-mark{width:48px;height:48px;border-radius:13px;background:linear-gradient(135deg,var(--gold2),#d97706);display:grid;place-items:center;font-family:"Inter";font-weight:800;font-size:19px;color:#fff;letter-spacing:-.5px;flex:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
-.login-brand h1{font-size:20px;margin:0;line-height:1.15}
-.login-brand p{margin:2px 0 0;font-size:13px;color:#b9c8e2}
-.demo-pill{margin-left:auto;background:var(--gold2);color:#231a00;font-weight:700;font-size:12px;padding:6px 12px;border-radius:999px;letter-spacing:.4px;flex:none}
-.login-hero{max-width:1060px;margin:34px auto 0;position:relative;z-index:1}
-.login-hero h2{font-size:clamp(28px,5vw,44px);line-height:1.18;margin:0 0 10px;font-weight:700}
-.login-hero h2 span{color:#fbbf24}
-.login-hero p{color:#c7d4ea;font-size:16px;max-width:560px;margin:0;line-height:1.65}
-.login-wrap{max-width:1060px;width:100%;margin:-36px auto 0;padding:0 20px 40px;display:grid;grid-template-columns:1.05fr .95fr;gap:20px;position:relative;z-index:2}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
-.login-card{padding:26px}
-.login-card h3{margin:0 0 4px;font-size:20px}
-.login-card .sub{color:var(--muted);font-size:14px;margin:0 0 18px;line-height:1.6}
-.demo-student{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--surface2);border:1.5px solid var(--border);border-radius:14px;padding:14px 16px;cursor:pointer;margin-bottom:12px;font-family:inherit;color:var(--text);transition:border-color .15s,transform .15s}
-.demo-student:hover{border-color:var(--emerald);transform:translateY(-1px)}
-.avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:17px;flex:none;font-family:"Inter"}
-.av1{background:linear-gradient(135deg,#059669,#047857)} .av2{background:linear-gradient(135deg,#1e40af,#1d4ed8)} .av3{background:linear-gradient(135deg,#b45309,#d97706)}
-.demo-student b{font-size:16px;display:block;line-height:1.3}
-.demo-student small{color:var(--muted);font-size:13px}
-.demo-student .go{margin-left:auto;background:var(--navy);color:#fff;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:600;flex:none}
-@media(prefers-color-scheme:dark){.demo-student .go{background:var(--gold2);color:#1c1500}}
-.login-note{font-size:12.5px;color:var(--muted);background:var(--gold-light);border:1px solid #fde68a33;border-radius:10px;padding:10px 12px;line-height:1.6;margin-top:6px}
-@media(prefers-color-scheme:dark){.login-note{border-color:#3a2f08}}
-.feature-card{padding:26px}
-.feature-card h3{margin:0 0 16px;font-size:18px}
-.feat{display:flex;gap:13px;padding:12px 0;border-bottom:1px solid var(--border2)}
-.feat:last-child{border-bottom:0}
-.feat-ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex:none;font-size:19px}
-.feat b{display:block;font-size:15px}
-.feat p{margin:2px 0 0;color:var(--muted);font-size:13.5px;line-height:1.55}
-.login-foot{text-align:center;color:var(--muted);font-size:13px;padding:0 20px 28px;margin-top:auto}
+/* ===== Dashboard ===== */
+.hero{background:linear-gradient(135deg,var(--navy),#0d4d33 150%);color:#fff;border-radius:var(--r);padding:20px;box-shadow:0 10px 30px rgba(15,32,64,.25)}
+.hero .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hero small{color:#b9c8e2;font-weight:600;font-size:12px;display:block}
+.hero .big{font-size:36px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.up{color:#34d399;font-weight:700;font-size:12px}
+.trend{margin-top:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px 6px}
+.trend .trow{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#b9c8e2}
+.trend .trow b{color:#34d399}
+.spark{width:100%;height:56px;display:block}
+.spark .line{fill:none;stroke:#34d399;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:400;stroke-dashoffset:400;animation:draw 1.2s ease forwards .2s}
+.spark .area{fill:rgba(52,211,153,.18);opacity:0;animation:fadein .8s ease forwards .8s}
+.spark .dot{fill:#fbbf24;stroke:#0f2040;stroke-width:1.5;opacity:0;animation:fadein .4s ease forwards 1.1s}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes fadein{to{opacity:1}}
+.target{margin-top:14px;background:rgba(255,255,255,.1);border-radius:14px;padding:14px;display:flex;align-items:center;gap:16px}
+.ringwrap{position:relative;width:84px;height:84px;flex:none}
+.ringwrap svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:rgba(255,255,255,.18);stroke-width:9}
+.ring-fg{fill:none;stroke:url(#ringGrad);stroke-width:9;stroke-linecap:round;stroke-dasharray:213.6;stroke-dashoffset:213.6;transition:stroke-dashoffset 1.2s cubic-bezier(.22,1,.36,1)}
+.ring-c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring-c b{font-size:19px;line-height:1}.ring-c small{font-size:10px}
+.target .tinfo{flex:1;min-width:0}
+.target .tinfo b{font-size:15px;display:block;margin-bottom:3px}
+.target .tinfo p{margin:0;color:#b9c8e2;font-size:13px;line-height:1.5}
+.target .tinfo p b{display:inline;color:#fbbf24;font-size:13px}
+.linkcard{margin-top:14px;background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:16px;box-shadow:0 4px 24px rgba(15,32,64,.06)}
+.linkcard .url{background:#f1f5f9;border:1px dashed #cbd5e1;border-radius:12px;padding:13px 14px;font-size:13px;font-weight:600;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:12px}
+.copybtn{width:100%;min-height:58px;border-radius:16px;background:linear-gradient(135deg,var(--em2),var(--em));color:#fff;font-size:17px;font-weight:800;box-shadow:0 8px 20px rgba(5,150,105,.35)}
+.shareRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.shareRow button{min-height:52px;border-radius:14px;font-weight:800;font-size:15px;color:#fff}
+.wa{background:#25d366}.fb{background:#1877f2}
+.live-head{display:flex;align-items:center;gap:8px}
+.live-dot{width:10px;height:10px;border-radius:50%;background:#ef4444;flex:none;animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.5)}70%{box-shadow:0 0 0 8px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+.live-head .cnt{margin-left:auto;background:#ecfdf5;color:var(--em);font-weight:800;font-size:12px;padding:5px 11px;border-radius:999px}
+.feed{list-style:none;margin:6px 0 0;padding:0}
+.feed li{display:flex;align-items:center;gap:11px;padding:10px 2px;border-bottom:1px solid #f1f5f9;font-size:13.5px;animation:slidein .45s ease}
+.feed li:last-child{border-bottom:0}
+@keyframes slidein{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.feed .fic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:16px;flex:none}
+.feed .fmain{flex:1;min-width:0}.feed .fmain b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed .fmain small{color:var(--mut)}
+.feed .ftime{color:var(--mut);font-size:11.5px;font-weight:600;flex:none}
+.feed .fcoin{color:var(--em);font-weight:800;font-size:12px;flex:none}
 
-/* ---------- APP SHELL ---------- */
-#appView{display:none}
-.topbar{background:var(--navy);color:#fff;box-shadow:0 4px 18px rgba(15,32,64,.25)}
-.topbar-in{max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px}
-.topbar .logo-mark{width:40px;height:40px;font-size:16px;border-radius:11px}
-.topbar h1{font-size:17px;margin:0;line-height:1.1;white-space:nowrap}
-.topbar .tb-sub{font-size:12px;color:#aebfda}
-.user-chip{margin-left:auto;display:flex;align-items:center;gap:10px}
-.user-chip .avatar{width:38px;height:38px;font-size:15px}
-.user-chip .uc-name{font-size:14px;font-weight:600;line-height:1.2}
-.user-chip .uc-batch{font-size:12px;color:#aebfda}
-.logout-btn{min-height:44px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:10px;padding:8px 14px;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;min-height:40px}
-.logout-btn:hover{background:rgba(255,255,255,.2)}
-.navtabs{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40}
-.navtabs-in{max-width:1120px;margin:0 auto;padding:0 12px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
-.navtabs-in::-webkit-scrollbar{display:none}
-.tab-btn{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:13px 14px 10px;font-family:inherit;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer;min-height:48px}
-.tab-btn.active{color:var(--navy);border-bottom-color:var(--gold2)}
-@media(prefers-color-scheme:dark){.tab-btn.active{color:#fff}}
-.main{max-width:1120px;margin:0 auto;padding:24px 20px 56px}
-.screen{display:none}.screen.active{display:block}
-.demo-banner{display:flex;gap:10px;align-items:flex-start;background:var(--gold-light);border:1px solid #f59e0b55;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.6;margin-bottom:20px;color:var(--text)}
-.demo-banner b{color:var(--gold)}
+/* ===== Office ===== */
+.alert{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,#b45309,var(--gold));color:#fff;border-radius:var(--r);padding:15px 16px;margin-bottom:14px;box-shadow:0 8px 22px rgba(245,158,11,.35)}
+.alert .aic{font-size:22px;line-height:1.2}
+.alert b{display:block;font-size:14.5px}
+.alert p b{display:inline}.alert p{margin:2px 0 0;font-size:13px;opacity:.95;line-height:1.5}
+.office{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.off{border:1px solid var(--bd);border-radius:18px;padding:16px;background:linear-gradient(180deg,#fff,#f8fafc)}
+.off .head{display:flex;gap:11px;align-items:center}
+.avwrap{position:relative;flex:none}
+.av{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:23px}
+.online{position:absolute;right:1px;bottom:1px;width:13px;height:13px;border-radius:50%;background:#22c55e;border:2.5px solid #fff}
+.off b{display:block;font-size:15px}.off .role{color:var(--em);font-weight:700;font-size:12px}
+.off .on-txt{color:#16a34a;font-weight:600;font-size:11px;display:block}
+.off .msg{background:#f1f5f9;border-radius:12px;padding:11px 12px;font-size:13px;line-height:1.55;margin:12px 0;min-height:62px}
+.typing{display:inline-flex;gap:4px;align-items:center;padding:4px 2px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#94a3b8;animation:tb 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tb{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+.msgtxt{display:none}.msgtxt.show{display:block;animation:fadein .4s ease}
+.off .stats{display:flex;gap:8px}.off .stats div{flex:1;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:9px;text-align:center}
+.off .stats b{font-size:16px}.off .stats small{color:var(--mut);font-weight:600;font-size:11px}
+.reportBtn{width:100%;margin-top:11px;min-height:44px;border-radius:12px;background:#eef2f7;color:var(--navy);font-weight:800;font-size:13px}
+.report{display:none;margin-top:11px;border-top:1px dashed var(--bd);padding-top:10px;font-size:13px;line-height:1.5}
+.report.open{display:block;animation:up .35s ease}
+.report .rrow{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #f1f5f9}
+.report .rrow span{color:var(--mut)}.report .rrow b{font-size:13px;text-align:right}
+.report p{margin:9px 0 0;color:#334155;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:9px 11px}
 
-/* greeting */
-.greet{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 16px;margin-bottom:18px}
-.greet h2{font-size:clamp(24px,4vw,32px);margin:0;line-height:1.2}
-.greet p{margin:4px 0 0;color:var(--muted);font-size:14.5px;width:100%}
-.batch-badge{background:var(--navy);color:#fff;font-size:13px;font-weight:600;padding:6px 13px;border-radius:999px}
-.batch-badge i{font-style:normal;color:#fbbf24}
+/* ===== Analysis ===== */
+.toggle{display:flex;gap:6px;background:#eef2f7;padding:4px;border-radius:999px}
+.toggle button{border-radius:999px;padding:0 16px;font-weight:700;min-height:40px;background:transparent;color:var(--mut);font-size:13px}
+.toggle button.on{background:var(--navy);color:#fff;box-shadow:0 3px 10px rgba(15,32,64,.3)}
+.insights{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.insight{border-radius:16px;padding:13px 12px;color:#fff}
+.insight small{font-weight:700;font-size:11px;opacity:.9;display:block}
+.insight .iv{font-size:23px;font-weight:900;line-height:1.2}
+.insight .id{font-size:11.5px;opacity:.92;line-height:1.35}
+.ins-em{background:linear-gradient(135deg,var(--em2),var(--em))}
+.ins-navy{background:linear-gradient(135deg,var(--navy2),var(--navy))}
+.ins-gold{background:linear-gradient(135deg,#d97706,var(--gold))}
+.tooltip{background:var(--navy);color:#fff;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;min-height:42px;align-items:center}
+.tooltip b{color:#fbbf24}
+.bars{display:flex;align-items:flex-end;gap:6px;height:140px;margin-top:8px}
+.barWrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px;min-width:0;background:none;padding:0}
+.barWrap .val{font-size:11px;font-weight:800;color:var(--navy)}
+.bar{width:100%;background:linear-gradient(180deg,var(--em2),var(--em));border-radius:7px 7px 0 0;min-height:6px;height:0;transition:height .8s ease,filter .2s;pointer-events:none}
+.bar.today{background:linear-gradient(180deg,#fbbf24,var(--gold))}
+.barWrap.sel .bar{filter:brightness(1.25);outline:2px solid var(--navy);outline-offset:1px}
+.labels{display:flex;gap:6px;color:var(--mut);font-size:11px;margin-top:6px}.labels span{flex:1;text-align:center;font-weight:600;min-width:0;overflow:hidden}
+.donutRow{display:flex;align-items:center;gap:18px}
+.donutWrap{position:relative;width:150px;height:150px;flex:none}
+.donutWrap svg{transform:rotate(-90deg)}
+.donut-c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.donut-c b{font-size:26px;line-height:1}.donut-c small{color:var(--mut);font-weight:600;font-size:11px}
+.legend{flex:1;min-width:0}
+.leg{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:13.5px;font-weight:600}
+.leg:last-child{border-bottom:0}
+.leg .sw{width:13px;height:13px;border-radius:4px;flex:none}
+.leg .lv{margin-left:auto;font-weight:800;white-space:nowrap}
+.leg .lv small{color:var(--mut);font-weight:600}
+.heat{display:grid;grid-template-columns:44px repeat(6,1fr);gap:5px;align-items:center}
+.heat .hlab{font-size:10.5px;color:var(--mut);font-weight:700;text-align:right;padding-right:2px}
+.heat .hcol{font-size:10px;color:var(--mut);font-weight:600;text-align:center}
+.cell{height:34px;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff}
+.heatNote{margin-top:12px;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.5}
+.heatNote b{color:#b45309}
 
-/* link card */
-.link-card{background:linear-gradient(120deg,var(--navy) 0%,var(--navy3) 70%,#14532d 140%);color:#fff;border-radius:var(--radius);padding:22px;box-shadow:var(--shadow-lg);margin-bottom:20px}
-.link-card h3{margin:0 0 4px;font-size:17px}
-.link-card p{margin:0 0 14px;color:#b9c8e2;font-size:13.5px;line-height:1.6}
-.link-row{display:flex;gap:10px;flex-wrap:wrap}
-.link-box{flex:1 1 260px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:11px;padding:12px 14px;font-family:"Inter";font-size:13.5px;word-break:break-all;display:flex;align-items:center}
-.copy-btn{background:var(--gold2);color:#231a00;border:0;border-radius:11px;padding:12px 20px;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;min-height:46px}
-.copy-btn:hover{background:#fbbf24}
-.copy-btn.light{background:var(--emerald);color:#fff}
-.copy-btn.light:hover{background:var(--emerald2)}
+/* ===== Leaderboard ===== */
+.gapbanner{display:flex;gap:11px;align-items:center;background:linear-gradient(135deg,var(--navy),#0d4d33 160%);color:#fff;border-radius:16px;padding:14px 16px;margin-bottom:16px}
+.gapbanner .gic{font-size:24px}
+.gapbanner b{display:block;font-size:14.5px}
+.gapbanner p{margin:2px 0 0;font-size:12.5px;color:#b9c8e2;line-height:1.45}
+.gapbanner p b{display:inline;color:#fbbf24;font-size:12.5px}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;margin:6px 0 18px}
+.pod{text-align:center;border-radius:18px 18px 0 0;padding:16px 6px 14px;color:#fff;position:relative}
+.pod .medal{font-size:30px;line-height:1}
+.pod .pav{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.6);display:grid;place-items:center;font-weight:900;font-size:20px;margin:8px auto 6px}
+.pod b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod small{opacity:.92;font-size:11.5px;display:block}
+.pod .pcoins{font-weight:900;font-size:15px;margin-top:4px}
+.pod .prank{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.22);font-weight:900;font-size:12px;padding:3px 9px;border-radius:999px}
+.pod1{background:linear-gradient(180deg,#fbbf24,#d97706);min-height:196px;box-shadow:0 12px 26px rgba(245,158,11,.4)}
+.pod2{background:linear-gradient(180deg,#94a3b8,#64748b);min-height:162px}
+.pod3{background:linear-gradient(180deg,#d97706,#92400e);min-height:140px;filter:saturate(.75)}
+.lbRow{display:flex;align-items:center;gap:12px;padding:12px 10px;border-radius:14px}
+.lbRow+.lbRow{border-top:1px solid #f1f5f9}
+.lbRow.me{background:#ecfdf5;border:1px solid #a7f3d0}
+.rankb{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#eef2f7;font-weight:900;font-size:14px;flex:none}
+.r1{background:#fef3c7}.r2{background:#e2e8f0}.r3{background:#ffedd5}
+.lbRow .who{flex:1;min-width:0}.lbRow .who b{display:block;font-size:15px}.lbRow .who small{color:var(--mut)}
+.lbRow .coins{font-weight:900;font-size:15px;white-space:nowrap}
+.chg{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap;flex:none}
+.chg.up2{background:#dcfce7;color:#15803d}.chg.dn{background:#fee2e2;color:#b91c1c}.chg.same{background:#eef2f7;color:var(--mut)}
 
-/* stat grid */
-.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
-.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
-.stat .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:18px;margin-bottom:10px}
-.stat .lbl{font-size:13px;color:var(--muted);font-weight:500}
-.stat .val{font-size:27px;font-weight:700;line-height:1.15;font-family:"Inter"}
-.stat .val small{font-size:14px;color:var(--muted);font-weight:600}
-.stat .sub2{font-size:12.5px;color:var(--muted);margin-top:3px}
-.coin-val{color:var(--gold)}
-.two-col{display:grid;grid-template-columns:1.25fr .75fr;gap:14px}
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
-.panel h3{margin:0 0 4px;font-size:17px}
-.panel .p-sub{color:var(--muted);font-size:13px;margin:0 0 16px}
-/* chart */
-.chart{display:flex;align-items:flex-end;gap:8px;height:170px;padding-top:10px}
-.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end;min-width:0}
-.bar{width:100%;max-width:44px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,var(--emerald2),var(--emerald));position:relative;min-height:5px}
-.bar.today{background:linear-gradient(180deg,var(--gold2),#d97706)}
-.bar-num{font-size:12px;font-weight:700;font-family:"Inter"}
-.bar-day{font-size:12px;color:var(--muted)}
-.cap-note{margin-top:14px;font-size:13px;color:var(--muted);background:var(--surface2);border-radius:9px;padding:9px 12px;line-height:1.6}
-/* tiers progress */
-.tier-row{padding:13px 0;border-bottom:1px solid var(--border2)}
-.tier-row:last-child{border-bottom:0;padding-bottom:2px}
-.tier-head{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;margin-bottom:7px}
-.tier-head b{font-family:"Inter"}
-.tier-head .taka{color:var(--emerald);font-weight:700}
-.progress{height:10px;background:var(--border2);border-radius:99px;overflow:hidden}
-.progress>div{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold2),var(--emerald2));transition:width .5s}
-.tier-state{font-size:12.5px;color:var(--muted);margin-top:5px}
-.tier-state.done{color:var(--emerald);font-weight:600}
+/* ===== Wallet ===== */
+.balance{background:linear-gradient(135deg,#b45309,var(--gold));color:#fff;border-radius:16px;padding:18px;margin-bottom:12px;box-shadow:0 10px 24px rgba(245,158,11,.35)}
+.balance small{font-weight:700;opacity:.92}
+.balance .amt{font-size:38px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+.balance .btrack{height:11px;background:rgba(255,255,255,.28);border-radius:99px;overflow:hidden;margin:12px 0 8px}
+.balance .bfill{height:100%;width:0;border-radius:99px;background:#fff;transition:width 1.1s cubic-bezier(.22,1,.36,1)}
+.balance .brow{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;gap:8px;flex-wrap:wrap}
+.tier{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin:9px 0;font-size:14px}
+.tier button{min-height:48px;padding:0 20px;border-radius:12px;background:var(--em);color:#fff;font-weight:800}
+.tier button:disabled{background:#eef2f7;color:var(--mut)}
+.histFilters{display:flex;gap:6px;background:#eef2f7;padding:4px;border-radius:999px;margin:4px 0 8px}
+.histFilters button{flex:1;border-radius:999px;font-weight:700;min-height:40px;background:transparent;color:var(--mut);font-size:13px}
+.histFilters button.on{background:var(--navy);color:#fff;box-shadow:0 3px 10px rgba(15,32,64,.3)}
+.hist{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid #eef2f7;font-size:14px}
+.hist:last-child{border-bottom:0}
+.hist .hmain b{display:block;font-size:14px}.hist .hmain small{color:var(--mut)}
+.plus{color:var(--em);font-weight:900;white-space:nowrap}
+.minus{color:#b91c1c;font-weight:900;white-space:nowrap}
+.rules{font-size:14px;line-height:1.7;color:#334155}
+.rules b{color:#b91c1c}
+.bottomnav{display:none}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:var(--navy);color:#fff;font-weight:700;padding:13px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:.3s;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:14px;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto}.spark .line{stroke-dashoffset:0}.spark .area,.spark .dot{opacity:1}}
+@media(max-width:820px){
+.side{display:none}
+.main{padding:16px 14px calc(96px + env(safe-area-inset-bottom))}
+.hero{padding:18px 16px}.hero .big{font-size:30px}
+.card{padding:16px}
+.office{display:flex;flex-direction:column;gap:12px}
+.off{flex:none}
+.donutRow{gap:12px}.donutWrap{width:128px;height:128px}
+.bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--bd);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:10}
+.bottomnav button{flex:1;background:none;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;color:var(--mut);border-radius:14px}
+.bottomnav .ic{font-size:21px;line-height:1}
+.bottomnav button.on{color:var(--em);background:#ecfdf5}
+}
+</style>
+<style id="v6-premium">
+/* ===== v6 premium polish: dark navy glass theme (same features) ===== */
+:root{--navy:#0b1c38;--navy2:#13294f;--bg:#071224;--card:rgba(255,255,255,.06);--text:#eef4ff;--mut:#9db1cf;--bd:rgba(255,255,255,.13);--r:22px}
+body{background:
+ radial-gradient(720px 460px at 92% -6%,rgba(16,185,129,.20),transparent 62%),
+ radial-gradient(640px 520px at -12% 88%,rgba(245,158,11,.13),transparent 60%),
+ radial-gradient(900px 700px at 50% 38%,rgba(37,72,140,.35),transparent 70%),
+ linear-gradient(180deg,#081630,#050e20 55%,#040b1a);
+ background-attachment:fixed;color:var(--text);letter-spacing:.1px}
+::selection{background:rgba(16,185,129,.45)}
+button{transition:transform .16s cubic-bezier(.34,1.56,.64,1),filter .16s,box-shadow .16s,background .2s,color .2s}
+button:active{transform:scale(.955);filter:brightness(1.12)}
+button:focus-visible{outline:2px solid #34d399;outline-offset:2px}
 
-/* leaderboard */
-.seg{display:inline-flex;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:4px;gap:4px;margin-bottom:18px;flex-wrap:wrap}
-.seg button{min-height:44px;border:0;background:transparent;padding:9px 18px;border-radius:9px;font-family:inherit;font-size:14.5px;font-weight:600;color:var(--muted);cursor:pointer;min-height:40px}
-.seg button.on{background:var(--navy);color:#fff}
-.lb-list{display:flex;flex-direction:column;gap:10px}
-.lb-row{display:flex;align-items:center;gap:13px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:13px 16px;box-shadow:var(--shadow)}
-.lb-row.me{border:2px solid var(--gold2);background:var(--gold-light)}
-.rank{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:"Inter";font-weight:800;font-size:15px;background:var(--surface2);border:1px solid var(--border);flex:none;color:var(--muted)}
-.rank.r1{background:linear-gradient(135deg,#fbbf24,#d97706);color:#fff;border:0}
-.rank.r2{background:linear-gradient(135deg,#e2e8f0,#94a3b8);color:#1e293b;border:0}
-.rank.r3{background:linear-gradient(135deg,#f59e0b,#b45309);color:#fff;border:0}
-.lb-row .avatar{width:42px;height:42px;font-size:15px}
-.lb-name{font-weight:600;font-size:15.5px;line-height:1.25}
-.lb-meta{font-size:12.5px;color:var(--muted)}
-.lb-nums{margin-left:auto;text-align:right;flex:none}
-.lb-nums .c1{font-family:"Inter";font-weight:800;font-size:17px}
-.lb-nums .c2{font-size:12px;color:var(--gold);font-weight:600}
-.me-tag{background:var(--gold2);color:#231a00;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+/* shimmer loader */
+#loader{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:radial-gradient(600px 400px at 50% 0%,rgba(16,185,129,.18),transparent 65%),linear-gradient(180deg,#081630,#040b1a);transition:opacity .45s ease,visibility .45s}
+#loader.hide{opacity:0;visibility:hidden;pointer-events:none}
+#loader .lbox{width:min(320px,84vw);text-align:center}
+#loader .lmark{width:62px;height:62px;margin:0 auto 14px;border-radius:18px;display:grid;place-items:center;font-weight:900;font-size:22px;color:#fff;background:linear-gradient(135deg,#fbbf24,#d97706);box-shadow:0 14px 34px rgba(245,158,11,.45),inset 0 1px 0 rgba(255,255,255,.5);animation:floaty 1.6s ease-in-out infinite}
+#loader b{font-size:17px;letter-spacing:-.2px}#loader p{color:var(--mut);font-size:13px;margin:5px 0 18px}
+.skel{height:14px;border-radius:99px;margin:10px 0;background:linear-gradient(100deg,rgba(255,255,255,.07) 40%,rgba(255,255,255,.22) 50%,rgba(255,255,255,.07) 60%);background-size:220% 100%;animation:shimmer 1.15s linear infinite}
+.skel.s1{width:100%}.skel.s2{width:78%;margin-inline:auto}.skel.s3{width:56%;margin-inline:auto}
+@keyframes shimmer{to{background-position:-220% 0}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* sidebar / nav glass */
+.side{background:radial-gradient(420px 300px at 0% 0%,rgba(16,185,129,.22),transparent 65%),linear-gradient(180deg,rgba(16,38,76,.92),rgba(7,18,36,.96));backdrop-filter:blur(18px);border-right:1px solid var(--bd)}
+.mark{box-shadow:0 10px 24px rgba(245,158,11,.4),inset 0 1px 0 rgba(255,255,255,.55)}
+.nav{border:1px solid transparent}
+.nav:hover{background:rgba(255,255,255,.08);transform:translateX(3px)}
+.nav.on{background:linear-gradient(90deg,rgba(16,185,129,.32),rgba(16,185,129,.08));border-color:rgba(52,211,153,.35);box-shadow:0 8px 22px rgba(5,150,105,.28),inset 0 1px 0 rgba(255,255,255,.18)}
+.side .coin{background:linear-gradient(160deg,rgba(245,158,11,.20),rgba(255,255,255,.05));border:1px solid rgba(251,191,36,.30);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+
+/* header */
+.top h1{font-size:22px;letter-spacing:-.4px}.top p{color:var(--mut)}
+.avatar{box-shadow:0 0 0 3px rgba(52,211,153,.35),0 0 26px rgba(16,185,129,.55),inset 0 1px 0 rgba(255,255,255,.5)}
+.demo{background:linear-gradient(135deg,#fcd34d,#f59e0b);color:#3a2403;box-shadow:0 8px 20px rgba(245,158,11,.4),inset 0 1px 0 rgba(255,255,255,.65)}
+
+/* page transitions + stagger */
+.screen.on{animation:screenIn .48s cubic-bezier(.22,1,.36,1)}
+body[data-dir="fwd"] .screen.on{animation-name:screenFwd}
+body[data-dir="back"] .screen.on{animation-name:screenBack}
+@keyframes screenIn{from{opacity:0;transform:translateY(16px) scale(.986);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+@keyframes screenFwd{from{opacity:0;transform:translateX(34px) scale(.99);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes screenBack{from{opacity:0;transform:translateX(-34px) scale(.99);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.screen.on>*{animation:cardIn .55s cubic-bezier(.22,1,.36,1)}
+.screen.on>*:nth-child(2){animation-delay:.07s}.screen.on>*:nth-child(3){animation-delay:.14s}.screen.on>*:nth-child(4){animation-delay:.21s}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* glass cards */
+.card,.linkcard{background:linear-gradient(160deg,rgba(255,255,255,.095),rgba(255,255,255,.038));border:1px solid var(--bd);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);box-shadow:0 18px 44px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.14)}
+.card h2{font-size:17px;letter-spacing:-.25px}
+@media(hover:hover){.card,.off,.insight{transition:transform .25s ease,box-shadow .25s ease}.card:hover,.off:hover{transform:translateY(-3px);box-shadow:0 24px 52px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16)}}
+
+/* hero gradient mesh */
+.hero{position:relative;overflow:hidden;background:
+ radial-gradient(520px 300px at 88% -20%,rgba(52,211,153,.55),transparent 62%),
+ radial-gradient(460px 340px at -10% 115%,rgba(245,158,11,.42),transparent 60%),
+ radial-gradient(600px 420px at 45% 45%,rgba(59,110,220,.45),transparent 70%),
+ linear-gradient(135deg,#10264c,#0a2e26 130%);
+ background-size:170% 170%;animation:mesh 11s ease-in-out infinite alternate;
+ border:1px solid rgba(255,255,255,.18);box-shadow:0 24px 56px rgba(0,0,0,.5),0 0 44px rgba(16,185,129,.16),inset 0 1px 0 rgba(255,255,255,.22)}
+@keyframes mesh{from{background-position:0% 0%}to{background-position:88% 72%}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.13) 48%,transparent 62%);transform:translateX(-120%);animation:sweep 4.6s ease-in-out infinite;pointer-events:none}
+@keyframes sweep{0%,55%{transform:translateX(-120%)}88%,100%{transform:translateX(120%)}}
+.hero .nums{position:relative;z-index:1}
+.hero .nums>div{background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.14);border-radius:17px;padding:13px 13px 11px;backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.hero small{color:#bcd2f2;text-transform:uppercase;letter-spacing:.6px;font-size:10.5px}
+.hero .big{letter-spacing:-1px;text-shadow:0 4px 22px rgba(52,211,153,.35)}
+.trend,.target{position:relative;z-index:1;background:rgba(4,12,28,.34);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.spark{filter:drop-shadow(0 5px 12px rgba(52,211,153,.55))}
+.ring-fg{filter:drop-shadow(0 0 7px rgba(251,191,36,.8))}
+
+/* link / share */
+.linkcard .url{background:rgba(4,12,28,.5);border:1px dashed rgba(157,177,207,.45);color:#cfe2ff}
+.copybtn{position:relative;overflow:hidden;background:linear-gradient(135deg,#34d399,#059669 60%,#047857);box-shadow:0 14px 32px rgba(5,150,105,.5),inset 0 1px 0 rgba(255,255,255,.45)}
+.copybtn::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-130%);animation:sweep 3.4s ease-in-out infinite}
+.shareRow button{box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.wa{background:linear-gradient(135deg,#34e07a,#1eb856)}.fb{background:linear-gradient(135deg,#3b8cff,#1463d8)}
+.live-head .cnt{background:rgba(52,211,153,.16);color:#6ee7b7;border:1px solid rgba(52,211,153,.3)}
+.feed li{border-bottom:1px solid rgba(255,255,255,.07)}
+.feed .fic{box-shadow:0 6px 16px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.5)}
+.feed .fcoin{color:#6ee7b7}
+
+/* office */
+.alert{position:relative;overflow:hidden;background:radial-gradient(420px 220px at 95% 0%,rgba(255,255,255,.35),transparent 60%),linear-gradient(135deg,#b45309,#f59e0b);box-shadow:0 18px 40px rgba(245,158,11,.35),inset 0 1px 0 rgba(255,255,255,.45)}
+.office .off{animation:cardIn .55s cubic-bezier(.22,1,.36,1)}
+.office .off:nth-child(2){animation-delay:.06s}.office .off:nth-child(3){animation-delay:.12s}.office .off:nth-child(4){animation-delay:.18s}.office .off:nth-child(5){animation-delay:.24s}.office .off:nth-child(6){animation-delay:.3s}
+.off{background:linear-gradient(165deg,rgba(255,255,255,.10),rgba(255,255,255,.035));border:1px solid var(--bd);backdrop-filter:blur(14px);box-shadow:0 16px 38px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.14)}
+.avwrap::before{content:"";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(from 0deg,#34d399,#fbbf24,transparent 42%,#34d399);animation:spinRing 5.5s linear infinite;opacity:.9}
+@keyframes spinRing{to{transform:rotate(360deg)}}
+.av{position:relative;z-index:1;border:2.5px solid #0b1c38;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.online{z-index:2;border-color:#0b1c38;box-shadow:0 0 10px rgba(34,197,94,.95)}
+.off .role{color:#6ee7b7}.off .on-txt{color:#4ade80}
+.off .msg{background:rgba(4,12,28,.48);border:1px solid rgba(255,255,255,.10);color:#dce9fb}
+.typing i{background:#34d399;box-shadow:0 0 8px rgba(52,211,153,.7)}
+.off .stats div{background:rgba(255,255,255,.055);border:1px solid var(--bd)}
+.reportBtn{background:linear-gradient(135deg,rgba(59,110,220,.35),rgba(255,255,255,.06));color:#dbeafe;border:1px solid rgba(147,197,253,.30)}
+.report{border-top:1px dashed var(--bd)}
+.report .rrow{border-bottom:1px solid rgba(255,255,255,.07)}
+.report p{color:#fde68a;background:rgba(245,158,11,.13);border:1px solid rgba(251,191,36,.35)}
+
+/* analysis */
+.toggle,.histFilters{background:rgba(4,12,28,.55);border:1px solid var(--bd);backdrop-filter:blur(10px)}
+.toggle button.on,.histFilters button.on{background:linear-gradient(135deg,#10b981,#047857);color:#fff;box-shadow:0 8px 20px rgba(5,150,105,.45),inset 0 1px 0 rgba(255,255,255,.4)}
+.insight{position:relative;overflow:hidden;box-shadow:0 16px 36px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.35)}
+.insight::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translateX(-130%);animation:sweep 5s ease-in-out infinite}
+.ins-em{background:radial-gradient(260px 160px at 90% 0%,rgba(255,255,255,.28),transparent 60%),linear-gradient(135deg,#10b981,#065f46)}
+.ins-navy{background:radial-gradient(260px 160px at 90% 0%,rgba(96,165,250,.4),transparent 60%),linear-gradient(135deg,#1d3a6b,#0b1c38)}
+.ins-gold{background:radial-gradient(260px 160px at 90% 0%,rgba(255,255,255,.3),transparent 60%),linear-gradient(135deg,#d97706,#92400e)}
+.tooltip{background:rgba(4,12,28,.72);border:1px solid rgba(251,191,36,.32);backdrop-filter:blur(12px);box-shadow:0 12px 28px rgba(0,0,0,.4)}
+.barWrap .val{color:#dbeafe}
+.bar{background:linear-gradient(180deg,#6ee7b7,#10b981 55%,#047857);border-radius:9px 9px 3px 3px;box-shadow:0 0 18px rgba(16,185,129,.45),inset 0 1px 0 rgba(255,255,255,.55);transition:height .85s cubic-bezier(.22,1,.36,1),filter .2s,transform .2s}
+.bar.today{background:linear-gradient(180deg,#fde68a,#f59e0b 60%,#b45309);box-shadow:0 0 24px rgba(245,158,11,.65),inset 0 1px 0 rgba(255,255,255,.65)}
+.barWrap.sel .bar{filter:brightness(1.3);outline:2px solid #fbbf24;transform:scaleX(1.07)}
+.donutWrap svg{filter:drop-shadow(0 10px 24px rgba(0,0,0,.5)) drop-shadow(0 0 14px rgba(24,119,242,.35))}
+.leg{border-bottom:1px solid rgba(255,255,255,.07)}
+.leg .sw{box-shadow:0 0 10px currentColor}
+.cell{box-shadow:inset 0 1px 0 rgba(255,255,255,.28);transition:transform .18s,box-shadow .18s}
+.cell:hover{transform:scale(1.07);box-shadow:0 8px 18px rgba(0,0,0,.4)}
+.heatNote{color:#fde68a;background:rgba(245,158,11,.12);border:1px solid rgba(251,191,36,.35)}
+.heatNote b{color:#fcd34d}
+
+/* leaderboard podium 3d */
+.gapbanner{background:radial-gradient(480px 260px at 92% -10%,rgba(52,211,153,.5),transparent 62%),linear-gradient(135deg,#10264c,#0a2e26 150%);border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 42px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.2)}
+.podium{perspective:820px}
+.pod{overflow:hidden;transform:rotateX(7deg);transform-origin:50% 100%;border:1px solid rgba(255,255,255,.28);border-bottom:0;box-shadow:0 26px 42px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -18px 30px rgba(0,0,0,.28)}
+.pod::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.30) 48%,transparent 62%);transform:translateX(-130%);animation:sweep 4.2s ease-in-out infinite}
+.pod1{background:radial-gradient(300px 200px at 50% 0%,rgba(255,255,255,.5),transparent 62%),linear-gradient(180deg,#fcd34d,#d97706);box-shadow:0 30px 52px rgba(245,158,11,.45),inset 0 2px 0 rgba(255,255,255,.7),inset 0 -18px 30px rgba(0,0,0,.25)}
+.pod2{background:radial-gradient(280px 180px at 50% 0%,rgba(255,255,255,.42),transparent 62%),linear-gradient(180deg,#a8bdd6,#5b718c)}
+.pod3{background:radial-gradient(280px 180px at 50% 0%,rgba(255,255,255,.34),transparent 62%),linear-gradient(180deg,#e08a3c,#7c3f10)}
+.pod .medal{animation:floaty 2.6s ease-in-out infinite;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4))}
+.pod .pav{box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.6)}
+.lbRow{transition:background .2s,transform .2s}
+.lbRow+.lbRow{border-top:1px solid rgba(255,255,255,.07)}
+.lbRow.me{background:linear-gradient(90deg,rgba(16,185,129,.24),rgba(16,185,129,.06));border:1px solid rgba(52,211,153,.42);box-shadow:0 10px 26px rgba(5,150,105,.25)}
+.rankb{background:rgba(255,255,255,.09);border:1px solid var(--bd)}
+.r1{background:rgba(251,191,36,.24);color:#fcd34d}.r2{background:rgba(148,163,184,.25);color:#e2e8f0}.r3{background:rgba(217,119,6,.25);color:#fdba74}
+.chg.up2{background:rgba(34,197,94,.18);color:#4ade80}.chg.dn{background:rgba(239,68,68,.18);color:#fca5a5}.chg.same{background:rgba(255,255,255,.08);color:var(--mut)}
 
 /* wallet */
-.wallet-hero{background:linear-gradient(120deg,#7c5a02,#b45309 45%,var(--navy) 130%);color:#fff;border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-lg);margin-bottom:20px;position:relative;overflow:hidden}
-.wallet-hero .lbl{font-size:14px;color:#fde68a}
-.wallet-hero .big{font-size:44px;font-weight:800;font-family:"Inter";line-height:1.1}
-.wallet-hero .big small{font-size:17px;font-weight:600;color:#fde68a}
-.wallet-hero p{margin:8px 0 0;color:#e7edf7;font-size:13.5px;line-height:1.65;max-width:520px}
-.fee-strip{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.fee-chip{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 13px;font-size:13.5px}
-.fee-chip b{font-family:"Inter"}
-.tier-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
-.tier-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column}
-.tier-card.pop{border-color:var(--gold2)}
-.tier-card .tc-coin{font-family:"Inter";font-weight:800;font-size:24px}
-.tier-card .tc-coin small{font-size:13px;color:var(--gold);font-weight:700}
-.tier-card .tc-off{font-size:26px;font-weight:700;color:var(--emerald);margin:4px 0 2px}
-.tier-card .tc-off small{font-size:14px;color:var(--muted);font-weight:500}
-.tier-card .tc-pay{font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.55}
-.redeem-btn{margin-top:auto;background:var(--emerald);color:#fff;border:0;border-radius:11px;padding:12px;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;min-height:46px;width:100%}
-.redeem-btn:hover{background:#047857}
-.redeem-btn:disabled{background:var(--border);color:var(--muted);cursor:not-allowed}
-.pop-tag{align-self:flex-start;background:var(--gold2);color:#231a00;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;margin-bottom:10px}
-.hist-row{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--border2)}
-.hist-row:last-child{border-bottom:0}
-.hist-ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:16px;flex:none}
-.hist-ic.plus{background:var(--emerald-light)} .hist-ic.minus{background:var(--gold-light)}
-.hist-row b{font-size:14.5px;display:block;line-height:1.35}
-.hist-row small{color:var(--muted);font-size:12.5px}
-.hist-amt{margin-left:auto;font-family:"Inter";font-weight:700;font-size:15px;flex:none}
-.hist-amt.plus{color:var(--emerald)} .hist-amt.minus{color:var(--gold)}
-.no-withdraw{display:flex;gap:12px;background:var(--red-bg);border:1px solid #dc262633;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.65;margin-bottom:20px}
-.no-withdraw b{color:var(--red)}
+.balance{position:relative;overflow:hidden;background:radial-gradient(520px 300px at 92% -15%,rgba(255,255,255,.42),transparent 60%),radial-gradient(420px 300px at -8% 115%,rgba(146,64,14,.55),transparent 62%),linear-gradient(135deg,#d97706,#f59e0b 58%,#b45309);border:1px solid rgba(255,255,255,.32);box-shadow:0 24px 52px rgba(245,158,11,.38),inset 0 1px 0 rgba(255,255,255,.55)}
+.balance::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 34%,rgba(255,255,255,.28) 49%,transparent 63%);transform:translateX(-130%);animation:sweep 4.4s ease-in-out infinite;pointer-events:none}
+.balance .amt{text-shadow:0 5px 24px rgba(0,0,0,.3);letter-spacing:-.6px}
+.balance .bfill{background:linear-gradient(90deg,#fff,#fde68a);box-shadow:0 0 16px rgba(255,255,255,.85)}
+.tier{background:rgba(255,255,255,.045);border:1px solid var(--bd)}
+.tier button{background:linear-gradient(135deg,#34d399,#059669);box-shadow:0 10px 24px rgba(5,150,105,.42),inset 0 1px 0 rgba(255,255,255,.4)}
+.tier button:disabled{background:rgba(255,255,255,.07);color:var(--mut);box-shadow:none}
+.hist{border-bottom:1px solid rgba(255,255,255,.07)}
+.plus{color:#4ade80}.minus{color:#fca5a5}
+.rules{color:#c7d5ec}.rules b{color:#fca5a5}
 
-/* sell */
-.sell-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
-.how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.how .step{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
-.step .n{width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-family:"Inter";font-weight:800;font-size:14px;margin-bottom:10px}
-.step b{font-size:15px;display:block;margin-bottom:4px}
-.step p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.6}
+/* bottom nav + toast glass */
+.bottomnav{background:rgba(6,16,34,.78);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border-top:1px solid rgba(255,255,255,.14);box-shadow:0 -14px 36px rgba(0,0,0,.45)}
+.bottomnav button{transition:transform .18s,background .22s,color .22s}
+.bottomnav button .ic{transition:transform .22s cubic-bezier(.34,1.56,.64,1)}
+.bottomnav button.on{color:#6ee7b7;background:linear-gradient(180deg,rgba(16,185,129,.30),rgba(16,185,129,.10));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 20px rgba(5,150,105,.28)}
+.bottomnav button.on .ic{transform:translateY(-2px) scale(1.16)}
+.toast{background:rgba(6,24,20,.88);border:1px solid rgba(52,211,153,.45);backdrop-filter:blur(14px);box-shadow:0 18px 42px rgba(0,0,0,.55),0 0 26px rgba(16,185,129,.3)}
 
-/* rules */
-.rule{display:flex;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:11px;box-shadow:var(--shadow);align-items:flex-start}
-.rule .x{width:38px;height:38px;border-radius:10px;background:var(--red-bg);display:grid;place-items:center;font-size:17px;flex:none}
-.rule b{font-size:15.5px;display:block}
-.rule p{margin:3px 0 0;color:var(--muted);font-size:13.5px;line-height:1.6}
-.penalty{background:linear-gradient(120deg,#7f1d1d,#991b1b);color:#fff;border-radius:var(--radius);padding:20px 22px;margin-top:18px;box-shadow:var(--shadow-lg)}
-.penalty h3{margin:0 0 6px;font-size:18px}
-.penalty p{margin:0;color:#fecaca;font-size:14.5px;line-height:1.7}
-.rate-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
-.rate-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center;box-shadow:var(--shadow)}
-.rate-card .rv{font-family:"Inter";font-weight:800;font-size:22px;color:var(--navy)}
-@media(prefers-color-scheme:dark){.rate-card .rv{color:#fff}}
-.rate-card .rl{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.5}
-.sec-title{font-size:21px;margin:0 0 6px}
-.sec-sub{color:var(--muted);font-size:14.5px;margin:0 0 20px;line-height:1.65}
-
-/* modal + toast */
-.modal-bg{display:none;position:fixed;inset:0;background:rgba(8,17,36,.62);z-index:100;align-items:center;justify-content:center;padding:20px}
-.modal-bg.open{display:flex}
-.modal{background:var(--surface);border-radius:20px;max-width:420px;width:100%;padding:30px 26px;text-align:center;box-shadow:var(--shadow-lg)}
-.modal .ok{width:66px;height:66px;border-radius:50%;background:var(--emerald-light);display:grid;place-items:center;font-size:32px;margin:0 auto 14px}
-.modal h3{margin:0 0 8px;font-size:21px}
-.modal p{color:var(--muted);font-size:14.5px;line-height:1.7;margin:0 0 20px}
-.modal p b{color:var(--text)}
-.modal button{background:var(--navy);color:#fff;border:0;border-radius:11px;padding:12px 26px;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;min-height:46px;width:100%}
-@media(prefers-color-scheme:dark){.modal button{background:var(--gold2);color:#1c1500}}
-#toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 22px);background:var(--navy);color:#fff;padding:12px 22px;border-radius:12px;font-size:14.5px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:200;box-shadow:var(--shadow-lg);max-width:92vw;text-align:center}
-#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
-@media(max-width:860px){
-  .login-wrap{grid-template-columns:1fr}
-  .stat-grid{grid-template-columns:repeat(2,1fr)}
-  .two-col{grid-template-columns:1fr}
-  .tier-cards{grid-template-columns:1fr}
-  .sell-grid{grid-template-columns:1fr}
-  .how{grid-template-columns:1fr}
-  .rate-cards{grid-template-columns:1fr}
-  .user-chip .uc-txt{display:none}
-  .navtabs-in{flex-wrap:wrap;overflow-x:visible;padding:0 6px}
-  .tab-btn{flex:1 1 28%;text-align:center;padding:11px 6px 8px;font-size:14px;white-space:nowrap}
-  .topbar-in{padding:12px 14px;gap:10px}
-  .topbar .demo-pill{display:none}
-  .user-chip{gap:8px}
-  .main{padding:20px 14px 48px}
-  .wallet-hero .big{font-size:36px}
+@media(max-width:820px){
+.main{padding:16px 13px calc(98px + env(safe-area-inset-bottom))}
+.hero{padding:17px 14px}.hero .nums{gap:8px}.hero .nums>div{padding:11px 9px 9px;border-radius:15px}
+.hero .big{font-size:27px}.hero small{font-size:9.5px}
+.top h1{font-size:20px}
+.card{padding:16px 15px}
+.insight .iv{font-size:20px}
 }
-
-/* ===== PREMIUM + MOBILE POLISH ===== */
-.topbar{position:sticky;top:0;z-index:60;background:linear-gradient(120deg,#0b1a36,#12294f 60%,#0d3b2a 140%)}
-.navtabs{top:64px}
-.screen.active{animation:fadeUp .35s ease both}
-@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.stat,.panel,.tier-card,.lb-row,.rule,.step{transition:transform .18s ease,box-shadow .18s ease}
-.stat:hover,.tier-card:hover,.lb-row:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(15,32,64,.13)}
-.stat .ic{width:44px;height:44px;border-radius:13px;font-size:20px}
-.bar{transition:height .6s cubic-bezier(.22,1,.36,1);box-shadow:inset 0 -8px 14px rgba(0,0,0,.12)}
-.progress>div{transition:width .7s cubic-bezier(.22,1,.36,1)}
-.copy-btn,.redeem-btn,.demo-student,.tab-btn{-webkit-tap-highlight-color:transparent}
-.copy-btn:active,.redeem-btn:active{transform:scale(.97)}
-
-/* dashboard hero */
-.hero{position:relative;overflow:hidden;border-radius:22px;color:#fff;padding:24px;margin-bottom:16px;background:linear-gradient(125deg,#0b1a36 0%,#16305c 52%,#065f46 125%);box-shadow:0 18px 44px rgba(11,26,54,.32)}
-.hero::before{content:"";position:absolute;right:-70px;top:-90px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.34),transparent 68%)}
-.hero::after{content:"";position:absolute;left:-40px;bottom:-110px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,.30),transparent 68%)}
-.hero-in{position:relative;z-index:1}
-.hero-top{display:flex;align-items:center;gap:14px}
-.hero .avatar{width:58px;height:58px;font-size:21px;border:2.5px solid rgba(251,191,36,.85);box-shadow:0 8px 20px rgba(0,0,0,.3)}
-.hero h2{margin:0;font-size:clamp(20px,4.5vw,27px);line-height:1.25}
-.hero .h-sub{color:#b9c8e2;font-size:13.5px;margin-top:2px}
-.hero-badge{margin-left:auto;background:rgba(245,158,11,.16);border:1px solid rgba(251,191,36,.55);color:#fcd34d;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:999px;white-space:nowrap}
-.hero-stats{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px;margin-top:20px}
-.hstat{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px 16px;backdrop-filter:blur(4px)}
-.hstat .hl{font-size:12.5px;color:#b9c8e2;font-weight:600}
-.hstat .hv{font-family:"Inter";font-weight:800;font-size:clamp(22px,5vw,32px);line-height:1.15}
-.hstat.coin .hv{color:#fbbf24}
-.hstat .hs{font-size:12px;color:#9fb4d4}
-.hero-progress{margin-top:16px}
-.hero-progress .hp-head{display:flex;justify-content:space-between;font-size:12.5px;color:#c7d4ea;margin-bottom:7px;gap:10px}
-.hero-progress .progress{background:rgba(255,255,255,.16);height:11px}
-.tier-marks{display:flex;justify-content:space-between;font-size:11px;color:#9fb4d4;margin-top:6px;font-family:"Inter"}
-
-/* top3 preview */
-.top3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
-.t3{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 12px;text-align:center;box-shadow:var(--shadow);position:relative}
-.t3.first{border:2px solid var(--gold2);background:var(--gold-light)}
-.t3 .avatar{width:50px;height:50px;font-size:17px;margin:0 auto 8px}
-.t3 .medal{font-size:22px;line-height:1}
-.t3 b{display:block;font-size:14.5px;line-height:1.3}
-.t3 .t3c{font-family:"Inter";font-weight:800;font-size:16px;margin-top:3px}
-.t3 small{color:var(--muted);font-size:12px}
-.view-all{margin-top:14px;width:100%;background:var(--navy);color:#fff;border:0;border-radius:12px;padding:13px;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;min-height:48px}
-@media(prefers-color-scheme:dark){.view-all{background:var(--gold2);color:#1c1500}}
-
-/* bottom nav (mobile) */
-.bottomnav{display:none}
-@media(max-width:860px){
-  .navtabs{display:none}
-  .main{padding:16px 14px 110px}
-  .topbar-in{padding:10px 14px}
-  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:80;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -8px 28px rgba(15,32,64,.14);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
-  .bn-btn{flex:1;background:none;border:0;font-family:inherit;color:var(--muted);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 5px;border-radius:12px;cursor:pointer;min-height:52px;-webkit-tap-highlight-color:transparent}
-  .bn-btn .bn-ic{font-size:20px;line-height:1}
-  .bn-btn.active{color:var(--navy);background:var(--gold-light)}
-  @media(prefers-color-scheme:dark){.bn-btn.active{color:#fcd34d}}
-  #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-  .hero{padding:20px 16px;border-radius:20px}
-  .hero-stats{grid-template-columns:1fr 1fr}
-  .hstat.coin{grid-column:1/-1}
-  .stat-grid{gap:10px}
-  .stat{padding:15px}
-  .stat .val{font-size:23px}
-  .link-card,.wallet-hero{padding:18px 16px}
-  .link-row{flex-direction:column}
-  .copy-btn{width:100%}
-  .demo-student{padding:14px}
-  .login-top{padding:22px 16px 56px}
-  .login-wrap{padding:0 14px 32px}
-  .login-card,.feature-card{padding:20px 16px}
-  .lb-row{padding:12px}
-  .lb-nums .c1{font-size:15px}
-  .seg{display:flex;width:100%}
-  .seg button{flex:1;padding:9px 8px;font-size:13.5px}
-  .chart{gap:5px}
-  .bar-num{font-size:11px}
+@media(prefers-reduced-motion:reduce){
+#loader{display:none}
+.hero,.hero::after,.copybtn::after,.insight::after,.pod::after,.balance::after,.avwrap::before,.pod .medal{animation:none!important}
+.screen.on,.screen.on>*,.office .off{animation:none!important}
 }
-@media(max-width:380px){
-  .top3{gap:8px}.t3{padding:13px 6px}.t3 b{font-size:13px}
-  .hero-badge{display:none}
-  .topbar h1{font-size:15px}
-}
-
-/* ===== PREMIUM UI PASS ===== */
-:root{--radius:20px;--shadow:0 6px 28px rgba(15,32,64,.08),0 1px 4px rgba(15,32,64,.05);--shadow-lg:0 20px 50px rgba(15,32,64,.16)}
-body{letter-spacing:-.01em;background:radial-gradient(900px 420px at 85% -80px,rgba(16,185,129,.10),transparent 60%),radial-gradient(700px 380px at -10% 0,rgba(245,158,11,.10),transparent 55%),var(--bg)}
-h1,h2,h3{letter-spacing:-.02em}
-.login-top{background:linear-gradient(135deg,#081630 0%,#12294f 48%,#064e3b 125%)}
-.login-top::before{content:"";position:absolute;left:-80px;bottom:-130px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,.30),transparent 68%)}
-.login-hero h2{font-weight:800}
-.card{border-radius:22px}
-.login-card,.feature-card{box-shadow:0 24px 60px rgba(8,22,48,.18)}
-.demo-student{border-radius:16px}
-.demo-student:hover{box-shadow:0 12px 30px rgba(15,32,64,.12)}
-.topbar{background:linear-gradient(120deg,#081630,#12294f 58%,#064e3b 140%);backdrop-filter:blur(8px)}
-.navtabs{background:rgba(255,255,255,.82);backdrop-filter:blur(12px)}
-@media(prefers-color-scheme:dark){.navtabs{background:rgba(19,35,63,.85)}}
-.tab-btn{transition:color .2s}
-.hero{border-radius:26px;background:linear-gradient(125deg,#081630 0%,#16305c 50%,#065f46 128%);box-shadow:0 24px 56px rgba(8,22,48,.38)}
-.hstat{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.20);backdrop-filter:blur(10px);border-radius:18px}
-.stat,.panel,.tier-card,.lb-row,.rule,.step,.t3{border-radius:20px}
-.stat{position:relative;overflow:hidden}
-.stat::after{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--emerald2),var(--gold2));opacity:.85}
-.stat .val{font-weight:800}
-.link-card{border-radius:24px;background:linear-gradient(120deg,#0b1f42,#1e3a5f 62%,#065f46 140%)}
-.link-box{background:rgba(255,255,255,.12);backdrop-filter:blur(8px);border-radius:14px}
-.copy-btn,.redeem-btn,.view-all{border-radius:14px;box-shadow:0 10px 24px rgba(245,158,11,.28);transition:transform .15s,box-shadow .15s,background .15s}
-.redeem-btn{box-shadow:0 10px 24px rgba(5,150,105,.28)}
-.copy-btn:hover,.redeem-btn:hover,.view-all:hover{transform:translateY(-1px)}
-.bar{border-radius:9px 9px 4px 4px;background:linear-gradient(180deg,#34d399,#059669)}
-.bar.today{background:linear-gradient(180deg,#fbbf24,#d97706)}
-.wallet-hero{border-radius:24px;background:linear-gradient(120deg,#713f12,#b45309 42%,#0f2040 135%)}
-.tier-card.pop{box-shadow:0 18px 44px rgba(245,158,11,.20)}
-.lb-row.me{box-shadow:0 14px 36px rgba(245,158,11,.18)}
-.seg{border-radius:14px;box-shadow:var(--shadow)}
-.modal{border-radius:26px}
-.bottomnav{background:rgba(255,255,255,.92);backdrop-filter:blur(14px)}
-@media(prefers-color-scheme:dark){.bottomnav{background:rgba(19,35,63,.92)}}
-.bn-btn{transition:background .2s,color .2s}
-.demo-banner{border-radius:16px}
-.sec-title{font-weight:800}
-
-/* link + visits dashboard */
-.share-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.share-btn{flex:1 1 100px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;border-radius:11px;padding:12px 10px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;min-height:46px}
-.share-btn:hover{background:rgba(255,255,255,.2)}
-.share-btn:active{transform:scale(.97)}
-.link-main{display:flex;gap:16px;align-items:stretch}
-.link-main .link-grow{flex:1;min-width:0}
-.qr-box{flex:0 0 104px;background:#fff;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;color:#0b1a36;font-size:11px;font-weight:700;text-align:center}
-.qr-grid{width:64px;height:64px;background:repeating-conic-gradient(#0b1a36 0% 25%,#fff 0% 50%) 0 0/16px 16px;border:4px solid #0b1a36;border-radius:4px}
-.visit-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
-.visit-row:last-child{border-bottom:0}
-.visit-ic{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;flex:0 0 40px}
-.visit-row b{font-size:14.5px;display:block}
-.visit-row small{color:var(--muted);font-size:12.5px}
-.visit-n{margin-left:auto;font-weight:800;font-size:16px;text-align:right}
-.visit-n small{display:block;color:var(--muted);font-weight:600;font-size:11.5px}
-.up{color:#059669;font-weight:700}.down{color:#dc2626;font-weight:700}
-@media(max-width:860px){.qr-box{display:none}.share-btn{flex:1 1 30%}}
-
-/* ===== PROFESSIONAL SaaS PASS ===== */
-:root{--sp1:4px;--sp2:8px;--sp3:12px;--sp4:16px;--sp5:24px;--sp6:32px;--r-sm:10px;--r-md:14px;--r-lg:20px;--ring:0 0 0 3px rgba(16,185,129,.35)}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:none;box-shadow:var(--ring)}
-::selection{background:rgba(245,158,11,.35)}
-
-/* split login (desktop) */
-@media(min-width:1024px){
-  #loginView{display:grid;grid-template-columns:1.05fr .95fr;min-height:100dvh}
-  .login-top{display:flex;flex-direction:column;justify-content:center;padding:56px 64px}
-  .login-brand,.login-hero{max-width:560px;margin-left:0;margin-right:0;width:100%}
-  .login-hero{margin-top:56px}
-  .login-hero h2{font-size:52px}
-  .login-wrap{grid-template-columns:1fr;align-content:center;margin:0;padding:48px 56px;max-width:640px;width:100%;justify-self:center}
-  .login-foot{grid-column:1/-1}
-}
-
-/* sidebar shell (desktop) */
-.sidebar{display:none}
-@media(min-width:1024px){
-  .sidebar{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;width:264px;z-index:70;background:linear-gradient(180deg,#081630,#0d2247 60%,#0a2e22 140%);color:#fff;padding:22px 16px 18px;box-shadow:8px 0 32px rgba(8,22,48,.18)}
-  #appView .topbar,#appView .main{margin-left:264px}
-  .navtabs{display:none}
-  .topbar .logo-mark,.topbar h1,.topbar .tb-sub,.topbar .demo-pill{display:none}
-  .main{max-width:1180px}
-}
-.side-brand{display:flex;align-items:center;gap:11px;padding:2px 6px 18px;border-bottom:1px solid rgba(255,255,255,.12)}
-.side-brand b{display:block;font-size:15.5px;line-height:1.2}
-.side-brand small{color:#9fb4d4;font-size:12px}
-.side-brand .demo-pill{margin-left:auto;font-size:10.5px;padding:4px 9px}
-.side-label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#7d94b8;margin:20px 10px 8px}
-.side-nav{display:flex;flex-direction:column;gap:4px}
-.side-btn{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:0;color:#c7d4ea;font-family:inherit;font-size:15px;font-weight:600;text-align:left;padding:12px 14px;border-radius:12px;cursor:pointer;transition:background .18s,color .18s,transform .18s}
-.side-btn .sb-ic{font-size:18px;width:24px;text-align:center}
-.side-btn:hover{background:rgba(255,255,255,.08);color:#fff}
-.side-btn.active{background:linear-gradient(90deg,rgba(16,185,129,.28),rgba(245,158,11,.18));color:#fff;box-shadow:inset 3px 0 0 var(--gold2)}
-.side-coin{margin-top:auto;background:rgba(245,158,11,.12);border:1px solid rgba(251,191,36,.4);border-radius:16px;padding:16px}
-.sc-lbl{font-size:12.5px;color:#fcd34d;font-weight:700}
-.sc-val{font-size:30px;font-weight:800;color:#fbbf24;line-height:1.15}
-.sc-btn{margin-top:10px;width:100%;background:var(--gold2);color:#231a00;border:0;border-radius:10px;padding:11px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:transform .15s,background .15s}
-.sc-btn:hover{background:#fbbf24;transform:translateY(-1px)}
-.side-profile{display:flex;align-items:center;gap:11px;margin-top:16px;padding:14px 6px 0;border-top:1px solid rgba(255,255,255,.12)}
-.side-profile .avatar{width:42px;height:42px;font-size:15px}
-.sp-txt{min-width:0}.sp-txt b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sp-txt small{color:#9fb4d4;font-size:12px}
-.sp-logout{margin-left:auto;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;width:40px;height:40px;border-radius:10px;cursor:pointer;font-size:16px}
-.sp-logout:hover{background:rgba(220,38,38,.35)}
-
-/* header tools */
-.head-tools{display:flex;align-items:center;gap:14px;flex:1;min-width:0}
-.page-title{font-size:19px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
-.head-search{margin-left:auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:0 14px;min-height:44px}
-.head-search input{background:transparent;border:0;color:#fff;font-family:inherit;font-size:14px;width:190px;min-height:40px}
-.head-search input::placeholder{color:#9fb4d4}
-.head-search input:focus{box-shadow:none}
-.bell-btn{position:relative;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;width:44px;height:44px;border-radius:12px;cursor:pointer;font-size:18px;flex:none}
-.bell-dot{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--gold2);border:2px solid #12294f}
-@media(max-width:1023px){.head-search{display:none}.page-title{display:none}}
-@media(max-width:860px){.bell-btn{display:none}}
-
-/* KPI sparkline + chart gridlines */
-.spark{margin-top:10px;height:30px}
-.spark svg{width:100%;height:30px;display:block}
-.chart{background:repeating-linear-gradient(180deg,transparent 0,transparent 41px,var(--border2) 41px,var(--border2) 42px);border-bottom:2px solid var(--border);border-radius:6px;padding-left:6px;padding-right:6px}
-.bar-col{cursor:default}
-.bar-col:hover .bar{filter:brightness(1.12)}
-
-/* professional lists */
-.lb-row{transition:transform .18s,box-shadow .18s,border-color .18s}
-.lb-row:hover{border-color:#cbd5e1}
-.hist-row,.visit-row{border-radius:10px;padding-left:8px;padding-right:8px;transition:background .15s}
-.hist-row:hover,.visit-row:hover{background:var(--surface2)}
-.rank{box-shadow:0 2px 8px rgba(15,32,64,.12)}
-
-/* toast + modal polish */
-#toast{border:1px solid rgba(251,191,36,.45);backdrop-filter:blur(8px)}
-.modal-bg{backdrop-filter:blur(4px)}
-.modal{animation:fadeUp .3s ease both}
-.demo-student:active{transform:scale(.99)}
-
-/* ===== DAILY LEADERBOARD + EASY DASHBOARD ===== */
-.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 16px}
-.qa-btn{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);font-family:inherit;cursor:pointer;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13.5px;font-weight:700;color:var(--text);padding:10px 4px;-webkit-tap-highlight-color:transparent;transition:transform .15s,box-shadow .15s}
-.qa-btn:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(15,32,64,.13)}
-.qa-btn:active{transform:scale(.97)}
-.qa-btn .qa-ic{font-size:22px;line-height:1}
-.qa-btn.primary{background:linear-gradient(120deg,#f59e0b,#d97706);color:#fff;border:0;box-shadow:0 10px 24px rgba(245,158,11,.32)}
-.hero-meta{margin-top:14px;font-size:13px;color:#b9c8e2;display:flex;flex-wrap:wrap;gap:6px 18px}
-.hero-meta b{color:#fff;font-family:"Inter"}
-.seg-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
-.seg-row .seg{margin-bottom:0}
-.lb-row .c1 .coin-plus{color:var(--gold)}
-.today-list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
-.today-row{display:flex;align-items:center;gap:12px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:10px 14px;min-height:56px}
-.today-row.me{border:2px solid var(--gold2);background:var(--gold-light)}
-.today-row .avatar{width:38px;height:38px;font-size:14px}
-.today-row .rank{width:34px;height:34px;font-size:14px}
-.today-nums{margin-left:auto;text-align:right;flex:none}
-.today-nums .tc{font-family:"Inter";font-weight:800;font-size:17px;color:var(--gold)}
-.today-nums .tv{font-size:12px;color:var(--muted)}
-@media(max-width:860px){
-  .hero-stats{grid-template-columns:repeat(3,1fr);gap:8px}
-  .hstat{padding:12px 10px}
-  .hstat.coin{grid-column:auto}
-  .hstat .hl{font-size:11px}
-  .hstat .hv{font-size:21px}
-  .hstat .hs{font-size:11px}
-  .quick-actions{gap:8px}
-  .qa-btn{min-height:64px;font-size:12px;border-radius:14px}
-  .seg-row .seg{flex:1 1 100%}
-}
-
-/* ===== Real app additions ===== */
-.field{margin-bottom:14px}
-.field label{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px}
-.field input{width:100%;border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;font-family:inherit;font-size:15px;background:var(--surface2);color:var(--text)}
-.field input:focus{outline:none;border-color:var(--emerald);box-shadow:var(--ring)}
-.login-btn{width:100%;background:linear-gradient(120deg,var(--emerald),#047857);color:#fff;border:0;border-radius:12px;padding:14px;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 10px 24px rgba(5,150,105,.28)}
-.login-btn:hover{background:#047857}
-.login-btn:disabled{background:var(--border);color:var(--muted);cursor:not-allowed;box-shadow:none}
-.form-error{display:none;background:var(--red-bg);border:1px solid #dc262655;color:var(--red);border-radius:10px;padding:11px 13px;font-size:14px;line-height:1.55;margin-bottom:14px}
-.form-error.show{display:block}
-.state-view{min-height:100dvh;display:none;align-items:center;justify-content:center;padding:24px}
-.state-card{max-width:460px;width:100%;padding:34px 28px;text-align:center}
-.state-card .state-ic{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;font-size:34px;margin:0 auto 16px;background:var(--gold-light)}
-.state-card h2{margin:0 0 8px;font-size:22px}
-.state-card p{color:var(--muted);font-size:14.5px;line-height:1.7;margin:0 0 20px}
-.state-card .login-btn{max-width:280px}
-.spinner{width:44px;height:44px;border-radius:50%;border:4px solid var(--border);border-top-color:var(--emerald);margin:0 auto 16px;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.empty-note{color:var(--muted);font-size:14px;line-height:1.65;margin:6px 0;padding:14px;background:var(--surface2);border:1px dashed var(--border);border-radius:12px;text-align:center}
-.refresh-btn{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:9px 16px;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;min-height:44px}
-.refresh-btn:hover{border-color:var(--emerald)}
-.refresh-btn:disabled{color:var(--muted);cursor:not-allowed}
-.lb-head{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px}
-.lb-head .refresh-btn{margin-left:auto}
-.modal .modal-actions{display:flex;gap:10px}
-.modal .modal-actions button{flex:1}
-.modal button.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
-.modal button:disabled{opacity:.55;cursor:not-allowed}
-.share-row.light .share-btn{border-color:var(--border);background:var(--surface2);color:var(--text)}
-.share-row.light .share-btn:hover{background:var(--emerald-light)}
-.share-btn:disabled{opacity:.5;cursor:not-allowed}
 </style>
-</head>
-<body>
+<style id="v6-live">
+/* ===== v6 live additions: login / blocked / modal / empty states ===== */
+.hidden{display:none!important}
+.authwrap{min-height:100dvh;display:grid;place-items:center;padding:20px 14px}
+.authcard{width:min(430px,100%);background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.04));border:1px solid var(--bd);border-radius:26px;padding:30px 26px;backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.16);animation:cardIn .55s cubic-bezier(.22,1,.36,1)}
+.authcard .mark{width:58px;height:58px;font-size:20px;border-radius:16px;margin-bottom:14px}
+.authcard h1{font-size:24px;margin:0 0 4px;letter-spacing:-.4px}
+.authcard .asub{color:var(--mut);font-size:13.5px;margin:0 0 20px;line-height:1.55}
+.authcard label{display:block;font-size:12.5px;font-weight:700;color:#c7d5ec;margin:14px 0 6px}
+.authcard input{width:100%;min-height:52px;border-radius:14px;border:1px solid var(--bd);background:rgba(4,12,28,.55);color:var(--text);padding:0 15px;font:inherit;font-size:15px;outline:none}
+.authcard input:focus{border-color:rgba(52,211,153,.6);box-shadow:0 0 0 3px rgba(52,211,153,.18)}
+.loginbtn{width:100%;min-height:56px;margin-top:20px;border-radius:16px;background:linear-gradient(135deg,#34d399,#059669 60%,#047857);color:#fff;font-size:16px;font-weight:800;box-shadow:0 14px 32px rgba(5,150,105,.45),inset 0 1px 0 rgba(255,255,255,.45)}
+.loginbtn:disabled{opacity:.6;cursor:not-allowed}
+.autherr{display:none;background:rgba(239,68,68,.14);border:1px solid rgba(248,113,113,.45);color:#fca5a5;border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.5;margin-top:14px}
+.autherr.show{display:block}
+.authnote{color:var(--mut);font-size:12.5px;line-height:1.6;margin:18px 0 0;text-align:center}
+.logoutbtn{background:rgba(255,255,255,.08);border:1px solid var(--bd);color:#dbeafe;font-weight:700;font-size:13px;padding:10px 16px;border-radius:999px;margin-left:auto;flex:none}
+.side .logoutbtn{margin:10px 0 0;width:100%;min-height:46px;border-radius:13px}
+.empty-note{color:var(--mut);font-size:13.5px;line-height:1.6;padding:14px 4px;text-align:center}
+.modal-bg{position:fixed;inset:0;background:rgba(3,8,20,.72);backdrop-filter:blur(6px);display:none;place-items:center;padding:18px;z-index:50}
+.modal-bg.open{display:grid}
+.modal{width:min(420px,100%);background:linear-gradient(160deg,rgba(30,52,96,.97),rgba(10,24,50,.97));border:1px solid var(--bd);border-radius:22px;padding:24px;box-shadow:0 28px 64px rgba(0,0,0,.6);animation:cardIn .4s cubic-bezier(.22,1,.36,1)}
+.modal h3{margin:0 0 8px;font-size:18px}
+.modal p{color:#c7d5ec;font-size:14px;line-height:1.65;margin:0}
+.modal .mrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.modal .mrow button{min-height:52px;border-radius:14px;font-weight:800;font-size:15px}
+.modal .mcancel{background:rgba(255,255,255,.08);border:1px solid var(--bd);color:#dbeafe}
+.modal .mok{background:linear-gradient(135deg,#34d399,#059669);color:#fff;box-shadow:0 10px 24px rgba(5,150,105,.4)}
+.modal .mok:disabled{opacity:.6}
+.feed .fic{color:#0f1e36}
+@media(max-width:820px){.authcard{padding:26px 20px}.logoutbtn{padding:9px 13px}}
+</style></head><body>
+<div id="loader" aria-hidden="true"><div class="lbox"><div class="lmark">NS</div><b>NS IT Academy</b><p>Student Platform loading…</p><div class="skel s1"></div><div class="skel s2"></div><div class="skel s3"></div></div></div>
 
-<!-- ================= LOADING / SETUP / BLOCKED ================= -->
-<div class="state-view" id="loadingView" style="display:flex">
-  <div class="card state-card"><div class="spinner"></div><h2>NS IT Student Platform</h2><p>Loading…</p></div>
+<!-- LOGIN -->
+<div class="authwrap hidden" id="loginView">
+  <form class="authcard" id="loginForm">
+    <div class="mark">NS</div>
+    <h1>NS IT Academy</h1>
+    <p class="asub">Student Platform — share your link, earn coins, and get a discount on your course fee. Login with the account given by your admin.</p>
+    <label for="loginEmail">Email</label>
+    <input type="email" id="loginEmail" autocomplete="username" placeholder="you@example.com" required>
+    <label for="loginPassword">Password</label>
+    <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Your password" required>
+    <div class="autherr" id="loginError" role="alert"></div>
+    <button class="loginbtn" id="loginBtn" type="submit">Login →</button>
+    <p class="authnote">🔒 This platform is private — only NS IT Academy students added by the admin can login. There is no public signup.</p>
+  </form>
 </div>
 
-<div class="state-view" id="setupView">
-  <div class="card state-card">
-    <div class="state-ic">⚙️</div>
-    <h2>Setup Not Complete</h2>
-    <p>The platform configuration (<b>config.js</b>) is missing or incomplete. Please contact the NS IT Academy admin.</p>
+<!-- BLOCKED / SETUP -->
+<div class="authwrap hidden" id="blockedView">
+  <div class="authcard" style="text-align:center">
+    <div class="mark" style="margin-inline:auto">NS</div>
+    <h1 id="blockedTitle">Account Blocked</h1>
+    <p class="asub" id="blockedText">Please contact the NS IT Academy admin.</p>
+    <button class="loginbtn" id="blockedLogout" type="button">Logout</button>
   </div>
 </div>
 
-<div class="state-view" id="blockedView">
-  <div class="card state-card">
-    <div class="state-ic">⛔</div>
-    <h2 id="blockedTitle">Account Blocked</h2>
-    <p id="blockedText">Your account is currently inactive. Please contact the NS IT Academy admin.</p>
-    <button class="login-btn" onclick="logout()">Logout</button>
-  </div>
+<!-- APP -->
+<div class="app hidden" id="appView">
+<aside class="side">
+<div class="logo"><div class="mark">NS</div><div><b>NS IT Academy</b><small>Student Platform</small></div></div>
+<button class="nav on" data-tab="dashboard">🏠 Dashboard</button><button class="nav" data-tab="office">🏢 My Office</button><button class="nav" data-tab="analysis">📈 Analysis</button><button class="nav" data-tab="leaderboard">🏆 Leaderboard</button><button class="nav" data-tab="wallet">🪙 Coin Wallet</button>
+<div class="coin"><small style="color:#b9c8e2">Coin Balance</small><div style="font-size:26px;font-weight:900" id="sideCoins">🪙 0</div><small style="color:#b9c8e2" id="sideBatch">—</small></div>
+<button class="logoutbtn" id="sideLogout" type="button">Logout</button>
+</aside>
+<main class="main">
+<div class="top"><div class="avatar" id="topAvatar">S</div><div><h1 id="greetName">Hello 👋</h1><p id="topSub">Direct Link Marketing</p></div><button class="logoutbtn" id="topLogout" type="button">Logout</button></div>
+
+<!-- DASHBOARD -->
+<div class="screen on" id="screen-dashboard">
+<section class="hero">
+<div class="nums">
+<div><small>Today's Visits</small><div class="big" id="heroToday">0</div><span class="up" id="heroVsYday">— vs yesterday</span></div>
+<div><small>Coins Today</small><div class="big" id="heroCoinsToday">0</div><span class="up" id="heroRate">100 visits = 10 coins</span></div>
+<div><small>My Rank</small><div class="big" id="heroRank">#–</div><span class="up" id="heroRankSub">in your batch today</span></div>
+</div>
+<div class="trend"><div class="trow"><span>📈 7-Day Visit Trend</span><b id="trendPct">—</b></div>
+<svg class="spark" viewBox="0 0 320 56" preserveAspectRatio="none" aria-label="7 day visit trend">
+<polygon class="area" id="sparkArea" points=""/><polyline class="line" id="sparkLine" points=""/><circle class="dot" id="sparkDot" r="4.5"/></svg></div>
+<div class="target">
+<div class="ringwrap"><svg width="84" height="84" viewBox="0 0 84 84">
+<defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs>
+<circle class="ring-bg" cx="42" cy="42" r="34"/><circle class="ring-fg" id="ringFg" cx="42" cy="42" r="34"/></svg>
+<div class="ring-c"><b id="ringPct">0%</b><small>done</small></div></div>
+<div class="tinfo"><b id="targetTitle">🎯 Daily Target</b><p id="targetText">—</p></div>
+</div>
+</section>
+<section class="linkcard">
+<div class="url" id="lnk">—</div>
+<button class="copybtn" id="copyBtn" type="button">🔗 Copy My Link</button>
+<div class="shareRow"><button class="wa" id="shareWa" type="button">💬 WhatsApp</button><button class="fb" id="shareFb" type="button">📘 Facebook</button></div>
+</section>
+<section class="card">
+<div class="live-head"><span class="live-dot"></span><h2>Live Visits</h2><span class="cnt" id="liveCnt">0 today</span></div>
+<p class="sub" style="margin-bottom:4px">Latest visits on your link</p>
+<ul class="feed" id="feed"></ul>
+</section>
 </div>
 
-<!-- ================= LOGIN ================= -->
-<div id="loginView" style="display:none">
-  <div class="login-top">
-    <div class="login-brand">
-      <div class="logo-mark">NS</div>
-      <div><h1>NS IT Academy</h1><p>Student Platform • Sreenagar, Munshiganj</p></div>
-    </div>
-    <div class="login-hero">
-      <h2>Learn, Share,<br><span>Earn Coins, Cut Your Course Fee</span></h2>
-      <p>Exclusively for NS IT Academy students. Share your own link, earn coins from clicks — and use those coins for a discount on your course fee.</p>
-    </div>
-  </div>
-
-  <div class="login-wrap">
-    <div class="card login-card">
-      <h3>Student Login</h3>
-      <p class="sub">Log in with the email and password given by the admin. There is no sign-up — accounts are created by the admin only.</p>
-      <div class="form-error" id="loginError"></div>
-      <form id="loginForm">
-        <div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com" required></div>
-        <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password" required></div>
-        <button class="login-btn" id="loginBtn" type="submit">Login →</button>
-      </form>
-      <div class="login-note">🔒 This platform is fully private — outsiders cannot open an account. Each batch has a maximum of 10 students, added by the admin.</div>
-    </div>
-
-    <div class="card feature-card">
-      <h3>What Is Inside This Platform</h3>
-      <div class="feat"><div class="feat-ic" style="background:var(--emerald-light)">🔗</div><div><b>Your Own Direct Link</b><p>Every student gets a separate link — copy it, share it with your content, and clicks start counting.</p></div></div>
-      <div class="feat"><div class="feat-ic" style="background:var(--gold-light)">🪙</div><div><b>Coins From Clicks</b><p><span class="rate-text">10 coins for every 100 unique clicks</span>. No daily limit — every unique visit counts.</p></div></div>
-      <div class="feat"><div class="feat-ic" style="background:#eff6ff">🏆</div><div><b>Batch Leaderboard</b><p>See who is leading among the students in your batch — live ranking, plus an all-batch ranking.</p></div></div>
-      <div class="feat"><div class="feat-ic" style="background:#fdf2f8">🎓</div><div><b>Course Fee Discount</b><p>Coins work only as a discount on your own course fee.</p></div></div>
-    </div>
-  </div>
-  <div class="login-foot">NS IT Academy — Student Platform • Coins have no cash value</div>
+<!-- OFFICE -->
+<div class="screen" id="screen-office">
+<div class="alert"><span class="aic">🚨</span><div><b id="alertTitle">Priority Alert</b><p id="alertText">—</p></div></div>
+<section class="card" style="margin-top:0"><h2>🏢 My Office</h2><p class="sub">Your 6 officers report to you every day. Tap Full Report for details.</p>
+<div class="office" id="officeGrid"></div></section>
 </div>
 
-<!-- ================= APP ================= -->
-<div id="appView">
-  <aside class="sidebar" id="sidebar">
-    <div class="side-brand"><div class="logo-mark">NS</div><div><b>NS IT Academy</b><small>Student Platform</small></div></div>
-    <div class="side-label">Menu</div>
-    <nav class="side-nav">
-      <button class="side-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><span class="sb-ic">📊</span>Dashboard</button>
-      <button class="side-btn" data-tab="leaderboard" onclick="switchTab('leaderboard')"><span class="sb-ic">🏆</span>Leaderboard</button>
-      <button class="side-btn" data-tab="wallet" onclick="switchTab('wallet')"><span class="sb-ic">🪙</span>Coin Wallet</button>
-      <button class="side-btn" data-tab="sell" onclick="switchTab('sell')"><span class="sb-ic">🎓</span>Course Sell</button>
-      <button class="side-btn" data-tab="rules" onclick="switchTab('rules')"><span class="sb-ic">📜</span>Rules</button>
-    </nav>
-    <div class="side-coin"><div class="sc-lbl">🪙 Coin Balance</div><div class="sc-val num" id="sideCoins">0</div><button class="sc-btn" onclick="switchTab('wallet')">Redeem Coins →</button></div>
-    <div class="side-profile">
-      <span class="avatar av1" id="sideAvatar">?</span>
-      <div class="sp-txt"><b id="sideName">Student</b><small id="sideBatch">—</small></div>
-      <button class="sp-logout" onclick="logout()" title="Logout">⏻</button>
-    </div>
-  </aside>
-  <header class="topbar">
-    <div class="topbar-in">
-      <div class="logo-mark">NS</div>
-      <div><h1>NS IT Academy</h1><div class="tb-sub">Student Platform</div></div>
-      <div class="head-tools"><div class="page-title" id="pageTitle">Dashboard</div></div>
-      <div class="user-chip">
-        <span class="avatar av1" id="chipAvatar">?</span>
-        <span class="uc-txt"><div class="uc-name" id="chipName">Student</div><div class="uc-batch" id="chipBatch">—</div></span>
-        <button class="logout-btn" onclick="logout()">Logout</button>
-      </div>
-    </div>
-  </header>
-
-  <nav class="navtabs"><div class="navtabs-in" id="tabBar">
-    <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 Dashboard</button>
-    <button class="tab-btn" data-tab="leaderboard" onclick="switchTab('leaderboard')">🏆 Leaderboard</button>
-    <button class="tab-btn" data-tab="wallet" onclick="switchTab('wallet')">🪙 Coin Wallet</button>
-    <button class="tab-btn" data-tab="sell" onclick="switchTab('sell')">🎓 Course Sell</button>
-    <button class="tab-btn" data-tab="rules" onclick="switchTab('rules')">📜 Rules</button>
-  </div></nav>
-
-  <main class="main">
-    <!-- DASHBOARD -->
-    <section class="screen active" id="screen-dashboard">
-      <div class="hero"><div class="hero-in">
-        <div class="hero-top">
-          <span class="avatar av1" id="heroAvatar">?</span>
-          <div><h2 id="greetName">Welcome back 👋</h2><div class="h-sub" id="heroSub">—</div></div>
-          <span class="hero-badge" id="heroBadge">⭐ Student</span>
-        </div>
-        <div class="hero-stats">
-          <div class="hstat"><div class="hl">👀 Today's Visits</div><div class="hv num" id="heroToday">0</div><div class="hs" id="heroVsYday">vs yesterday</div></div>
-          <div class="hstat coin"><div class="hl">🪙 Coins Earned Today</div><div class="hv num" id="heroCoinsToday">+0</div><div class="hs" id="heroRate">100 visits = 10 coins</div></div>
-          <div class="hstat"><div class="hl">👛 Coin Balance</div><div class="hv num" id="heroCoins">0</div><div class="hs">For course fee discount</div></div>
-        </div>
-        <div class="hero-meta"><span>📈 Total visits: <b class="num" id="heroTotal">0</b></span><span>🏆 Batch rank: <b class="num" id="heroRank">–</b> <span id="heroRankOf"></span></span><span>📅 Today's rank: <b class="num" id="heroTodayRank">–</b> <span id="heroTodayRankOf"></span></span></div>
-      </div></div>
-
-      <div class="quick-actions">
-        <button class="qa-btn primary" onclick="copyText(myDirectLink(),'Direct link copied ✓')"><span class="qa-ic">📋</span>Copy Link</button>
-        <button class="qa-btn" onclick="shareLink('WhatsApp',myDirectLink())"><span class="qa-ic">🔗</span>Share</button>
-        <button class="qa-btn" onclick="openTodayLb()"><span class="qa-ic">🏆</span>Leaderboard</button>
-        <button class="qa-btn" onclick="switchTab('wallet')"><span class="qa-ic">🪙</span>Wallet</button>
-      </div>
-
-      <div class="link-card">
-        <h3>🔗 My Direct Link</h3>
-        <p>This link is yours — share it with your posts, videos or profile. Every visit counts on your dashboard.</p>
-        <div class="link-row">
-          <div class="link-box" id="myLink">—</div>
-          <button class="copy-btn" onclick="copyText(myDirectLink(),'Direct link copied ✓')">📋 Copy Link</button>
-        </div>
-        <div class="share-row">
-          <button class="share-btn" onclick="shareLink('WhatsApp',myDirectLink())">💬 WhatsApp</button>
-          <button class="share-btn" onclick="shareLink('Facebook',myDirectLink())">📘 Facebook</button>
-          <button class="share-btn" onclick="shareLink('Telegram',myDirectLink())">✈️ Telegram</button>
-        </div>
-      </div>
-
-      <div class="two-col">
-        <div class="panel">
-          <h3>📊 Visits — Last 7 Days</h3>
-          <p class="p-sub">Daily unique visits — the orange bar is today</p>
-          <div class="chart" id="weekChart"></div>
-          <div class="cap-note">ℹ️ <b>No daily limit</b> — every unique visit counts. The same visitor counts once per day.</div>
-        </div>
-        <div class="panel">
-          <h3>🧾 Recent Coin History</h3>
-          <p class="p-sub">Your latest coin transactions</p>
-          <div id="recentHistory"></div>
-        </div>
-      </div>
-
-      <div class="panel" style="margin-top:14px">
-        <h3>🪙 Today's Top Earners</h3>
-        <p class="p-sub">Who earned the most coins today in your batch</p>
-        <div class="today-list" id="todayTop"></div>
-        <button class="view-all" onclick="openTodayLb()">View Today's Full Leaderboard →</button>
-      </div>
-    </section>
-
-    <!-- LEADERBOARD -->
-    <section class="screen" id="screen-leaderboard">
-      <div class="lb-head">
-        <div>
-          <h2 class="sec-title">🏆 Leaderboard</h2>
-          <p class="sec-sub" id="lbSub" style="margin-bottom:0">Today's ranking — who earned the most coins today.</p>
-        </div>
-        <button class="refresh-btn" id="lbRefresh" onclick="refreshStudents()">↻ Refresh</button>
-      </div>
-      <div style="height:18px"></div>
-      <div class="seg-row">
-        <div class="seg">
-          <button class="on" id="segToday" onclick="setLbPeriod('today')">📅 Today</button>
-          <button id="segAllTime" onclick="setLbPeriod('alltime')">⭐ All Time</button>
-        </div>
-        <div class="seg">
-          <button class="on" id="segBatch" onclick="setLbScope('batch')">My Batch</button>
-          <button id="segAll" onclick="setLbScope('all')">All Batches</button>
-        </div>
-      </div>
-      <div class="lb-list" id="lbList"></div>
-    </section>
-
-    <!-- WALLET -->
-    <section class="screen" id="screen-wallet">
-      <h2 class="sec-title">🪙 Coin Wallet</h2>
-      <p class="sec-sub">Your saved coins and the place to redeem your course fee discount.</p>
-
-      <div class="wallet-hero">
-        <div class="lbl">My Coin Balance</div>
-        <div class="big num"><span id="wCoins">0</span> <small>coins</small></div>
-        <p>Use these coins for a direct discount on your NS IT Academy course fee. Total coins earned so far: <b class="num" id="wTotalEarned">0</b></p>
-        <div class="fee-strip">
-          <span class="fee-chip">Regular course fee: <b>Tk 15,000</b></span>
-          <span class="fee-chip">Offer fee: <b>Tk 8,999</b></span>
-          <span class="fee-chip">Lowest after coin discount: <b id="wLowestFee">Tk 8,999</b></span>
-        </div>
-      </div>
-
-      <div class="no-withdraw"><span style="font-size:20px">🚫</span><span><b>Remember:</b> coins <b>cannot be withdrawn as cash</b> and <b>cannot be transferred</b> to anyone. Coins can only be used as a discount on your own course fee.</span></div>
-
-      <h3 style="font-size:18px;margin:0 0 14px">🎁 Redeem Tiers — On the Tk 8,999 Course Fee</h3>
-      <div class="tier-cards" id="tierCards"></div>
-
-      <div class="panel">
-        <h3>🧾 Coin History</h3>
-        <p class="p-sub">Recent coin transactions</p>
-        <div id="histList"></div>
-      </div>
-    </section>
-
-    <!-- COURSE SELL -->
-    <section class="screen" id="screen-sell">
-      <h2 class="sec-title">🎓 Course Sell</h2>
-      <p class="sec-sub">When someone enrolls through your sell link, you get bonus coins — <b class="num" id="sellBonusRate">200 coins</b> per admission.</p>
-
-      <div class="link-card">
-        <h3>🎓 My Course Sell Link</h3>
-        <p>Admissions through this link count under your name and bonus coins are added after admin confirmation.</p>
-        <div class="link-row">
-          <div class="link-box" id="sellLink">—</div>
-          <button class="copy-btn light" id="sellCopyBtn" onclick="copySellLink()">📋 Copy Link</button>
-        </div>
-        <div class="share-row">
-          <button class="share-btn" onclick="shareSellLink('WhatsApp')">💬 WhatsApp</button>
-          <button class="share-btn" onclick="shareSellLink('Facebook')">📘 Facebook</button>
-          <button class="share-btn" onclick="shareSellLink('Telegram')">✈️ Telegram</button>
-        </div>
-      </div>
-
-      <div class="sell-grid">
-        <div class="stat"><div class="ic" style="background:var(--emerald-light)">✅</div><div class="lbl">Total Admissions (From My Link)</div><div class="val num" id="sellAdm">0</div><div class="sub2">students enrolled</div></div>
-        <div class="stat"><div class="ic" style="background:var(--gold-light)">🪙</div><div class="lbl">Bonus Coins Earned</div><div class="val num coin-val" id="sellBonus">0</div><div class="sub2" id="sellBonusSub">Per admission = 200 coins</div></div>
-        <div class="stat"><div class="ic" style="background:#eff6ff">🎯</div><div class="lbl">One More Admission</div><div class="val num" id="sellNext">+200 <small>coins</small></div><div class="sub2">Move toward your next milestone</div></div>
-      </div>
-
-      <h3 style="font-size:18px;margin:0 0 14px">How It Works</h3>
-      <div class="how">
-        <div class="step"><div class="n">1</div><b>Share Your Link</b><p>Add your sell link to your project videos, skill posts or reviews.</p></div>
-        <div class="step"><div class="n">2</div><b>Interested Student Enrolls</b><p>They come through your link, fill the form and confirm admission at the academy.</p></div>
-        <div class="step"><div class="n">3</div><b id="sellStep3">Bonus Coins Added</b><p>Once admission is confirmed by the admin, bonus coins are added to your wallet.</p></div>
-      </div>
-    </section>
-
-    <!-- RULES -->
-    <section class="screen" id="screen-rules">
-      <h2 class="sec-title">📜 Rules</h2>
-      <p class="sec-sub">These rules are mandatory so everyone gets a fair chance. Coin rate and limits:</p>
-
-      <div class="rate-cards">
-        <div class="rate-card"><div class="rv num" id="ruleRate">100 → 10</div><div class="rl" id="ruleRateSub">100 unique clicks = 10 coins</div></div>
-        <div class="rate-card"><div class="rv num">No Limit</div><div class="rl">Every unique click counts, no daily cap</div></div>
-        <div class="rate-card"><div class="rv num" id="ruleBonus">+200</div><div class="rl">Bonus coins per course admission</div></div>
-      </div>
-
-      <div class="rule"><div class="x">🚫</div><div><b>Do Not Click Your Own Link</b><p>Clicks from your own phone or computer are detected and do not count. No self-clicking, ever.</p></div></div>
-      <div class="rule"><div class="x">🚫</div><div><b>No VPN / Proxy</b><p>Bringing clicks by changing your location with a VPN is strictly prohibited.</p></div></div>
-      <div class="rule"><div class="x">🚫</div><div><b>No Click-Exchange With Friends</b><p>"You click mine, I click yours" — arranged clicks like this are prohibited.</p></div></div>
-      <div class="rule"><div class="x">🚫</div><div><b>No Spam</b><p>Do not repeat the same post, drop links in irrelevant groups, or promote in an annoying way.</p></div></div>
-      <div class="rule"><div class="x">🚫</div><div><b>No Clicks From Academy WiFi</b><p>Do not click your own or others' links using the academy internet/WiFi — clicks from the same network look suspicious.</p></div></div>
-      <div class="rule"><div class="x">🚫</div><div><b>No False or Misleading Captions</b><p>Do not bring clicks with false promises like "free money" or "income just by clicking". Write only what is true.</p></div></div>
-      <div class="rule"><div class="x">🪙</div><div><b>Coins Are Only for Course Fee Discount</b><p>Coins cannot be withdrawn as cash and cannot be transferred to anyone. They can only reduce your own NS IT Academy course fee.</p></div></div>
-
-      <div class="penalty">
-        <h3>⚠️ Penalty for Breaking Rules</h3>
-        <p>Breaking any rule means all saved <b style="color:#fff">coins are cancelled</b> and the student is <b style="color:#fff">removed from the batch</b>. Access to the platform will be closed. So market honestly, with your own real content.</p>
-      </div>
-    </section>
-  </main>
+<!-- ANALYSIS -->
+<div class="screen" id="screen-analysis">
+<section class="card">
+<div class="insights">
+<div class="insight ins-em"><small>🚀 GROWTH</small><div class="iv" id="insGrowth">—</div><div class="id" id="insGrowthSub">today vs yesterday</div></div>
+<div class="insight ins-navy"><small>📊 DAILY AVERAGE</small><div class="iv" id="insAvg">0</div><div class="id" id="insAvgSub">visits / day</div></div>
+<div class="insight ins-gold"><small>🏅 BEST DAY</small><div class="iv" id="insBest">0</div><div class="id" id="insBestSub">visits</div></div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2>📈 Visit Analysis</h2>
+<div class="toggle"><button class="on" id="days7" type="button">7 Days</button><button id="days30" type="button">30 Days</button></div></div>
+<p class="sub" id="chartSub">Tap a bar for details</p>
+<div class="tooltip" id="tip"><span>👆 Tap any bar</span><span>visits + coins</span></div>
+<div class="bars" id="bars"></div><div class="labels" id="labels"></div></section>
+<section class="card"><h2>🌐 Traffic Sources</h2><p class="sub" id="donutSub">Where today's visitors came from</p>
+<div class="donutRow"><div class="donutWrap"><svg id="donut" width="100%" height="100%" viewBox="0 0 140 140"></svg>
+<div class="donut-c"><b id="donutTotal">0</b><small>visits today</small></div></div>
+<div class="legend" id="legend"></div></div></section>
+<section class="card"><h2>⏰ Best Time to Post</h2><p class="sub">Visits by hour — darker = more visitors</p>
+<div class="heat" id="heat"></div>
+<div class="heatNote" id="heatNote">—</div></section>
 </div>
 
-<nav class="bottomnav" id="bottomNav" style="visibility:hidden">
-  <button class="bn-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><span class="bn-ic">📊</span>Dashboard</button>
-  <button class="bn-btn" data-tab="leaderboard" onclick="switchTab('leaderboard')"><span class="bn-ic">🏆</span>Leaderboard</button>
-  <button class="bn-btn" data-tab="wallet" onclick="switchTab('wallet')"><span class="bn-ic">🪙</span>Wallet</button>
-  <button class="bn-btn" data-tab="sell" onclick="switchTab('sell')"><span class="bn-ic">🎓</span>Course Sell</button>
-  <button class="bn-btn" data-tab="rules" onclick="switchTab('rules')"><span class="bn-ic">📜</span>Rules</button>
+<!-- LEADERBOARD -->
+<div class="screen" id="screen-leaderboard">
+<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2>🏆 Leaderboard</h2>
+<div class="toggle"><button class="on" id="boardToday" type="button">Today</button><button id="boardAll" type="button">All Time</button></div></div>
+<p class="sub" id="boardSub">Ranked by coins earned today</p>
+<div class="gapbanner"><span class="gic">🎯</span><div><b id="gapTitle">—</b><p id="gapText">—</p></div></div>
+<div class="podium" id="podium"></div>
+<div id="board"></div></section>
+</div>
+
+<!-- WALLET -->
+<div class="screen" id="screen-wallet">
+<section class="card"><h2>🪙 Coin Wallet</h2><p class="sub">Coins = course-fee discount only. No cash, no transfer.</p>
+<div class="balance"><small>Coin Balance</small>
+<div class="amt">🪙 <span id="wCoins">0</span></div>
+<div class="btrack"><div class="bfill" id="balFill"></div></div>
+<div class="brow"><span id="balLeft">—</span><span id="balRight">—</span></div></div>
+<div id="tierList"></div>
+<h2 style="margin-top:18px">🧾 Coin History</h2>
+<div class="histFilters"><button class="on" data-hist="all" type="button">All</button><button data-hist="earned" type="button">Earned</button><button data-hist="redeemed" type="button">Redeemed</button></div>
+<div id="histList"></div></section>
+<section class="card"><h2>📜 Rules</h2>
+<p class="rules" style="margin:0">✅ Share your link with your own content · No daily limit — every unique visit counts.<br>
+<b>Never:</b> click your own link · VPN/proxy · click exchange · academy WiFi clicking · spam · false captions.<br>
+Breaking rules = all coins cancelled + removed from batch.</p></section>
+</div>
+</main></div>
+<nav class="bottomnav hidden" id="bottomNav">
+<button data-tab="dashboard" class="on"><span class="ic">🏠</span>Dashboard</button>
+<button data-tab="office"><span class="ic">🏢</span>Office</button>
+<button data-tab="analysis"><span class="ic">📈</span>Analysis</button>
+<button data-tab="leaderboard"><span class="ic">🏆</span>Leaderboard</button>
+<button data-tab="wallet"><span class="ic">🪙</span>Wallet</button>
 </nav>
-
-<!-- REDEEM CONFIRM MODAL -->
-<div class="modal-bg" id="confirmModal">
-  <div class="modal">
-    <div class="ok">🎁</div>
-    <h3>Confirm Redeem Request</h3>
-    <p id="confirmText"></p>
-    <div class="modal-actions">
-      <button class="btn-ghost" onclick="closeConfirm()">Cancel</button>
-      <button id="confirmBtn" onclick="submitRedeem()">Send Request</button>
-    </div>
-  </div>
-</div>
-
-<!-- RESULT MODAL -->
-<div class="modal-bg" id="redeemModal">
-  <div class="modal">
-    <div class="ok">✅</div>
-    <h3>Redeem Request Sent!</h3>
-    <p id="modalText">Your request has been sent.</p>
-    <button onclick="closeModal()">Okay, Thank You</button>
-  </div>
-</div>
-
-<div id="toast"></div>
+<div class="modal-bg" id="modalBg"><div class="modal">
+<h3 id="modalTitle">Redeem</h3><p id="modalText">—</p>
+<div class="mrow"><button class="mcancel" id="modalCancel" type="button">Cancel</button><button class="mok" id="modalOk" type="button">Send Request</button></div>
+</div></div>
+<div class="toast" id="toast">Link copied ✓ Now share it!</div>
 
 <script src="config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -855,438 +559,801 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:none;box-shadow
 <script>
 'use strict';
 /* ================= State ================= */
-var COURSE_FEE = 8999;
-var DEFAULT_SETTINGS = {
-  coinPer100Clicks: 10,
-  admissionBonusCoins: 200,
-  redeemTiers: [{coin:500,off:500},{coin:1000,off:1200},{coin:2000,off:3000}],
-  adminEmails: []
-};
-var db = null, auth = null;
-var currentUser = null;      // Firebase Auth user
-var me = null;               // own students/{uid} data (+ id)
+var DEFAULT_SETTINGS = { coinPer100Clicks: 10, dailyTarget: 200,
+  redeemTiers: [{coin:500,off:500},{coin:1000,off:1200},{coin:2000,off:3000}] };
+var db = null, auth = null, currentUser = null, me = null;
 var settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
-var allStudents = [];        // loaded once per login (small batches), sorted client-side
-var coinHistory = [];
-var lbScope = 'batch';
-var lbPeriod = 'today';
-var pendingTier = null;
-var redeemSending = false;
-var unsubMe = null, unsubSettings = null, unsubHistory = null;
-var studentsLoadedFor = null;
+var allStudents = [], coinHistory = [], myVisits = [], visitsError = '';
+var boardPeriod = 'today', analysisDays = 7, histFilter = 'all', selectedBar = -1;
+var pendingTier = null, redeemSending = false, openReports = {};
+var unsubs = [], visitsFallbackTried = false, loaderHidden = false;
+var SOURCES = {
+  facebook:{label:'Facebook', icon:'📘', color:'#1877f2', bg:'#dbeafe'},
+  whatsapp:{label:'WhatsApp', icon:'💬', color:'#25d366', bg:'#dcfce7'},
+  youtube:{label:'YouTube', icon:'▶️', color:'#ef4444', bg:'#fee2e2'},
+  telegram:{label:'Telegram', icon:'✈️', color:'#229ed9', bg:'#e0f2fe'},
+  direct:{label:'Direct', icon:'🔗', color:'#94a3b8', bg:'#e2e8f0'},
+  other:{label:'Other', icon:'🌐', color:'#f59e0b', bg:'#fef3c7'}
+};
 
 /* ================= Helpers ================= */
 function $(id){ return document.getElementById(id); }
 function num(v){ var n = Number(v); return isFinite(n) ? n : 0; }
 function fmt(n){ return num(n).toLocaleString('en-IN'); }
-function esc(s){
-  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
-    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
-  });
-}
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function pad2(n){ return (n < 10 ? '0' : '') + n; }
 function dateKey(d){ return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
 function todayKey(){ return dateKey(new Date()); }
+function daysAgoKey(n){ var d = new Date(); d.setDate(d.getDate() - n); return dateKey(d); }
 function initialOf(name){ var t = String(name || '?').trim(); return t ? t.charAt(0).toUpperCase() : '?'; }
-function avatarClass(seed){
-  var s = String(seed || ''), h = 0;
-  for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-  return 'av' + ((h % 3) + 1);
-}
 function isToday(s){ return !!s && s.todayDate === todayKey(); }
 function todayVisitsOf(s){ return isToday(s) ? num(s.todayVisits) : 0; }
 function todayCoinsOf(s){ return isToday(s) ? num(s.todayCoins) : 0; }
 function batchKeyOf(s){ return s ? (s.batchId || s.batchName || '') : ''; }
 function sameBatch(a, b){ return batchKeyOf(a) !== '' && batchKeyOf(a) === batchKeyOf(b); }
-function myDirectLink(){
+function dailyTarget(){ var t = num(settings.dailyTarget); return t > 0 ? t : 200; }
+function coinRate(){ var r = num(settings.coinPer100Clicks); return r > 0 ? r : 10; }
+function myLink(){
   if (!currentUser) return '';
   var origin = (location.origin && location.origin !== 'null') ? location.origin : '';
   return origin + '/go.html?s=' + currentUser.uid;
 }
-function fmtDate(ts){
-  if (!ts) return '';
-  var d = null;
-  if (typeof ts.toDate === 'function') d = ts.toDate();
-  else if (ts.seconds) d = new Date(ts.seconds * 1000);
-  else d = new Date(ts);
-  if (!d || isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'}) +
-         ' • ' + d.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
+function tsDate(ts){
+  if (!ts) return null;
+  if (typeof ts.toDate === 'function') return ts.toDate();
+  if (ts.seconds) return new Date(ts.seconds * 1000);
+  var d = new Date(ts); return isNaN(d.getTime()) ? null : d;
 }
+function fmtDate(ts){
+  var d = tsDate(ts); if (!d) return '';
+  return d.toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'}) +
+    ' • ' + d.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
+}
+function timeAgo(ts){
+  var d = tsDate(ts); if (!d) return '';
+  var sec = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+  if (sec < 60) return 'just now';
+  var min = Math.floor(sec / 60);
+  if (min < 60) return min + ' min ago';
+  var hr = Math.floor(min / 60);
+  if (hr < 24) return hr + (hr === 1 ? ' hour ago' : ' hours ago');
+  return d.toLocaleDateString('en-GB', {day:'numeric', month:'short'}) + ', ' +
+    d.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'});
+}
+function hourLabel(h){
+  h = ((num(h) % 24) + 24) % 24;
+  var suffix = h < 12 ? 'AM' : 'PM', hh = h % 12; if (hh === 0) hh = 12;
+  return hh + ' ' + suffix;
+}
+function pctChange(today, yesterday){
+  if (yesterday > 0) return Math.round((today - yesterday) / yesterday * 100);
+  return today > 0 ? 100 : 0;
+}
+function signedPct(p){ return (p >= 0 ? '+' : '') + p + '%'; }
 var toastTimer = null;
 function showToast(msg){
   var t = $('toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
 }
-function copyText(txt, msg){
-  if (!txt){ showToast('Link is not set yet — contact the admin'); return; }
-  function done(){ showToast(msg); }
-  function fallback(){
-    var ta = document.createElement('textarea');
-    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); } catch(e){}
-    document.body.removeChild(ta); done();
-  }
-  if (navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(done).catch(fallback);
-  } else fallback();
-}
-function shareLink(platform, link){
-  if (!link){ showToast('Link is not set yet — contact the admin'); return; }
-  var text = 'NS IT Academy — Learn Skills, Build Your Future. ' + link;
-  var url = '';
-  if (platform === 'WhatsApp') url = 'https://wa.me/?text=' + encodeURIComponent(text);
-  else if (platform === 'Facebook') url = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link);
-  else if (platform === 'Telegram') url = 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent('NS IT Academy — Learn Skills, Build Your Future');
-  if (url) window.open(url, '_blank', 'noopener');
-}
-function copySellLink(){ copyText(me ? (me.courseSellLink || '') : '', 'Course sell link copied ✓'); }
-function shareSellLink(platform){ shareLink(platform, me ? (me.courseSellLink || '') : ''); }
 
-/* ================= Views ================= */
-function showOnly(id){
-  ['loadingView','setupView','blockedView','loginView'].forEach(function(v){
-    $(v).style.display = (v === id) ? 'flex' : 'none';
-  });
-  if (id !== 'app'){
-    $('appView').style.display = 'none';
-    $('bottomNav').style.visibility = 'hidden';
-  }
+/* ================= Derived data ================= */
+function batchStudents(){
+  if (!me) return [];
+  var list = allStudents.filter(function(s){ return sameBatch(s, me); });
+  if (!list.some(function(s){ return s.id === me.id; })) list.push(me);
+  return list;
 }
-function showApp(){
-  ['loadingView','setupView','blockedView','loginView'].forEach(function(v){ $(v).style.display = 'none'; });
-  $('appView').style.display = 'block';
-  $('bottomNav').style.visibility = 'visible';
+function sortToday(list){
+  return list.slice().sort(function(a,b){
+    return todayCoinsOf(b) - todayCoinsOf(a) || todayVisitsOf(b) - todayVisitsOf(a) ||
+      String(a.name||'').localeCompare(String(b.name||''));
+  });
+}
+function sortAllTime(list){
+  return list.slice().sort(function(a,b){
+    return num(b.totalVisits) - num(a.totalVisits) || num(b.coins) - num(a.coins) ||
+      String(a.name||'').localeCompare(String(b.name||''));
+  });
+}
+function rankMap(sorted){
+  var m = {}; sorted.forEach(function(s, i){ m[s.id] = i + 1; }); return m;
+}
+function myRanks(){
+  var batch = batchStudents();
+  var t = rankMap(sortToday(batch)), a = rankMap(sortAllTime(batch));
+  return { today: me ? (t[me.id] || batch.length) : 0,
+           allTime: me ? (a[me.id] || batch.length) : 0, total: batch.length };
+}
+function visitSeries(days){
+  var week = (me && me.weekVisits && typeof me.weekVisits === 'object') ? me.weekVisits : {};
+  var out = [];
+  for (var i = days - 1; i >= 0; i--){
+    var d = new Date(); d.setDate(d.getDate() - i);
+    var key = dateKey(d);
+    var visits = i === 0 ? todayVisitsOf(me) : num(week[key]);
+    out.push({ key: key, visits: visits,
+      label: i === 0 ? 'Today' : d.toLocaleDateString('en-US', {weekday:'short'}),
+      full: d.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'short'}) });
+  }
+  return out;
+}
+function yesterdayVisits(){ return num(((me && me.weekVisits) || {})[daysAgoKey(1)]); }
+function sourceToday(){
+  if (!me || me.sourceDate !== todayKey() || !me.sourceToday || typeof me.sourceToday !== 'object') return {};
+  return me.sourceToday;
+}
+function topSource(){
+  var src = sourceToday(), best = null;
+  Object.keys(SOURCES).forEach(function(k){
+    var v = num(src[k]);
+    if (v > 0 && (!best || v > best.value)) best = { key: k, value: v };
+  });
+  return best;
+}
+function hourVisits(){
+  return (me && me.hourVisits && typeof me.hourVisits === 'object') ? me.hourVisits : {};
+}
+function bestHour(){
+  var hv = hourVisits(), best = null;
+  for (var h = 0; h < 24; h++){
+    var v = num(hv[String(h)]);
+    if (v > 0 && (!best || v > best.value)) best = { hour: h, value: v };
+  }
+  return best;
+}
+function gapInfo(period){
+  var batch = batchStudents();
+  var sorted = period === 'today' ? sortToday(batch) : sortAllTime(batch);
+  var idx = sorted.findIndex(function(s){ return me && s.id === me.id; });
+  if (idx < 0) idx = 0;
+  var leader = sorted[0], second = sorted[1];
+  var myVisits = period === 'today' ? todayVisitsOf(me) : num(me && me.totalVisits);
+  var leadVisits = leader ? (period === 'today' ? todayVisitsOf(leader) : num(leader.totalVisits)) : 0;
+  return { sorted: sorted, rank: idx + 1, total: sorted.length, leader: leader, second: second,
+    visitGap: Math.max(0, leadVisits - myVisits),
+    coinGap: leader ? Math.max(0, todayCoinsOf(leader) - todayCoinsOf(me)) : 0 };
+}
+
+/* ================= Views / tabs ================= */
+function hideLoader(){
+  if (loaderHidden) return; loaderHidden = true;
+  var l = $('loader'); if (!l) return;
+  l.classList.add('hide'); setTimeout(function(){ if (l.parentNode) l.remove(); }, 520);
+}
+function showView(id){
+  ['loginView','blockedView','appView'].forEach(function(v){
+    $(v).classList.toggle('hidden', v !== id);
+  });
+  $('bottomNav').classList.toggle('hidden', id !== 'appView');
+  hideLoader();
 }
 function showBlocked(title, text){
   $('blockedTitle').textContent = title;
   $('blockedText').textContent = text;
-  showOnly('blockedView');
+  showView('blockedView');
 }
-var PAGE_TITLES = {dashboard:'Dashboard', leaderboard:'Leaderboard', wallet:'Coin Wallet', sell:'Course Sell', rules:'Rules'};
-function switchTab(tab){
-  var pt = $('pageTitle'); if (pt) pt.textContent = PAGE_TITLES[tab] || 'Dashboard';
-  document.querySelectorAll('.side-btn,.tab-btn,.bn-btn').forEach(function(b){
-    b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+var TAB_ORDER = ['dashboard','office','analysis','leaderboard','wallet'];
+var currentTab = 'dashboard';
+function showTab(name){
+  var a = TAB_ORDER.indexOf(currentTab), b = TAB_ORDER.indexOf(name);
+  document.body.dataset.dir = b >= a ? 'fwd' : 'back';
+  currentTab = name;
+  document.querySelectorAll('.screen').forEach(function(el){
+    el.classList.toggle('on', el.id === 'screen-' + name);
   });
-  document.querySelectorAll('.screen').forEach(function(s){
-    s.classList.toggle('active', s.id === 'screen-' + tab);
+  document.querySelectorAll('[data-tab]').forEach(function(btn){
+    btn.classList.toggle('on', btn.dataset.tab === name);
   });
   window.scrollTo(0, 0);
 }
-function openTodayLb(){ setLbPeriod('today'); switchTab('leaderboard'); }
+document.querySelectorAll('[data-tab]').forEach(function(btn){
+  btn.addEventListener('click', function(){ showTab(btn.dataset.tab); });
+});
 
-/* ================= Settings-derived text ================= */
-function applySettingsText(){
-  var rate = num(settings.coinPer100Clicks);
-  var bonus = num(settings.admissionBonusCoins);
-  document.querySelectorAll('.rate-text').forEach(function(el){
-    el.textContent = fmt(rate) + ' coins for every 100 unique clicks';
-  });
-  $('heroRate').textContent = '100 visits = ' + fmt(rate) + ' coins';
-  $('ruleRate').textContent = '100 → ' + fmt(rate);
-  $('ruleRateSub').textContent = '100 unique clicks = ' + fmt(rate) + ' coins';
-  $('ruleBonus').textContent = '+' + fmt(bonus);
-  $('sellBonusRate').textContent = fmt(bonus) + ' coins';
-  $('sellBonusSub').textContent = 'Per admission = ' + fmt(bonus) + ' coins';
-  $('sellNext').innerHTML = '+' + fmt(bonus) + ' <small>coins</small>';
-  $('sellStep3').textContent = fmt(bonus) + ' Coins Added';
-  var tiers = settings.redeemTiers || [];
-  var maxOff = tiers.reduce(function(m, t){ return Math.max(m, num(t.off)); }, 0);
-  $('wLowestFee').textContent = 'Tk ' + fmt(Math.max(0, COURSE_FEE - maxOff));
-}
-
-/* ================= Rendering ================= */
-function rankIn(list, sortFn){
-  if (!me) return {rank:'–', total:list.length};
-  var sorted = list.slice().sort(sortFn);
-  for (var i = 0; i < sorted.length; i++){
-    if (sorted[i].id === me.id) return {rank:i + 1, total:sorted.length};
-  }
-  return {rank:'–', total:sorted.length};
-}
-function batchStudents(){
-  if (!me) return [];
-  var list = allStudents.filter(function(s){ return sameBatch(s, me); });
-  return list.length ? list : [me];
-}
-function renderAll(){
-  if (!me) return;
-  var ini = initialOf(me.name), av = avatarClass(me.id);
-  ['chipAvatar','sideAvatar','heroAvatar'].forEach(function(id){
-    $(id).textContent = ini; $(id).className = 'avatar ' + av;
-  });
-  $('chipName').textContent = me.name || 'Student';
-  $('chipBatch').textContent = (me.batchName || '—') + (me.roll != null && me.roll !== '' ? ' • Roll ' + me.roll : '');
-  $('sideName').textContent = me.name || 'Student';
-  $('sideBatch').textContent = $('chipBatch').textContent;
-  $('sideCoins').textContent = fmt(me.coins);
-  $('greetName').textContent = 'Welcome back, ' + String(me.name || 'Student').split(' ')[0] + ' 👋';
-  $('heroSub').textContent = (me.batchName || '—') + (me.roll != null && me.roll !== '' ? ' • Roll ' + me.roll : '') + ' • NS IT Academy';
-  $('heroBadge').textContent = '⭐ ' + (me.batchName || 'Student');
-  $('heroToday').textContent = fmt(todayVisitsOf(me));
-  var week = me.weekVisits || {};
-  var y = new Date(); y.setDate(y.getDate() - 1);
-  var yday = num(week[dateKey(y)]);
-  var diff = todayVisitsOf(me) - yday;
-  $('heroVsYday').textContent = (diff >= 0 ? '▲ +' : '▼ ') + fmt(diff) + ' vs yesterday (' + fmt(yday) + ')';
+/* ================= Dashboard ================= */
+function renderDashboard(){
+  var today = todayVisitsOf(me), yday = yesterdayVisits(), target = dailyTarget();
+  var ranks = myRanks(), gap = gapInfo('today');
+  $('heroToday').textContent = fmt(today);
+  var p = pctChange(today, yday);
+  $('heroVsYday').textContent = (p >= 0 ? '▲ ' : '▼ ') + signedPct(p) + ' vs yesterday (' + fmt(yday) + ')';
   $('heroCoinsToday').textContent = '+' + fmt(todayCoinsOf(me));
-  $('heroCoins').textContent = fmt(me.coins);
-  $('heroTotal').textContent = fmt(me.totalVisits);
+  $('heroRate').textContent = '100 visits = ' + fmt(coinRate()) + ' coins';
+  $('heroRank').textContent = '#' + ranks.today;
+  $('heroRankSub').textContent = ranks.today === 1
+    ? 'You lead your batch today 🏆'
+    : fmt(gap.visitGap) + ' visits behind #1 · of ' + ranks.total;
+  $('trendPct').textContent = signedPct(p) + ' today';
+  // 7-day sparkline
+  var series = visitSeries(7), vals = series.map(function(d){ return d.visits; });
+  var max = Math.max(1, Math.max.apply(null, vals));
+  var pts = vals.map(function(v, i){
+    var x = 8 + i * (300 / 6), y = 48 - (v / max) * 40;
+    return x.toFixed(1) + ',' + y.toFixed(1);
+  });
+  var line = $('sparkLine'), area = $('sparkArea'), dot = $('sparkDot');
+  line.setAttribute('points', pts.join(' '));
+  area.setAttribute('points', pts.join(' ') + ' 308,56 8,56');
+  var last = pts[6].split(',');
+  dot.setAttribute('cx', last[0]); dot.setAttribute('cy', last[1]);
+  // Daily target ring
+  var pct = target > 0 ? Math.min(100, Math.round(today / target * 100)) : 0;
+  $('ringFg').style.strokeDashoffset = (213.6 * (1 - pct / 100)).toFixed(1);
+  $('ringPct').textContent = pct + '%';
+  $('targetTitle').textContent = '🎯 Daily Target · ' + fmt(target) + ' visits';
+  var remaining = Math.max(0, target - today);
+  $('targetText').innerHTML = remaining > 0
+    ? '<b>' + fmt(today) + ' / ' + fmt(target) + '</b> visits done — only <b>' + fmt(remaining) +
+      ' more</b> to complete today\'s target. Keep sharing your link!'
+    : '<b>' + fmt(today) + ' / ' + fmt(target) + '</b> visits done — target complete! 🎉 Great work today.';
+  $('lnk').textContent = myLink();
+  $('liveCnt').textContent = fmt(today) + ' today';
+  if (!myVisits.length){
+    $('feed').innerHTML = '<li><span class="fmain"><b>' +
+      (visitsError ? 'Live visits are not available right now.' : 'No visits yet — share your link to get your first visit!') +
+      '</b><small>' + (visitsError ? esc(visitsError) : 'New visits will appear here as they happen.') +
+      '</small></span></li>';
+  } else {
+    $('feed').innerHTML = myVisits.map(function(v){
+      var src = SOURCES[v.source] || SOURCES.direct;
+      var when = timeAgo(v.createdAt) || (v.hour != null ? hourLabel(v.hour) : '');
+      return '<li><span class="fic" style="background:' + src.bg + '">' + src.icon + '</span>' +
+        '<span class="fmain"><b>New visit from ' + src.label + '</b><small>' +
+        esc(v.date || todayKey()) + (v.hour != null ? ' · ' + hourLabel(v.hour) : '') + '</small></span>' +
+        '<span class="ftime">' + esc(when) + '</span></li>';
+    }).join('');
+  }
+}
+$('copyBtn').addEventListener('click', function(){
+  var url = myLink(), btn = this;
+  function done(){
+    btn.textContent = '✓ Copied!';
+    setTimeout(function(){ btn.textContent = '🔗 Copy My Link'; }, 1800);
+    showToast('Link copied ✓ Now share it!');
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(done).catch(function(){ fallbackCopy(url); done(); });
+  } else { fallbackCopy(url); done(); }
+});
+function fallbackCopy(txt){
+  var ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch(e){}
+  document.body.removeChild(ta);
+}
+$('shareWa').addEventListener('click', function(){
+  var text = 'NS IT Academy — Learn Skills, Build Your Future. ' + myLink();
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+});
+$('shareFb').addEventListener('click', function(){
+  window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(myLink()), '_blank', 'noopener');
+});
+
+/* ================= Office ================= */
+function buildOfficers(){
+  var today = todayVisitsOf(me), yday = yesterdayVisits(), target = dailyTarget();
+  var p = pctChange(today, yday), ranks = myRanks(), gap = gapInfo('today');
+  var top = topSource(), bh = bestHour(), hv = hourVisits();
+  var evening = 0, morning = 0, h;
+  for (h = 18; h <= 21; h++) evening += num(hv[String(h)]);
+  for (h = 6; h <= 11; h++) morning += num(hv[String(h)]);
+  var remaining = Math.max(0, target - today);
+  var targetPct = target > 0 ? Math.min(100, Math.round(today / target * 100)) : 0;
+  var weekTotal = visitSeries(7).reduce(function(s, d){ return s + d.visits; }, 0);
+  var secondVisits = gap.second ? todayVisitsOf(gap.second) : 0;
+  var lead = Math.max(0, today - secondVisits);
+  return [
+    { icon:'🔗', bg:'#dbeafe', name:'Arif', role:'Link Officer',
+      msg: me.directLink
+        ? 'Your link is active and ready. You have ' + fmt(me.totalVisits) + ' total visits — share it with today\'s post' +
+          (top ? '; ' + SOURCES[top.key].label + ' brought you the most visits today.' : '.')
+        : 'Your direct link is not set yet. Please contact the admin so your visits can start counting.',
+      stats:[['Status', me.directLink ? 'Active ✓' : 'Not set'], ['Total visits', fmt(me.totalVisits)]],
+      report:[['Link status', me.directLink ? 'Active ✓' : 'Not set — contact admin'],
+              ['Total visits', fmt(me.totalVisits)], ['Visits today', fmt(today)],
+              ['Coins today', '+' + fmt(todayCoinsOf(me))],
+              ['Best source today', top ? SOURCES[top.key].label + ' · ' + fmt(top.value) : 'No visits tracked yet']],
+      tip:'Pin your link post on your profile so every visitor sees it first.' },
+    { icon:'📊', bg:'#dcfce7', name:'Sumon', role:'Traffic Officer',
+      msg:'Today ' + fmt(today) + ' visits — ' + signedPct(p) + ' vs yesterday (' + fmt(yday) + ').' +
+        (top ? ' ' + SOURCES[top.key].label + ' is your top source with ' + fmt(top.value) + ' visits.' : ' Share your link to start today\'s traffic.'),
+      stats:[['Today', fmt(today)], ['Growth', signedPct(p)]],
+      report:[['Visits today', fmt(today)], ['Yesterday', fmt(yday)], ['Growth', signedPct(p)],
+              ['Last 7 days', fmt(weekTotal) + ' visits'],
+              ['Top source', top ? SOURCES[top.key].label + ' · ' + fmt(top.value) : '—']],
+      tip: top ? SOURCES[top.key].label + ' is working best — post there first, then share everywhere else.'
+               : 'Post on Facebook first, then share the same link to WhatsApp.' },
+    { icon:'🏆', bg:'#fef3c7', name:'Tanvir', role:'Rank Officer',
+      msg: ranks.today === 1
+        ? 'You are #1 in ' + (me.batchName || 'your batch') + ' today' +
+          (gap.second ? ' — ' + fmt(lead) + ' visits ahead of ' + (gap.second.name || 'the next student') + '. Keep posting to hold the lead!' : '!')
+        : 'You are #' + ranks.today + ' in ' + (me.batchName || 'your batch') + '. ' +
+          (gap.visitGap > 0 ? fmt(gap.visitGap) + ' more visits' : fmt(gap.coinGap) + ' more coins') +
+          ' and you take the #1 position!',
+      stats:[['Rank', '#' + ranks.today], ['Gap', ranks.today === 1 ? '+' + fmt(lead) : fmt(gap.visitGap)]],
+      report:[['Your rank today', '#' + ranks.today + ' of ' + ranks.total],
+              ['All-time rank', '#' + ranks.allTime + ' of ' + ranks.total],
+              ['Gap to #1', ranks.today === 1 ? 'You are #1 🏆' : fmt(gap.visitGap) + ' visits'],
+              ['Lead over next', ranks.today === 1 && gap.second ? fmt(lead) + ' visits' : '—']],
+      tip:'One good evening post can change the ranking today — do not stop now.' },
+    { icon:'⏰', bg:'#ede9fe', name:'Rafi', role:'Time Officer',
+      msg: bh
+        ? 'Your visitors come most around ' + hourLabel(bh.hour) + ' (' + fmt(bh.value) + ' visits). Post about 30 minutes before that for the best result.'
+        : 'No hourly data yet. Post in the evening (7–10 PM) when most people are online, and I will learn your best time.',
+      stats:[['Best', bh ? hourLabel(bh.hour) : '7 PM'], ['Peak', bh ? fmt(bh.value) : '—']],
+      report:[['Best hour', bh ? hourLabel(bh.hour) + ' · ' + fmt(bh.value) + ' visits' : 'No data yet'],
+              ['Evening visits (6–9 PM)', fmt(evening)], ['Morning visits (6–11 AM)', fmt(morning)],
+              ['Suggested post', bh ? hourLabel(bh.hour) : '7:30 PM']],
+      tip:'Prepare your post in the afternoon, publish it right before your peak hour.' },
+    { icon:'🛡️', bg:'#fee2e2', name:'Inspector Rana', role:'Guard Officer',
+      msg:'All clean — your account is active and no warning is on record. Never click your own link or use a VPN.',
+      stats:[['Status', 'Clean ✓'], ['Warnings', '0']],
+      report:[['Account status', 'Active ✓'], ['Warnings', '0'],
+              ['Total visits', fmt(me.totalVisits)], ['Last check', 'Today']],
+      tip:'Remember: self-clicks, VPN or click exchange = all coins cancelled.' },
+    { icon:'🎯', bg:'#ffedd5', name:'Milon', role:'Target Officer',
+      msg: remaining > 0
+        ? 'Daily target ' + fmt(target) + ' visits — you are at ' + fmt(today) + '. Just ' + fmt(remaining) + ' more to complete today\'s target!'
+        : 'Daily target complete — ' + fmt(today) + ' / ' + fmt(target) + ' visits! 🎉 Every extra visit is bonus progress.',
+      stats:[['Target', fmt(target)], ['Done', targetPct + '%']],
+      report:[['Daily target', fmt(target) + ' visits'],
+              ['Done so far', fmt(today) + ' (' + targetPct + '%)'],
+              ['Remaining', fmt(remaining) + ' visits'],
+              ['Last 7 days', fmt(weekTotal) + ' visits']],
+      tip: remaining > 0 ? fmt(remaining) + ' visits is one good share away — post before the evening peak.'
+                         : 'Target done! Share once more tonight and build tomorrow\'s lead.' }
+  ];
+}
+function renderOffice(){
+  var today = todayVisitsOf(me), target = dailyTarget();
+  var remaining = Math.max(0, target - today), ranks = myRanks(), gap = gapInfo('today');
+  var bh = bestHour();
+  if (remaining > 0 && remaining <= Math.max(20, target * 0.25)){
+    $('alertTitle').textContent = 'Priority Alert — Milon (Target Officer)';
+    $('alertText').innerHTML = 'Only <b>' + fmt(remaining) + ' visits</b> left to hit today\'s ' + fmt(target) +
+      ' target' + (bh ? ', and your peak is around <b>' + hourLabel(bh.hour) + '</b>' : '') +
+      '. Post your link now to finish strong!';
+  } else if (ranks.today > 1 && gap.visitGap > 0 && gap.visitGap <= 50){
+    $('alertTitle').textContent = 'Priority Alert — Tanvir (Rank Officer)';
+    $('alertText').innerHTML = 'You are <b>#' + ranks.today + '</b> — only <b>' + fmt(gap.visitGap) +
+      ' visits</b> behind #1. One good post can take the lead today!';
+  } else if (remaining === 0){
+    $('alertTitle').textContent = 'Priority Alert — Milon (Target Officer)';
+    $('alertText').innerHTML = 'Today\'s target is <b>complete</b> (' + fmt(today) + ' / ' + fmt(target) +
+      ' visits) 🎉' + (ranks.today === 1 ? ' You are also <b>#1</b> in your batch — keep the lead!' : ' Now chase the #1 rank!');
+  } else {
+    $('alertTitle').textContent = 'Priority Alert — Milon (Target Officer)';
+    $('alertText').innerHTML = '<b>' + fmt(remaining) + ' visits</b> left for today\'s ' + fmt(target) +
+      ' target. Share your link on Facebook and WhatsApp' +
+      (bh ? ' before your <b>' + hourLabel(bh.hour) + '</b> peak' : ' this evening') + '.';
+  }
+  var officers = buildOfficers();
+  $('officeGrid').innerHTML = officers.map(function(o, i){
+    var open = !!openReports[i];
+    return '<div class="off"><div class="head"><div class="avwrap"><div class="av" style="background:' + o.bg + '">' + o.icon +
+      '</div><span class="online"></span></div><div><b>' + o.name + '</b><span class="role">' + o.role +
+      '</span><span class="on-txt">● Online now</span></div></div>' +
+      '<div class="msg"><span class="msgtxt show">“' + esc(o.msg) + '”</span></div>' +
+      '<div class="stats">' + o.stats.map(function(s){
+        return '<div><b>' + esc(s[1]) + '</b><br><small>' + esc(s[0]) + '</small></div>';
+      }).join('') + '</div>' +
+      '<button class="reportBtn" type="button" data-report="' + i + '">📋 Full Report ' + (open ? '▴' : '▾') + '</button>' +
+      '<div class="report' + (open ? ' open' : '') + '">' + o.report.map(function(r){
+        return '<div class="rrow"><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>';
+      }).join('') + '<p>💡 ' + esc(o.tip) + '</p></div></div>';
+  }).join('');
+  document.querySelectorAll('[data-report]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var i = btn.dataset.report;
+      openReports[i] = !openReports[i];
+      renderOffice();
+    });
+  });
+}
+
+/* ================= Analysis ================= */
+function showTip(i, series){
+  var d = series[i]; if (!d) return;
+  selectedBar = i;
+  var coins = d.key === todayKey() ? todayCoinsOf(me) : Math.floor(d.visits * coinRate() / 100);
+  $('tip').innerHTML = '<span>📅 <b>' + esc(d.full) + '</b></span><span>👀 <b>' + fmt(d.visits) +
+    '</b> visits</span><span>🪙 <b>+' + fmt(coins) + '</b> coins</span>';
+  document.querySelectorAll('#bars .barWrap').forEach(function(b, j){
+    b.classList.toggle('sel', j === i);
+  });
+}
+function renderAnalysis(){
+  var series = visitSeries(analysisDays);
+  var total = series.reduce(function(s, d){ return s + d.visits; }, 0);
+  var today = todayVisitsOf(me), yday = yesterdayVisits(), p = pctChange(today, yday);
+  var best = series.reduce(function(m, d){ return d.visits > m.visits ? d : m; }, series[0]);
+  $('insGrowth').textContent = signedPct(p);
+  $('insGrowthSub').textContent = fmt(today) + ' today vs ' + fmt(yday) + ' yesterday';
+  $('insAvg').textContent = fmt(Math.round(total / analysisDays));
+  $('insAvgSub').textContent = 'visits / day · last ' + analysisDays + ' days';
+  $('insBest').textContent = fmt(best.visits);
+  $('insBestSub').textContent = 'visits on ' + best.full;
+  $('chartSub').textContent = 'Last ' + analysisDays + ' days · Total ' + fmt(total) + ' visits · tap a bar for details';
+  var max = Math.max(1, Math.max.apply(null, series.map(function(d){ return d.visits; })));
+  $('bars').innerHTML = series.map(function(d, i){
+    return '<button class="barWrap" type="button" data-bar="' + i + '" aria-label="' + esc(d.full) + ' ' + d.visits + ' visits">' +
+      (analysisDays <= 7 ? '<span class="val">' + fmt(d.visits) + '</span>' : '') +
+      '<span class="bar' + (i === series.length - 1 ? ' today' : '') + '" style="display:block;height:' +
+      Math.max(5, d.visits / max * 100) + '%"></span></button>';
+  }).join('');
+  $('labels').innerHTML = series.map(function(d, i){
+    var label = analysisDays <= 7 ? d.label : (i % 5 === 0 || i === series.length - 1 ? String(i + 1) : '');
+    return '<span>' + esc(label) + '</span>';
+  }).join('');
+  document.querySelectorAll('[data-bar]').forEach(function(btn){
+    var i = Number(btn.dataset.bar);
+    btn.addEventListener('click', function(){ showTip(i, series); });
+    btn.addEventListener('mouseenter', function(){ showTip(i, series); });
+  });
+  showTip(selectedBar >= 0 && selectedBar < series.length ? selectedBar : series.length - 1, series);
+  renderDonut();
+  renderHeat();
+}
+function renderDonut(){
+  var src = sourceToday();
+  var entries = Object.keys(SOURCES).map(function(k){
+    return { key: k, value: num(src[k]) };
+  }).filter(function(e){ return e.value > 0; })
+    .sort(function(a, b){ return b.value - a.value; });
+  var total = entries.reduce(function(s, e){ return s + e.value; }, 0);
+  $('donutTotal').textContent = fmt(total);
+  $('donutSub').textContent = total > 0
+    ? 'Where today\'s ' + fmt(total) + ' tracked visitors came from'
+    : 'Where today\'s visitors came from — no source data yet today';
+  var C = 2 * Math.PI * 54, off = 0;
+  var html = '<circle cx="70" cy="70" r="54" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="19"/>';
+  entries.forEach(function(e){
+    var len = total > 0 ? e.value / total * C : 0;
+    html += '<circle cx="70" cy="70" r="54" fill="none" stroke="' + SOURCES[e.key].color +
+      '" stroke-width="19" stroke-dasharray="' + Math.max(0, len - 2) + ' ' + (C - len + 2) +
+      '" stroke-dashoffset="' + (-off) + '"/>';
+    off += len;
+  });
+  $('donut').innerHTML = html;
+  $('legend').innerHTML = entries.length ? entries.map(function(e){
+    var s = SOURCES[e.key];
+    return '<div class="leg"><span class="sw" style="background:' + s.color + ';color:' + s.color + '"></span><span>' +
+      s.icon + ' ' + s.label + '</span><span class="lv">' + fmt(e.value) + ' <small>(' +
+      Math.round(e.value / total * 100) + '%)</small></span></div>';
+  }).join('') : '<div class="empty-note">Share your link — today\'s traffic sources will appear here.</div>';
+}
+function renderHeat(){
+  var hv = hourVisits();
+  var rows = [['12–5 AM', 0], ['6–11 AM', 6], ['12–5 PM', 12], ['6–11 PM', 18]];
+  var max = 1, h;
+  for (h = 0; h < 24; h++) max = Math.max(max, num(hv[String(h)]));
+  var html = '<span></span>' + [0,1,2,3,4,5].map(function(i){
+    return '<span class="hcol">+' + i + 'h</span>';
+  }).join('');
+  rows.forEach(function(row){
+    html += '<span class="hlab">' + row[0] + '</span>';
+    for (var i = 0; i < 6; i++){
+      var hour = row[1] + i, v = num(hv[String(hour)]);
+      var a = v > 0 ? (0.14 + 0.86 * (v / max)) : 0.08;
+      var bg = v >= max * 0.75 && v > 0 ? 'rgba(245,158,11,' + a + ')' : 'rgba(16,185,129,' + a + ')';
+      html += '<span class="cell" style="background:' + bg + '" title="' + hourLabel(hour) + ': ' +
+        fmt(v) + ' visits">' + (v > 0 ? fmt(v) : '·') + '</span>';
+    }
+  });
+  $('heat').innerHTML = html;
+  var bh = bestHour();
+  $('heatNote').innerHTML = bh
+    ? '🔥 Your peak is around <b>' + hourLabel(bh.hour) + '</b> (' + fmt(bh.value) +
+      ' visits). Post about 30 minutes before so your link is fresh when everyone is online.'
+    : '🔥 No hourly data yet — evening (7–10 PM) is usually best. Post then, and your real peak will appear here.';
+}
+$('days7').addEventListener('click', function(){ analysisDays = 7; selectedBar = -1;
+  $('days7').classList.add('on'); $('days30').classList.remove('on'); renderAnalysis(); });
+$('days30').addEventListener('click', function(){ analysisDays = 30; selectedBar = -1;
+  $('days30').classList.add('on'); $('days7').classList.remove('on'); renderAnalysis(); });
+
+/* ================= Leaderboard ================= */
+function chgBadge(diff){
+  if (diff > 0) return '<span class="chg up2">▲ ' + diff + '</span>';
+  if (diff < 0) return '<span class="chg dn">▼ ' + (-diff) + '</span>';
+  return '<span class="chg same">— 0</span>';
+}
+function renderLeaderboard(){
   var batch = batchStudents();
-  var br = rankIn(batch, function(a,b){ return num(b.totalVisits) - num(a.totalVisits); });
-  var tr = rankIn(batch, function(a,b){ return todayCoinsOf(b) - todayCoinsOf(a) || todayVisitsOf(b) - todayVisitsOf(a); });
-  $('heroRank').textContent = br.rank === '–' ? '–' : '#' + br.rank;
-  $('heroRankOf').textContent = 'of ' + br.total;
-  $('heroTodayRank').textContent = tr.rank === '–' ? '–' : '#' + tr.rank;
-  $('heroTodayRankOf').textContent = 'of ' + tr.total;
-  $('myLink').textContent = myDirectLink();
-  $('segBatch').textContent = 'My Batch' + (me.batchName ? ' (' + me.batchName + ')' : '');
-  // Wallet + sell
-  $('wCoins').textContent = fmt(me.coins);
-  $('wTotalEarned').textContent = fmt(me.totalCoinsEarned);
-  var sell = me.courseSellLink || '';
-  $('sellLink').textContent = sell || 'Not set yet — please contact the admin';
-  $('sellCopyBtn').disabled = !sell;
-  $('sellAdm').textContent = fmt(me.admissions);
-  $('sellBonus').textContent = fmt(num(me.admissions) * num(settings.admissionBonusCoins));
-  applySettingsText();
-  renderChart(); renderHistory(); renderTierCards(); renderLb(); renderTodayTop();
-}
-function renderChart(){
-  if (!me) return;
-  var week = me.weekVisits || {};
-  var days = [], values = [];
-  for (var i = 6; i >= 0; i--){
-    var d = new Date(); d.setDate(d.getDate() - i);
-    var key = dateKey(d);
-    var v = (week[key] != null) ? num(week[key]) : (i === 0 ? todayVisitsOf(me) : 0);
-    days.push(i === 0 ? 'Today' : d.toLocaleDateString('en-US', {weekday:'short'}));
-    values.push(v);
+  var todaySorted = sortToday(batch), allSorted = sortAllTime(batch);
+  var tRank = rankMap(todaySorted), aRank = rankMap(allSorted);
+  var sorted = boardPeriod === 'today' ? todaySorted : allSorted;
+  var gap = gapInfo(boardPeriod);
+  $('boardSub').textContent = (me.batchName || 'My batch') + ' · ' +
+    (boardPeriod === 'today' ? 'ranked by coins earned today' : 'all-time ranking by total visits') +
+    ' · ▲▼ = today rank vs all-time rank';
+  if (gap.rank === 1){
+    $('gapTitle').textContent = 'You are #1! 🏆';
+    $('gapText').innerHTML = gap.second
+      ? 'You lead ' + esc(gap.second.name || 'the next student') + ' by <b>' +
+        fmt(Math.max(0, (boardPeriod === 'today' ? todayVisitsOf(me) : num(me.totalVisits)) -
+          (boardPeriod === 'today' ? todayVisitsOf(gap.second) : num(gap.second.totalVisits)))) +
+        ' visits</b>. Keep posting to hold the lead!'
+      : 'Keep sharing your link to grow your lead.';
+  } else {
+    var need = gap.visitGap > 0 ? fmt(gap.visitGap) + ' visits' : fmt(gap.coinGap) + ' coins';
+    $('gapTitle').textContent = need + ' to take #1!';
+    $('gapText').innerHTML = 'You are #' + gap.rank + ' — <b>' + need + ' more</b> and you overtake ' +
+      esc((gap.leader && gap.leader.name) || 'the leader') + (boardPeriod === 'today' ? ' today.' : ' all time.');
   }
-  var max = Math.max(10, Math.max.apply(null, values));
-  var html = '';
-  for (var j = 0; j < 7; j++){
-    var h = Math.max(4, Math.round(values[j] / max * 118));
-    html += '<div class="bar-col" title="' + esc(days[j]) + ': ' + fmt(values[j]) + ' visits">'
-      + '<span class="bar-num num">' + fmt(values[j]) + '</span>'
-      + '<div class="bar' + (j === 6 ? ' today' : '') + '" style="height:' + h + 'px"></div>'
-      + '<span class="bar-day">' + esc(days[j]) + '</span></div>';
-  }
-  $('weekChart').innerHTML = html;
+  var medals = ['🥇','🥈','🥉'];
+  var order = [1, 0, 2].filter(function(i){ return sorted[i]; });
+  var podium = $('podium');
+  podium.style.gridTemplateColumns = order.length === 3 ? '1fr 1.15fr 1fr'
+    : 'repeat(' + Math.max(1, order.length) + ',1fr)';
+  podium.innerHTML = order.map(function(i){
+    var s = sorted[i];
+    var visits = boardPeriod === 'today' ? todayVisitsOf(s) : num(s.totalVisits);
+    var coins = boardPeriod === 'today' ? todayCoinsOf(s) : num(s.coins);
+    return '<div class="pod pod' + (i + 1) + '"><span class="prank">#' + (i + 1) + '</span>' +
+      '<div class="medal">' + medals[i] + '</div><div class="pav">' + esc(initialOf(s.name)) + '</div>' +
+      '<b>' + esc(s.name || 'Student') + (me && s.id === me.id ? ' (You)' : '') + '</b>' +
+      '<small>' + fmt(visits) + ' visits</small><div class="pcoins">🪙 ' + fmt(coins) + '</div></div>';
+  }).join('');
+  $('board').innerHTML = sorted.length ? sorted.map(function(s, i){
+    var visits = boardPeriod === 'today' ? todayVisitsOf(s) : num(s.totalVisits);
+    var coins = boardPeriod === 'today' ? todayCoinsOf(s) : num(s.coins);
+    var diff = (aRank[s.id] || i + 1) - (tRank[s.id] || i + 1);
+    return '<div class="lbRow' + (me && s.id === me.id ? ' me' : '') + '">' +
+      '<span class="rankb r' + (i + 1) + '">' + (i + 1) + '</span>' +
+      '<div class="who"><b>' + esc(s.name || 'Student') + (me && s.id === me.id ? ' (You)' : '') + '</b>' +
+      '<small>' + esc(s.batchName || '') + (s.roll != null && s.roll !== '' ? ' · Roll ' + esc(s.roll) : '') +
+      ' · ' + fmt(visits) + ' visits</small></div>' +
+      chgBadge(diff) + '<span class="coins">🪙 ' + fmt(coins) + '</span></div>';
+  }).join('') : '<div class="empty-note">No students in your batch yet.</div>';
 }
-function historyHtml(list){
-  if (!list.length) return '<div class="empty-note">No coin transactions yet. Share your link and earn your first coins!</div>';
-  return list.map(function(h){
+$('boardToday').addEventListener('click', function(){ boardPeriod = 'today';
+  $('boardToday').classList.add('on'); $('boardAll').classList.remove('on'); renderLeaderboard(); });
+$('boardAll').addEventListener('click', function(){ boardPeriod = 'alltime';
+  $('boardAll').classList.add('on'); $('boardToday').classList.remove('on'); renderLeaderboard(); });
+
+/* ================= Wallet ================= */
+function sortedTiers(){
+  return (settings.redeemTiers || []).slice()
+    .filter(function(t){ return num(t.coin) > 0; })
+    .sort(function(a, b){ return num(a.coin) - num(b.coin); });
+}
+function renderWallet(){
+  var balance = num(me.coins), tiers = sortedTiers();
+  $('wCoins').textContent = fmt(balance);
+  var next = tiers.filter(function(t){ return num(t.coin) > balance; })[0];
+  var goal = next || tiers[tiers.length - 1];
+  if (goal){
+    var pct = Math.min(100, Math.round(balance / num(goal.coin) * 100));
+    $('balFill').style.width = pct + '%';
+    $('balLeft').textContent = fmt(balance) + ' / ' + fmt(goal.coin) + ' coins · ' + pct + '%';
+    $('balRight').textContent = next
+      ? fmt(num(goal.coin) - balance) + ' coins left → ৳' + fmt(goal.off) + ' off 🎁'
+      : 'Top tier unlocked — ৳' + fmt(goal.off) + ' off 🎁';
+  } else {
+    $('balFill').style.width = '0%';
+    $('balLeft').textContent = fmt(balance) + ' coins';
+    $('balRight').textContent = 'Redeem tiers coming soon';
+  }
+  $('tierList').innerHTML = tiers.length ? tiers.map(function(t){
+    var coin = num(t.coin), off = num(t.off), can = balance >= coin;
+    return '<div class="tier"><span><b>' + fmt(coin) + ' coins</b> → ৳' + fmt(off) + ' off</span>' +
+      '<button type="button" ' + (can ? '' : 'disabled') + ' data-redeem-coin="' + coin +
+      '" data-redeem-off="' + off + '">' + (can ? 'Redeem' : fmt(coin - balance) + ' more') + '</button></div>';
+  }).join('') : '<div class="empty-note">Redeem tiers are not set yet — please contact the admin.</div>';
+  document.querySelectorAll('[data-redeem-coin]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      askRedeem(num(btn.dataset.redeemCoin), num(btn.dataset.redeemOff));
+    });
+  });
+  var list = coinHistory.filter(function(h){
+    if (histFilter === 'earned') return num(h.amount) > 0;
+    if (histFilter === 'redeemed') return num(h.amount) < 0;
+    return true;
+  });
+  $('histList').innerHTML = list.length ? list.map(function(h){
     var amt = num(h.amount), plus = amt >= 0;
     var detail = [h.detail, fmtDate(h.createdAt)].filter(Boolean).join(' • ');
-    return '<div class="hist-row"><div class="hist-ic ' + (plus ? 'plus' : 'minus') + '">' + (plus ? '🪙' : '🎁') + '</div>'
-      + '<div><b>' + esc(h.title || 'Coins') + '</b><small>' + esc(detail) + '</small></div>'
-      + '<span class="hist-amt ' + (plus ? 'plus' : 'minus') + ' num">' + (plus ? '+' : '−') + fmt(Math.abs(amt)) + '</span></div>';
-  }).join('');
+    return '<div class="hist"><div class="hmain"><b>' + esc(h.title || 'Coins') + '</b>' +
+      '<small>' + esc(detail) + '</small></div>' +
+      '<span class="' + (plus ? 'plus' : 'minus') + '">' + (plus ? '+' : '−') + fmt(Math.abs(amt)) + ' 🪙</span></div>';
+  }).join('') : '<div class="empty-note">No coin transactions here yet. Share your link and earn your first coins!</div>';
 }
-function renderHistory(){
-  $('histList').innerHTML = historyHtml(coinHistory);
-  $('recentHistory').innerHTML = historyHtml(coinHistory.slice(0, 5));
-}
-function renderTodayTop(){
-  var list = batchStudents().slice()
-    .sort(function(a,b){ return todayCoinsOf(b) - todayCoinsOf(a) || todayVisitsOf(b) - todayVisitsOf(a); })
-    .slice(0, 5);
-  if (!list.length){ $('todayTop').innerHTML = '<div class="empty-note">No students yet.</div>'; return; }
-  var medals = ['🥇','🥈','🥉'];
-  $('todayTop').innerHTML = list.map(function(x, i){
-    var isMe = me && x.id === me.id;
-    return '<div class="today-row' + (isMe ? ' me' : '') + '">'
-      + '<span class="rank ' + (i===0?'r1':i===1?'r2':i===2?'r3':'') + '">' + (medals[i] || (i+1)) + '</span>'
-      + '<span class="avatar ' + avatarClass(x.id) + '">' + esc(initialOf(x.name)) + '</span>'
-      + '<div><div class="lb-name">' + esc(x.name || 'Student') + (isMe ? '<span class="me-tag">You</span>' : '') + '</div>'
-      + '<div class="lb-meta">' + esc(x.batchName || '') + (x.roll != null && x.roll !== '' ? ' • Roll ' + esc(x.roll) : '') + '</div></div>'
-      + '<div class="today-nums"><div class="tc num">+' + fmt(todayCoinsOf(x)) + ' 🪙</div>'
-      + '<div class="tv num">' + fmt(todayVisitsOf(x)) + ' visits today</div></div></div>';
-  }).join('');
-}
-function setLbScope(scope){
-  lbScope = scope;
-  $('segBatch').classList.toggle('on', scope === 'batch');
-  $('segAll').classList.toggle('on', scope === 'all');
-  renderLb();
-}
-function setLbPeriod(period){
-  lbPeriod = period;
-  $('segToday').classList.toggle('on', period === 'today');
-  $('segAllTime').classList.toggle('on', period === 'alltime');
-  $('lbSub').textContent = period === 'today'
-    ? "Today's ranking — who earned the most coins today."
-    : 'All-time ranking by total visits. More visits mean more coins.';
-  renderLb();
-}
-function renderLb(){
-  if (!me) return;
-  var today = lbPeriod === 'today';
-  var base = lbScope === 'all' ? allStudents : batchStudents();
-  var list = base.slice().sort(function(a,b){
-    return today
-      ? (todayCoinsOf(b) - todayCoinsOf(a) || todayVisitsOf(b) - todayVisitsOf(a))
-      : (num(b.totalVisits) - num(a.totalVisits) || num(b.coins) - num(a.coins));
+document.querySelectorAll('[data-hist]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    histFilter = btn.dataset.hist;
+    document.querySelectorAll('[data-hist]').forEach(function(b){
+      b.classList.toggle('on', b === btn);
+    });
+    if (me) renderWallet();
   });
-  if (!list.length){ $('lbList').innerHTML = '<div class="empty-note">No students found yet.</div>'; return; }
-  $('lbList').innerHTML = list.map(function(s, i){
-    var isMe = s.id === me.id;
-    var nums = today
-      ? '<div class="c1 num"><span class="coin-plus">+' + fmt(todayCoinsOf(s)) + ' 🪙</span></div><div class="c2 num">' + fmt(todayVisitsOf(s)) + ' visits today</div>'
-      : '<div class="c1 num">' + fmt(s.totalVisits) + '</div><div class="c2 num">🪙 ' + fmt(s.coins) + ' coins</div>';
-    var meta = esc(s.batchName || '') + (s.roll != null && s.roll !== '' ? ' • Roll ' + esc(s.roll) : '') + ' • Admissions ' + fmt(s.admissions);
-    return '<div class="lb-row' + (isMe ? ' me' : '') + '">'
-      + '<span class="rank ' + (i===0?'r1':i===1?'r2':i===2?'r3':'') + '">' + (i+1) + '</span>'
-      + '<span class="avatar ' + avatarClass(s.id) + '">' + esc(initialOf(s.name)) + '</span>'
-      + '<div><div class="lb-name">' + esc(s.name || 'Student') + (isMe ? '<span class="me-tag">You</span>' : '') + '</div>'
-      + '<div class="lb-meta">' + meta + '</div></div>'
-      + '<div class="lb-nums">' + nums + '</div></div>';
-  }).join('');
+});
+function askRedeem(coin, off){
+  if (!me || num(me.coins) < coin){ showToast('Not enough coins — you need more visits'); return; }
+  pendingTier = { coin: coin, off: off };
+  $('modalTitle').textContent = 'Redeem ' + fmt(coin) + ' coins?';
+  $('modalText').innerHTML = 'Send a redeem request for <b>' + fmt(coin) + ' coins</b> → <b>৳' + fmt(off) +
+    ' course-fee discount</b>?<br><span style="font-size:13px">Your coins are <b>not deducted now</b>. ' +
+    'The admin will review and approve your request, then apply the discount to your course fee.</span>';
+  $('modalOk').disabled = false;
+  $('modalOk').textContent = 'Send Request';
+  $('modalCancel').textContent = 'Cancel';
+  $('modalBg').classList.add('open');
 }
-function renderTierCards(){
-  if (!me) return;
-  var tiers = (settings.redeemTiers || []).slice().sort(function(a,b){ return num(a.coin) - num(b.coin); });
-  if (!tiers.length){
-    $('tierCards').innerHTML = '<div class="empty-note">Redeem tiers are not set yet — please contact the admin.</div>';
+function closeModal(){ if (!redeemSending) $('modalBg').classList.remove('open'); }
+$('modalCancel').addEventListener('click', closeModal);
+$('modalBg').addEventListener('click', function(e){ if (e.target === this) closeModal(); });
+$('modalOk').addEventListener('click', function(){
+  if (!pendingTier){
+    $('modalBg').classList.remove('open');
     return;
   }
-  $('tierCards').innerHTML = tiers.map(function(t, i){
-    var coin = num(t.coin), off = num(t.off);
-    var can = num(me.coins) >= coin;
-    var best = i === tiers.length - 1 && tiers.length > 1;
-    return '<div class="tier-card' + (best ? ' pop' : '') + '">'
-      + (best ? '<span class="pop-tag">Best Value</span>' : '')
-      + '<div class="tc-coin num">' + fmt(coin) + ' <small>coins</small></div>'
-      + '<div class="tc-off num">Tk ' + fmt(off) + ' <small>discount</small></div>'
-      + '<div class="tc-pay">Course fee after discount: only <b class="num">Tk ' + fmt(Math.max(0, COURSE_FEE - off)) + '</b><br>'
-      + (can ? 'You have enough coins ✓' : 'Need ' + fmt(coin - num(me.coins)) + ' more coins') + '</div>'
-      + '<button class="redeem-btn" ' + (can ? '' : 'disabled') + ' onclick="askRedeem(' + coin + ',' + off + ')">'
-      + (can ? 'Redeem Now' : 'Not Enough Coins') + '</button></div>';
-  }).join('');
-}
-
-/* ================= Redeem ================= */
-function askRedeem(coin, off){
-  if (!me || num(me.coins) < coin){ showToast('Not enough coins — you need more clicks'); return; }
-  pendingTier = {coin: coin, off: off};
-  $('confirmText').innerHTML = 'Send a redeem request for <b>' + fmt(coin) + ' coins</b> → <b>Tk ' + fmt(off) + ' discount</b>?<br>'
-    + '<span style="font-size:13px">Your coins are <b>not deducted now</b>. The admin will review and approve your request, then apply the discount to your course fee.</span>';
-  $('confirmBtn').disabled = false;
-  $('confirmBtn').textContent = 'Send Request';
-  $('confirmModal').classList.add('open');
-}
-function closeConfirm(){ if (!redeemSending) $('confirmModal').classList.remove('open'); }
-function submitRedeem(){
-  if (!pendingTier || !me || !currentUser || redeemSending) return;
+  if (!me || !currentUser || redeemSending) return;
   redeemSending = true;
-  $('confirmBtn').disabled = true;
-  $('confirmBtn').textContent = 'Sending…';
+  $('modalOk').disabled = true;
+  $('modalOk').textContent = 'Sending…';
+  var tier = pendingTier;
   db.collection('redeem_requests').add({
     studentId: currentUser.uid,
     name: me.name || '',
     batchName: me.batchName || '',
-    coins: pendingTier.coin,
-    off: pendingTier.off,
+    coins: tier.coin,
+    off: tier.off,
     status: 'pending',
     createdAt: firebase.firestore.FieldValue.serverTimestamp()
   }).then(function(){
-    var t = pendingTier;
     redeemSending = false; pendingTier = null;
-    $('confirmModal').classList.remove('open');
-    $('modalText').innerHTML = 'Your request for <b>' + fmt(t.coin) + ' coins → Tk ' + fmt(t.off) + ' discount</b> has been sent to the admin.<br>'
-      + '<span style="font-size:13px">Coins will be deducted only after admin approval. Please wait for confirmation from NS IT Academy.</span>';
-    $('redeemModal').classList.add('open');
+    $('modalTitle').textContent = 'Request Sent ✓';
+    $('modalText').innerHTML = 'Your request for <b>' + fmt(tier.coin) + ' coins → ৳' + fmt(tier.off) +
+      ' discount</b> has been sent to the admin.<br><span style="font-size:13px">Coins will be deducted ' +
+      'only after admin approval. Please wait for confirmation from NS IT Academy.</span>';
+    $('modalOk').disabled = false;
+    $('modalOk').textContent = 'Done';
+    $('modalCancel').textContent = 'Close';
+    showToast('Redeem request sent ✓');
   }).catch(function(err){
     redeemSending = false;
-    $('confirmBtn').disabled = false;
-    $('confirmBtn').textContent = 'Send Request';
+    $('modalOk').disabled = false;
+    $('modalOk').textContent = 'Send Request';
     showToast('Could not send request: ' + (err && err.message ? err.message : 'please try again'));
   });
-}
-function closeModal(){ $('redeemModal').classList.remove('open'); }
+});
 
-/* ================= Data loading ================= */
-function loadAllStudents(){
-  return db.collection('students').get().then(function(snap){
-    allStudents = snap.docs.map(function(d){
-      var data = d.data() || {}; data.id = d.id; return data;
-    });
-    // Keep own entry in sync with the live doc
-    if (me){
-      var idx = allStudents.findIndex(function(s){ return s.id === me.id; });
-      if (idx >= 0) allStudents[idx] = me; else allStudents.push(me);
-    }
-  }).catch(function(err){
-    // Leaderboard may be restricted; dashboard still works with own doc
-    if (me && !allStudents.length) allStudents = [me];
-    console.warn('Could not load students list:', err && err.message);
-  });
+/* ================= Render all ================= */
+function renderAll(){
+  if (!me) return;
+  $('topAvatar').textContent = initialOf(me.name);
+  $('greetName').textContent = 'Hello, ' + String(me.name || 'Student').split(' ')[0] + ' 👋';
+  $('topSub').textContent = (me.batchName || 'Student') +
+    (me.roll != null && me.roll !== '' ? ' · Roll ' + me.roll : '') + ' · Direct Link Marketing';
+  $('sideCoins').textContent = '🪙 ' + fmt(me.coins);
+  $('sideBatch').textContent = (me.batchName || '—') +
+    (me.roll != null && me.roll !== '' ? ' · Roll ' + me.roll : '');
+  renderDashboard();
+  renderOffice();
+  renderAnalysis();
+  renderLeaderboard();
+  renderWallet();
 }
-function refreshStudents(){
-  var btn = $('lbRefresh');
-  btn.disabled = true; btn.textContent = '↻ Loading…';
-  loadAllStudents().then(function(){
-    btn.disabled = false; btn.textContent = '↻ Refresh';
-    renderAll();
-    showToast('Leaderboard updated ✓');
-  });
-}
+
+/* ================= Data listeners ================= */
 function cleanupListeners(){
-  if (unsubMe){ unsubMe(); unsubMe = null; }
-  if (unsubSettings){ unsubSettings(); unsubSettings = null; }
-  if (unsubHistory){ unsubHistory(); unsubHistory = null; }
+  unsubs.forEach(function(u){ try { u(); } catch(e){} });
+  unsubs = [];
+}
+function sortVisits(list){
+  return list.slice().sort(function(a, b){
+    var da = tsDate(a.createdAt), dbd = tsDate(b.createdAt);
+    return (dbd ? dbd.getTime() : 0) - (da ? da.getTime() : 0);
+  }).slice(0, 5);
+}
+function startVisitsListener(uid){
+  var query = db.collection('visits')
+    .where('studentId', '==', uid)
+    .orderBy('createdAt', 'desc')
+    .limit(5);
+  var unsub = query.onSnapshot(function(snap){
+    visitsError = '';
+    myVisits = sortVisits(snap.docs.map(function(d){
+      var data = d.data() || {}; data.id = d.id; return data;
+    }));
+    if (me) renderDashboard();
+  }, function(err){
+    // Composite index may not exist yet — fall back to an unordered query
+    // and sort on the client instead of breaking the dashboard.
+    console.warn('Visits listener:', err && err.message);
+    if (visitsFallbackTried){
+      visitsError = 'Please try again later.';
+      myVisits = [];
+      if (me) renderDashboard();
+      return;
+    }
+    visitsFallbackTried = true;
+    var fallbackUnsub = db.collection('visits')
+      .where('studentId', '==', uid)
+      .limit(50)
+      .onSnapshot(function(snap){
+        visitsError = '';
+        myVisits = sortVisits(snap.docs.map(function(d){
+          var data = d.data() || {}; data.id = d.id; return data;
+        }));
+        if (me) renderDashboard();
+      }, function(err2){
+        console.warn('Visits fallback listener:', err2 && err2.message);
+        visitsError = 'Please try again later.';
+        myVisits = [];
+        if (me) renderDashboard();
+      });
+    unsubs.push(fallbackUnsub);
+  });
+  unsubs.push(unsub);
 }
 function startListeners(uid){
   cleanupListeners();
-  unsubSettings = db.collection('settings').doc('config').onSnapshot(function(doc){
+  visitsFallbackTried = false;
+  unsubs.push(db.collection('settings').doc('config').onSnapshot(function(doc){
     if (doc.exists){
       var d = doc.data() || {};
       settings = {
         coinPer100Clicks: d.coinPer100Clicks != null ? num(d.coinPer100Clicks) : DEFAULT_SETTINGS.coinPer100Clicks,
-        admissionBonusCoins: d.admissionBonusCoins != null ? num(d.admissionBonusCoins) : DEFAULT_SETTINGS.admissionBonusCoins,
-        redeemTiers: Array.isArray(d.redeemTiers) ? d.redeemTiers : DEFAULT_SETTINGS.redeemTiers,
-        adminEmails: Array.isArray(d.adminEmails) ? d.adminEmails : []
+        dailyTarget: d.dailyTarget != null ? num(d.dailyTarget) : DEFAULT_SETTINGS.dailyTarget,
+        redeemTiers: Array.isArray(d.redeemTiers) ? d.redeemTiers : DEFAULT_SETTINGS.redeemTiers
       };
     }
-    if (me) renderAll(); else applySettingsText();
-  }, function(err){ console.warn('Settings listener:', err && err.message); });
+    if (me) renderAll();
+  }, function(err){ console.warn('Settings listener:', err && err.message); }));
 
-  unsubMe = db.collection('students').doc(uid).onSnapshot(function(doc){
+  unsubs.push(db.collection('students').doc(uid).onSnapshot(function(doc){
     if (!doc.exists){
       me = null;
-      showBlocked('Account Not Found', 'No student record was found for this login. Please contact the NS IT Academy admin.');
+      showBlocked('Account Not Found',
+        'No student record was found for this login. Please contact the NS IT Academy admin.');
       return;
     }
     var data = doc.data() || {}; data.id = doc.id;
     me = data;
-    if (me.active === false){
-      showBlocked('Account Blocked', 'Your account is currently inactive. Please contact the NS IT Academy admin.');
+    if (me.active !== true){
+      showBlocked('Account Blocked',
+        'Your account is currently inactive. Please contact the NS IT Academy admin.');
       return;
     }
     var idx = allStudents.findIndex(function(s){ return s.id === me.id; });
-    if (idx >= 0) allStudents[idx] = me;
-    showApp();
+    if (idx >= 0) allStudents[idx] = me; else allStudents.push(me);
+    showView('appView');
     renderAll();
-    if (studentsLoadedFor !== uid){
-      studentsLoadedFor = uid;
-      loadAllStudents().then(function(){ if (me) renderAll(); });
+  }, function(err){
+    showBlocked('Could Not Load Account',
+      'Something went wrong while loading your student record. ' +
+      (err && err.message ? err.message : 'Please try again later.'));
+  }));
+
+  unsubs.push(db.collection('students').onSnapshot(function(snap){
+    allStudents = snap.docs.map(function(d){
+      var data = d.data() || {}; data.id = d.id; return data;
+    });
+    if (me){
+      var idx = allStudents.findIndex(function(s){ return s.id === me.id; });
+      if (idx >= 0) allStudents[idx] = me; else allStudents.push(me);
+      renderAll();
     }
   }, function(err){
-    showBlocked('Could Not Load Account', 'Something went wrong while loading your student record. ' + (err && err.message ? err.message : 'Please try again later.'));
-  });
+    console.warn('Students listener:', err && err.message);
+    if (me && !allStudents.length) allStudents = [me];
+  }));
 
-  unsubHistory = db.collection('students').doc(uid).collection('coin_history')
+  unsubs.push(db.collection('students').doc(uid).collection('coin_history')
     .orderBy('createdAt', 'desc').limit(30)
     .onSnapshot(function(snap){
       coinHistory = snap.docs.map(function(d){
         var data = d.data() || {}; data.id = d.id; return data;
       });
-      if (me) renderHistory();
-    }, function(err){ console.warn('Coin history listener:', err && err.message); });
+      if (me) renderWallet();
+    }, function(err){ console.warn('Coin history listener:', err && err.message); }));
+
+  startVisitsListener(uid);
 }
 
 /* ================= Auth ================= */
@@ -1302,13 +1369,17 @@ function loginErrorText(err){
 }
 function logout(){
   cleanupListeners();
-  me = null; allStudents = []; coinHistory = []; studentsLoadedFor = null;
+  me = null; allStudents = []; coinHistory = []; myVisits = []; visitsError = '';
   if (auth) auth.signOut().catch(function(){});
-  showOnly('loginView');
+  showView('loginView');
   window.scrollTo(0, 0);
 }
+$('sideLogout').addEventListener('click', logout);
+$('topLogout').addEventListener('click', logout);
+$('blockedLogout').addEventListener('click', logout);
 $('loginForm').addEventListener('submit', function(e){
   e.preventDefault();
+  if (!auth){ showBlocked('Platform Not Ready', 'The platform is not configured yet. Please contact the admin.'); return; }
   var email = $('loginEmail').value.trim();
   var password = $('loginPassword').value;
   var btn = $('loginBtn'), errBox = $('loginError');
@@ -1317,21 +1388,20 @@ $('loginForm').addEventListener('submit', function(e){
   auth.signInWithEmailAndPassword(email, password).then(function(){
     btn.disabled = false; btn.textContent = 'Login →';
     $('loginPassword').value = '';
-    showOnly('loadingView');
+    hideLoader();
   }).catch(function(err){
     btn.disabled = false; btn.textContent = 'Login →';
     errBox.textContent = loginErrorText(err);
     errBox.classList.add('show');
   });
 });
-$('redeemModal').addEventListener('click', function(e){ if (e.target === this) closeModal(); });
-$('confirmModal').addEventListener('click', function(e){ if (e.target === this) closeConfirm(); });
 
 /* ================= Init ================= */
 (function init(){
   var cfg = window.FIREBASE_CONFIG;
   if (!cfg || !cfg.apiKey || !cfg.projectId || typeof firebase === 'undefined'){
-    showOnly('setupView');
+    showBlocked('Platform Not Ready',
+      'The platform is not configured yet. Please contact the NS IT Academy admin.');
     return;
   }
   try {
@@ -1340,21 +1410,21 @@ $('confirmModal').addEventListener('click', function(e){ if (e.target === this) 
     db = firebase.firestore();
   } catch (err){
     console.error(err);
-    showOnly('setupView');
+    showBlocked('Platform Not Ready',
+      'The platform could not start. Please contact the NS IT Academy admin.');
     return;
   }
   auth.onAuthStateChanged(function(user){
     currentUser = user;
     if (user){
-      showOnly('loadingView');
       startListeners(user.uid);
     } else {
       cleanupListeners();
-      me = null; allStudents = []; coinHistory = []; studentsLoadedFor = null;
-      showOnly('loginView');
+      me = null; allStudents = []; coinHistory = []; myVisits = [];
+      showView('loginView');
     }
   });
+  setTimeout(hideLoader, 4000);
 })();
 </script>
-</body>
-</html>
+</body></html>

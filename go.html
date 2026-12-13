@@ -155,6 +155,23 @@
         return isFinite(n) ? n : 0;
       }
 
+      var KNOWN_SOURCES = ['facebook', 'whatsapp', 'youtube', 'telegram', 'direct', 'other'];
+
+      // Where did this visitor come from? An explicit ?src= wins, then the
+      // referrer hostname, otherwise it is a direct visit.
+      function classifySource(params) {
+        var src = (params.get('src') || '').trim().toLowerCase();
+        if (KNOWN_SOURCES.indexOf(src) !== -1) return src;
+        var ref = '';
+        try { ref = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ''; } catch (e) { ref = ''; }
+        if (!ref) return 'direct';
+        if (ref.indexOf('facebook.') !== -1 || ref === 'fb.com' || ref.slice(-7) === '.fb.com' || ref.indexOf('messenger.') !== -1) return 'facebook';
+        if (ref.indexOf('whatsapp.') !== -1 || ref === 'wa.me') return 'whatsapp';
+        if (ref.indexOf('youtube.') !== -1 || ref === 'youtu.be') return 'youtube';
+        if (ref === 't.me' || ref.indexOf('telegram.') !== -1) return 'telegram';
+        return 'other';
+      }
+
       function main() {
         var params = new URLSearchParams(window.location.search);
         var studentId = (params.get('s') || '').trim();
@@ -180,6 +197,8 @@
 
         var visitorId = getVisitorId();
         var today = todayString();
+        var source = classifySource(params);
+        var hour = new Date().getHours();
         var studentRef = db.collection('students').doc(studentId);
         var visitRef = db.collection('visits').doc(studentId + '_' + visitorId + '_' + today);
         var settingsRef = db.collection('settings').doc('config');
@@ -238,19 +257,39 @@
                 }
 
                 // weekVisits: map of YYYY-MM-DD -> count, pruned to the
-                // last 7 calendar days (including today).
+                // last 30 calendar days (including today).
                 var weekVisits = {};
-                var cutoff = todayString(new Date(Date.now() - 6 * 24 * 60 * 60 * 1000));
+                var cutoff = todayString(new Date(Date.now() - 29 * 24 * 60 * 60 * 1000));
                 var oldWeek = (s.weekVisits && typeof s.weekVisits === 'object') ? s.weekVisits : {};
                 Object.keys(oldWeek).forEach(function (date) {
                   if (date >= cutoff && date <= today) weekVisits[date] = num(oldWeek[date]);
                 });
                 weekVisits[today] = num(weekVisits[today]) + 1;
 
+                // sourceToday: map of source -> count for today only,
+                // reset whenever the stored sourceDate is not today.
+                var sourceToday = {};
+                if (s.sourceDate === today && s.sourceToday && typeof s.sourceToday === 'object') {
+                  KNOWN_SOURCES.forEach(function (key) {
+                    if (num(s.sourceToday[key]) > 0) sourceToday[key] = num(s.sourceToday[key]);
+                  });
+                }
+                sourceToday[source] = num(sourceToday[source]) + 1;
+
+                // hourVisits: cumulative map of local hour ("0".."23") -> count.
+                var hourVisits = {};
+                var oldHours = (s.hourVisits && typeof s.hourVisits === 'object') ? s.hourVisits : {};
+                for (var h = 0; h < 24; h++) {
+                  if (num(oldHours[String(h)]) > 0) hourVisits[String(h)] = num(oldHours[String(h)]);
+                }
+                hourVisits[String(hour)] = num(hourVisits[String(hour)]) + 1;
+
                 tx.set(visitRef, {
                   studentId: studentId,
                   visitorId: visitorId,
                   date: today,
+                  source: source,
+                  hour: hour,
                   createdAt: firebase.firestore.FieldValue.serverTimestamp()
                 });
 
@@ -260,6 +299,9 @@
                   todayCoins: todayCoins,
                   todayDate: today,
                   weekVisits: weekVisits,
+                  sourceToday: sourceToday,
+                  sourceDate: today,
+                  hourVisits: hourVisits,
                   coins: num(s.coins) + delta,
                   totalCoinsEarned: num(s.totalCoinsEarned) + delta
                 });
