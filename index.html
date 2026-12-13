@@ -440,6 +440,7 @@ body[data-dir="back"] .screen.on{animation-name:screenBack}
       <div class="autherr" id="loginError" role="alert"></div>
       <button class="loginbtn" id="loginBtn" type="submit">Login →</button>
       <button class="authswitch" id="goSignup" type="button">New student? Create your account →</button>
+      <button class="authswitch" id="forgotBtn" type="button">Forgot password?</button>
     </form>
     <form id="signupForm" class="hidden">
       <label for="suName">Full Name *</label>
@@ -1352,8 +1353,24 @@ function startListeners(uid){
     if (!doc.exists){
       if (signingUp) return; // signup doc is being written right now
       me = null;
-      showBlocked('Account Not Found',
-        'No student record was found for this login. Please contact the NS IT Academy admin, or logout and create a new account.');
+      // Admin account diye student site e login korle kick mone hoy —
+      // clear kore admin panel e pathiye dao.
+      var em = (currentUser && currentUser.email || '').toLowerCase();
+      db.collection('settings').doc('config').get().then(function(sdoc){
+        var emails = (sdoc.exists && Array.isArray(sdoc.data().adminEmails)) ? sdoc.data().adminEmails : [];
+        if (emails.some(function(e){ return String(e).toLowerCase() === em; })){
+          showBlocked('Eta Admin Account 👑',
+            'Tumi admin email diye student website e login korecho. Admin panel e jete niche button chap dao.');
+          var b = $('blockedLogout'); b.textContent = 'Admin Panel e Jao →';
+          b.onclick = function(){ location.href = 'admin.html'; };
+        } else {
+          showBlocked('Account Not Found',
+            'Ei login er student record nai. Admin approve koreche kina check koro, ba logout kore Create Account diye notun account kholo.');
+        }
+      }).catch(function(){
+        showBlocked('Account Not Found',
+          'Ei login er student record nai. Admin er sathe jogajog koro, ba logout kore notun account kholo.');
+      });
       return;
     }
     var data = doc.data() || {}; data.id = doc.id;
@@ -1443,6 +1460,13 @@ $('tabSignup').addEventListener('click', function(){ setAuthMode('signup'); });
 $('goSignup').addEventListener('click', function(){ setAuthMode('signup'); });
 $('goLogin').addEventListener('click', function(){ setAuthMode('login'); });
 $('pendingLogout').addEventListener('click', logout);
+$('forgotBtn').addEventListener('click', function(){
+  var email = $('loginEmail').value.trim(), errBox = $('loginError');
+  if (!email){ errBox.textContent = 'Age email likho, tarpor Forgot password chap dao.'; errBox.classList.add('show'); return; }
+  auth.sendPasswordResetEmail(email).then(function(){
+    errBox.textContent = 'Password reset email pathano hoyeche: ' + email; errBox.classList.add('show');
+  }).catch(function(err){ errBox.textContent = loginErrorText(err); errBox.classList.add('show'); });
+});
 $('pendingRefresh').addEventListener('click', function(){
   if (currentUser) startListeners(currentUser.uid);
   showToast('Checking approval status…');

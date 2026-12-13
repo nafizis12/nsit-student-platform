@@ -166,6 +166,7 @@
       <div class="field"><label for="loginPassword">Password</label>
         <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password"></div>
       <button type="submit" class="btn btn-emerald" id="loginBtn">Sign In</button>
+        <button type="button" class="btn" id="forgotBtn" style="margin-top:8px;width:100%">Forgot password? Reset email pathao</button>
     </form>
     <div class="login-note"><strong>First-time setup:</strong> create your admin user in Firebase Console → Authentication, then add a document <code>admins/{your-uid}</code> in Firestore (with an <code>email</code> field) — or list your email in <code>settings/config</code> → <code>adminEmails</code>. Only those accounts can open this panel.</div>
   </div>
@@ -523,21 +524,22 @@
     verifyAdmin(user);
   });
 
-  function verifyAdmin(user) {
+  function verifyAdmin(user, attempt) {
+    attempt = attempt || 0;
     $('bootView').classList.remove('hidden');
     $('loginView').classList.add('hidden');
     var email = (user.email || '').toLowerCase();
-    db.collection('admins').doc(user.uid).get()
-      .then(function (doc) {
-        if (doc.exists) return true;
-        return db.collection('settings').doc('config').get().then(function (sdoc) {
-          var emails = (sdoc.exists && Array.isArray(sdoc.data().adminEmails)) ? sdoc.data().adminEmails : [];
-          return emails.some(function (e) { return String(e).toLowerCase() === email; });
-        });
+    // Check settings/adminEmails FIRST (public read) so a rules/permission
+    // hiccup on the admins collection can never kick out a listed admin.
+    db.collection('settings').doc('config').get()
+      .then(function (sdoc) {
+        var emails = (sdoc.exists && Array.isArray(sdoc.data().adminEmails)) ? sdoc.data().adminEmails : [];
+        if (emails.some(function (e) { return String(e).toLowerCase() === email; })) return true;
+        return db.collection('admins').doc(user.uid).get().then(function (doc) { return doc.exists; });
       })
       .then(function (isAdmin) {
         if (!isAdmin) {
-          deniedMessage = 'Access denied: ' + (user.email || 'this account') + ' is not an admin. Add admins/' + user.uid + ' in Firestore, or list this email in settings/config → adminEmails.';
+          deniedMessage = 'Access denied: ' + (user.email || 'this account') + ' is not an admin. Admin email diye login koro (quicksolutionns@gmail.com). Student hole main website theke login koro.';
           return auth.signOut();
         }
         currentAdmin = user;
@@ -545,8 +547,11 @@
         startListeners();
       })
       .catch(function (e) {
-        deniedMessage = 'Could not verify admin access: ' + friendlyError(e);
-        auth.signOut();
+        // Transient/network/rules error: do NOT sign out (that felt like
+        // "login korte gele bair koira dey"). Retry, then show clear msg.
+        if (attempt < 2) { setTimeout(function(){ verifyAdmin(user, attempt+1); }, 1200); return; }
+        $('bootView').classList.add('hidden');
+        showLogin('Admin check holo na: ' + friendlyError(e) + ' — internet check kore abar Sign In chap dao. Account logout hoy nai.');
       });
   }
 
@@ -559,6 +564,13 @@
       .finally(function () { setBusy($('loginBtn'), false); });
   });
   $('logoutBtn').addEventListener('click', function () { auth.signOut(); });
+  $('forgotBtn').addEventListener('click', function () {
+    var email = $('loginEmail').value.trim();
+    if (!email) { showAlert('loginAlert', 'Age Admin Email likho, tarpor Forgot password chap dao.', false); return; }
+    auth.sendPasswordResetEmail(email)
+      .then(function(){ showAlert('loginAlert', 'Password reset email pathano hoyeche: ' + email + ' — inbox check koro.', true); })
+      .catch(function(err){ showAlert('loginAlert', friendlyError(err), false); });
+  });
 
   /* ================= Live data ================= */
   function startListeners() {
