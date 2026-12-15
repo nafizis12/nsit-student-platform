@@ -203,10 +203,13 @@
         var source = classifySource(params);
         var hour = new Date().getHours();
         var studentRef = db.collection('students').doc(studentId);
-        // Unique visit doc per click (random suffix): every click counts,
-        // no unique-visitor/day dedupe in test mode.
+        // Unique visit doc per click: visitorId is a fresh random UUID on
+        // every load, so this id is already unique per click. The id must
+        // stay exactly {studentId}_{visitorId}_{date} — firestore.rules
+        // isValidVisitCreate rejects any extra suffix, which silently
+        // failed the whole counting transaction (found 2026-12-15).
         var visitRef = db.collection('visits').doc(
-          studentId + '_' + visitorId + '_' + today + '_' + makeUuid());
+          studentId + '_' + visitorId + '_' + today);
 
         // Step 1: only check the student exists, is active, has a link.
         studentRef.get().then(function (snap) {
