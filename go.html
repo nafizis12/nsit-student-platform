@@ -93,10 +93,15 @@
       var fallbackTimer = null;
       var knownDirectLink = null;
 
-      function showMessage() {
+      function showMessage(customText) {
         if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
         document.getElementById('loading').style.display = 'none';
-        document.getElementById('message').style.display = 'block';
+        var m = document.getElementById('message');
+        if (customText) {
+          m.querySelector('h1').textContent = 'Maintenance — ektu opekkha koro';
+          m.querySelector('p').textContent = String(customText);
+        }
+        m.style.display = 'block';
       }
 
       function redirect(url) {
@@ -287,13 +292,23 @@
         var visitRef = db.collection('visits').doc(studentId + '_' + visitorId + '_' + today);
         var settingsRef = db.collection('settings').doc('config');
 
-        // Step 1: fetch the student first so the destination is known even if
-        // counting later fails or times out.
-        studentRef.get().then(function (snap) {
+        // Step 1: fetch student + settings (+ batch) so admin controls
+        // (maintenance, link pause, batch off, blocked device) apply.
+        Promise.all([studentRef.get(), settingsRef.get()]).then(function (first) {
+          var snap = first[0], setSnap = first[1];
           if (!snap.exists) { showMessage(); return; }
           var student = snap.data() || {};
+          var cfg = setSnap.exists ? (setSnap.data() || {}) : {};
+          if (cfg.maintenanceEnabled === true) { showMessage(cfg.maintenanceNotice); return; }
+          var blocked = Array.isArray(cfg.blockedFingerprints) ? cfg.blockedFingerprints : [];
+          if (blocked.indexOf(deviceFingerprint()) !== -1) { showMessage(); return; }
           var directLink = validHttpUrl(student.directLink);
-          if (student.active !== true || !directLink) { showMessage(); return; }
+          if (student.active !== true || student.linkPaused === true || !directLink) { showMessage(); return; }
+          var batchCheck = student.batchId
+            ? db.collection('batches').doc(student.batchId).get().catch(function(){ return null; })
+            : Promise.resolve(null);
+          return batchCheck.then(function (bsnap) {
+            if (bsnap && bsnap.exists && (bsnap.data() || {}).active === false) { showMessage(); return; }
 
           knownDirectLink = directLink;
 
@@ -318,20 +333,29 @@
                 if (!studentSnap.exists) return { action: 'message' };
                 var s = studentSnap.data() || {};
                 var link = validHttpUrl(s.directLink);
-                if (s.active !== true || !link) return { action: 'message' };
+                var cfg2 = settingsSnap.exists ? (settingsSnap.data() || {}) : {};
+                if (cfg2.maintenanceEnabled === true) return { action: 'message' };
+                var blocked2 = Array.isArray(cfg2.blockedFingerprints) ? cfg2.blockedFingerprints : [];
+                if (blocked2.indexOf(deviceFingerprint()) !== -1) return { action: 'message' };
+                if (s.active !== true || s.linkPaused === true || !link) return { action: 'message' };
 
                 // Already counted today for this visitor: redirect, no count.
                 if (visitSnap.exists) return { action: 'redirect', url: link };
 
-                // Per-student daily cap (NS PRIME ref cap): redirect only.
-                if (s.todayDate === today && num(s.todayVisits) >= STUDENT_DAILY_CAP) {
+                // Per-student daily cap (admin override wins): redirect only.
+                var cap = num(s.dailyCapOverride) > 0 ? num(s.dailyCapOverride) : STUDENT_DAILY_CAP;
+                if (s.todayDate === today && num(s.todayVisits) >= cap) {
                   return { action: 'redirect', url: link };
                 }
 
                 var rate = DEFAULT_COIN_PER_100_CLICKS;
                 if (settingsSnap.exists) {
                   var configured = Number((settingsSnap.data() || {}).coinPer100Clicks);
-                  if (isFinite(configured) && configured > 0) rate = configured;
+                  if (isFinite(configured) && configured >= 0) rate = configured;
+                }
+                // Per-student coin rate override (admin set; 0 = no coins).
+                if (s.coinRateOverride != null && isFinite(Number(s.coinRateOverride)) && Number(s.coinRateOverride) >= 0) {
+                  rate = Number(s.coinRateOverride);
                 }
 
                 var oldTotalVisits = num(s.totalVisits);
@@ -417,6 +441,7 @@
             // destination is known: send the visitor there anyway.
             if (window.console && console.warn) console.warn('Visit counting failed:', err);
             redirect(knownDirectLink);
+          });
           });
         }).catch(function (err) {
           if (window.console && console.warn) console.warn('Student lookup failed:', err);

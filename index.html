@@ -315,6 +315,7 @@ svg{display:block}
       <div class="autherr" id="loginError" role="alert"></div>
       <button class="loginbtn" id="loginBtn" type="submit">Login →</button>
       <button class="authswitch" id="goSignup" type="button">New student? Create your account →</button>
+      <p class="authnote hidden" id="signupClosedNote">🔒 Notun account khola ekhn bondho ache. Admin er sathe jogajog koro.</p>
       <button class="authswitch" id="forgotBtn" type="button">Forgot password?</button>
     </form>
     <form id="signupForm" class="hidden">
@@ -359,6 +360,16 @@ svg{display:block}
 </div>
 
 
+<!-- MAINTENANCE -->
+<div class="authwrap hidden" id="maintenanceView">
+  <div class="authcard" style="text-align:center">
+    <div class="pending-ic">🛠️</div>
+    <h1>Maintenance Cholche</h1>
+    <p class="asub" id="maintenanceText">Platform ektu somoyer jonno bondho ache. Pore abar try koro.</p>
+    <button class="loginbtn" type="button" onclick="location.reload()">↻ Abar Try Koro</button>
+  </div>
+</div>
+
 <!-- APP -->
 <div id="appView" class="hidden">
 <header class="app-hdr">
@@ -367,6 +378,9 @@ svg{display:block}
   <div class="hdr-right"><div class="coin-pill">🪙 <span id="hdrCoins">0</span></div></div>
 </header>
 <main class="wrap">
+<div id="announceBanner" class="card hidden" style="background:var(--emb);border-color:var(--embd)"><b id="announceTitle">📢 Notice</b><p id="announceText" style="font-size:.85rem;color:var(--tx2);margin-top:4px;line-height:1.6"></p></div>
+<div id="adminMsgBanner" class="card hidden" style="background:#fff7e6;border-color:#f5d9a8"><b>✉️ Admin Message</b><p id="adminMsgText" style="font-size:.85rem;color:var(--tx2);margin-top:4px;line-height:1.6"></p></div>
+<div id="linkStatusBanner" class="card hidden" style="background:#ffeef2;border-color:#f3b8c6"><b id="linkStatusTitle">⏸ Link Paused</b><p id="linkStatusText" style="font-size:.85rem;color:var(--tx2);margin-top:4px;line-height:1.6"></p></div>
 
 <!-- HOME: coin + link + stats only -->
 <section class="sec screen on" id="screen-dashboard">
@@ -514,7 +528,11 @@ svg{display:block}
 'use strict';
 /* ================= State ================= */
 var DEFAULT_SETTINGS = { coinPer100Clicks: 10, dailyTarget: 200,
-  redeemTiers: [{coin:500,off:500},{coin:1000,off:1200},{coin:2000,off:3000}] };
+  redeemTiers: [{coin:500,off:500},{coin:1000,off:1200},{coin:2000,off:3000}],
+  signupEnabled: true, maintenanceEnabled: false, maintenanceNotice: '',
+  leaderboardEnabled: true, whatsappNumber: '8801341095353', coinConvertEnabled: true,
+  announcement: null, blockedFingerprints: [] };
+var myBatch = null;
 var db = null, auth = null, currentUser = null, me = null;
 var settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
 var allStudents = [], coinHistory = [], myVisits = [], visitsError = '';
@@ -548,7 +566,12 @@ function todayCoinsOf(s){ return isToday(s) ? num(s.todayCoins) : 0; }
 function batchKeyOf(s){ return s ? (s.batchId || s.batchName || '') : ''; }
 function sameBatch(a, b){ return batchKeyOf(a) !== '' && batchKeyOf(a) === batchKeyOf(b); }
 function dailyTarget(){ var t = num(settings.dailyTarget); return t > 0 ? t : 200; }
-function coinRate(){ var r = num(settings.coinPer100Clicks); return r > 0 ? r : 10; }
+function coinRate(){
+  if (me && me.coinRateOverride != null && isFinite(Number(me.coinRateOverride))) return Math.max(0, Number(me.coinRateOverride));
+  var r = num(settings.coinPer100Clicks); return r >= 0 ? r : 10;
+}
+function waNumber(){ var n = String(settings.whatsappNumber || '8801341095353').replace(/[^0-9]/g,''); return n || '8801341095353'; }
+function linkPaused(){ return !!(me && (me.linkPaused === true || (myBatch && myBatch.active === false))); }
 function linkHash8(str){
   var h = 0x811c9dc5;
   for (var i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = (h * 0x01000193) >>> 0; }
@@ -685,7 +708,7 @@ function hideLoader(){
   l.classList.add('hide'); setTimeout(function(){ if (l.parentNode) l.remove(); }, 520);
 }
 function showView(id){
-  ['loginView','pendingView','blockedView','appView'].forEach(function(v){
+  ['loginView','pendingView','blockedView','appView','maintenanceView'].forEach(function(v){
     $(v).classList.toggle('hidden', v !== id);
   });
   $('bottomNav').classList.toggle('hidden', id !== 'appView');
@@ -1029,7 +1052,7 @@ function waMessage(){
 function renderWallet(){
   $('wCoins').textContent = fmt(me.coins);
   var msg = waMessage();
-  $('whatsappBtn').href = 'https://wa.me/8801341095353?text=' + encodeURIComponent(msg);
+  $('whatsappBtn').href = 'https://wa.me/' + waNumber() + '?text=' + encodeURIComponent(msg);
   $('waPreview').innerHTML = '<b>Message preview:</b>' + esc(msg);
   var list = coinHistory.filter(function(h){
     if (histFilter === 'earned') return num(h.amount) > 0;
@@ -1071,8 +1094,49 @@ document.querySelectorAll('[data-goto]').forEach(function(el){
 });
 
 /* ================= Render all ================= */
+function applyControls(){
+  // Maintenance: student app bondho (admin panel alada, affected na)
+  if (settings.maintenanceEnabled === true){
+    $('maintenanceText').textContent = settings.maintenanceNotice || 'Platform ektu somoyer jonno bondho ache. Pore abar try koro.';
+    showView('maintenanceView'); return false;
+  }
+  // Announcement
+  var ann = settings.announcement;
+  var showAnn = ann && ann.active !== false && (ann.title || ann.text);
+  $('announceBanner').classList.toggle('hidden', !showAnn);
+  if (showAnn){ $('announceTitle').textContent = '📢 ' + (ann.title || 'Notice'); $('announceText').textContent = ann.text || ''; }
+  // Personal admin message
+  var msg = me && me.adminMessage;
+  $('adminMsgBanner').classList.toggle('hidden', !msg);
+  if (msg) $('adminMsgText').textContent = msg;
+  // Link paused / batch off
+  var paused = linkPaused();
+  $('linkStatusBanner').classList.toggle('hidden', !paused);
+  if (paused){
+    $('linkStatusTitle').textContent = (myBatch && myBatch.active === false && !(me && me.linkPaused === true)) ? '⏸ Batch Bondho Ache' : '⏸ Link Paused';
+    $('linkStatusText').textContent = 'Tomar marketing link ekhn bondho ache — click count hobe na. Admin er sathe jogajog koro.';
+  }
+  $('copyBtn').disabled = paused;
+  $('copyLabel').textContent = paused ? '⏸ LINK PAUSED — admin ke bolo' : 'COPY MY LINK — লিংক কপি করো';
+  // Leaderboard on/off
+  var lb = settings.leaderboardEnabled !== false;
+  document.querySelectorAll('[data-tab="leaderboard"],[data-goto="leaderboard"]').forEach(function(el){ el.classList.toggle('hidden', !lb); });
+  if (!lb && currentTab === 'leaderboard') showTab('dashboard');
+  // Coin convert / WhatsApp button on/off
+  $('whatsappBtn').classList.toggle('hidden', settings.coinConvertEnabled === false);
+  $('waPreview').classList.toggle('hidden', settings.coinConvertEnabled === false);
+  return true;
+}
+function applySignupControl(){
+  var on = settings.signupEnabled !== false;
+  $('tabSignup').classList.toggle('hidden', !on);
+  $('goSignup').classList.toggle('hidden', !on);
+  $('signupClosedNote').classList.toggle('hidden', on);
+  if (!on) setAuthMode('login');
+}
 function renderAll(){
   if (!me) return;
+  if (!applyControls()) return;
   renderDashboard();
   renderOffice();
   renderLeaderboard();
@@ -1141,8 +1205,17 @@ function startListeners(uid){
       settings = {
         coinPer100Clicks: d.coinPer100Clicks != null ? num(d.coinPer100Clicks) : DEFAULT_SETTINGS.coinPer100Clicks,
         dailyTarget: d.dailyTarget != null ? num(d.dailyTarget) : DEFAULT_SETTINGS.dailyTarget,
-        redeemTiers: Array.isArray(d.redeemTiers) ? d.redeemTiers : DEFAULT_SETTINGS.redeemTiers
+        redeemTiers: Array.isArray(d.redeemTiers) ? d.redeemTiers : DEFAULT_SETTINGS.redeemTiers,
+        signupEnabled: d.signupEnabled !== false,
+        maintenanceEnabled: d.maintenanceEnabled === true,
+        maintenanceNotice: d.maintenanceNotice || '',
+        leaderboardEnabled: d.leaderboardEnabled !== false,
+        whatsappNumber: d.whatsappNumber || DEFAULT_SETTINGS.whatsappNumber,
+        coinConvertEnabled: d.coinConvertEnabled !== false,
+        announcement: d.announcement || null,
+        blockedFingerprints: Array.isArray(d.blockedFingerprints) ? d.blockedFingerprints : []
       };
+      applySignupControl();
     }
     if (me) renderAll();
   }, function(err){ console.warn('Settings listener:', err && err.message); }));
@@ -1222,6 +1295,14 @@ function startListeners(uid){
       if (me) renderWallet();
     }, function(err){ console.warn('Coin history listener:', err && err.message); }));
 
+  unsubs.push(db.collection('batches').onSnapshot(function(snap){
+    myBatch = null;
+    snap.docs.forEach(function(doc){
+      if (me && doc.id === me.batchId){ myBatch = doc.data() || {}; myBatch.id = doc.id; }
+    });
+    if (me) renderAll();
+  }, function(err){ console.warn('Batches listener:', err && err.message); }));
+
   startVisitsListener(uid);
 }
 
@@ -1280,6 +1361,9 @@ function signupErrorText(err){
 }
 $('signupForm').addEventListener('submit', function(e){
   e.preventDefault();
+  if (settings.signupEnabled === false){
+    var eb = $('signupError'); eb.textContent = 'Notun account khola ekhn bondho ache. Admin er sathe jogajog koro.'; eb.classList.add('show'); return;
+  }
   if (!auth || !db){ showBlocked('Platform Not Ready', 'The platform is not configured yet. Please contact the admin.'); return; }
   var name = $('suName').value.trim();
   var email = $('suEmail').value.trim().toLowerCase();
@@ -1344,6 +1428,25 @@ $('loginForm').addEventListener('submit', function(e){
 });
 
 /* ================= Init ================= */
+function loadPublicSettings(){
+  if (!db) return;
+  db.collection('settings').doc('config').get().then(function(doc){
+    if (!doc.exists) return;
+    var d = doc.data() || {};
+    settings.signupEnabled = d.signupEnabled !== false;
+    settings.maintenanceEnabled = d.maintenanceEnabled === true;
+    settings.maintenanceNotice = d.maintenanceNotice || '';
+    settings.leaderboardEnabled = d.leaderboardEnabled !== false;
+    settings.whatsappNumber = d.whatsappNumber || settings.whatsappNumber;
+    settings.coinConvertEnabled = d.coinConvertEnabled !== false;
+    settings.announcement = d.announcement || null;
+    applySignupControl();
+    if (settings.maintenanceEnabled && !currentUser){
+      $('maintenanceText').textContent = settings.maintenanceNotice || 'Platform ektu somoyer jonno bondho ache. Pore abar try koro.';
+      showView('maintenanceView');
+    }
+  }).catch(function(){});
+}
 (function init(){
   var cfg = window.FIREBASE_CONFIG;
   if (!cfg || !cfg.apiKey || !cfg.projectId || typeof firebase === 'undefined'){
@@ -1355,6 +1458,7 @@ $('loginForm').addEventListener('submit', function(e){
     if (!firebase.apps.length) firebase.initializeApp(cfg);
     auth = firebase.auth();
     db = firebase.firestore();
+    loadPublicSettings();
   } catch (err){
     console.error(err);
     showBlocked('Platform Not Ready',
@@ -1371,7 +1475,7 @@ $('loginForm').addEventListener('submit', function(e){
     } else {
       cleanupListeners();
       me = null; allStudents = []; coinHistory = []; myVisits = [];
-      showView('loginView');
+      if (settings.maintenanceEnabled){ $('maintenanceText').textContent = settings.maintenanceNotice || 'Platform ektu somoyer jonno bondho ache.'; showView('maintenanceView'); } else showView('loginView');
     }
   });
   setTimeout(hideLoader, 4000);

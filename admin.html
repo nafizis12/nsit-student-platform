@@ -185,6 +185,7 @@
       <button data-page="students">🎓 Students <span class="badge hidden" id="pendingBadge">0</span></button>
       <button data-page="batches">👥 Batches</button>
       <button data-page="redeems">🎁 Redeem Requests <span class="badge hidden" id="redeemBadge">0</span></button>
+      <button data-page="control">🎛️ Control</button>
       <button data-page="settings">⚙️ Settings</button>
     </nav>
     <div class="sidebar-foot">
@@ -298,7 +299,7 @@
         <h3>All Batches — Overview</h3>
         <p class="hint">Per-batch students, active count, today's visits, total visits and coins — live update hoy.</p>
         <div class="table-wrap"><table style="min-width:820px">
-          <thead><tr><th>Batch</th><th>Students</th><th>Active</th><th>Today Visits</th><th>Total Visits</th><th>Coins (balance)</th><th>Status</th><th>Created</th></tr></thead>
+          <thead><tr><th>Batch</th><th>Students</th><th>Active</th><th>Today Visits</th><th>Total Visits</th><th>Coins (balance)</th><th>Status</th><th>Created</th><th>Action</th></tr></thead>
           <tbody id="batchesBody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
         </table></div>
       </div>
@@ -320,6 +321,79 @@
         <div class="table-wrap"><table>
           <thead><tr><th>Student</th><th>Batch</th><th>Coins</th><th>Discount</th><th>Status</th><th>Requested</th></tr></thead>
           <tbody id="redeemHistoryBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+        </table></div>
+      </div>
+    </section>
+
+
+    <!-- ===== Control Center ===== -->
+    <section id="page-control" class="hidden">
+      <div class="card">
+        <h3>🎛️ Platform Control — On / Off</h3>
+        <p class="hint">Save korlei student website + link e sathe sathe apply hobe.</p>
+        <div id="controlAlert"></div>
+        <form id="controlForm">
+          <div class="grid2">
+            <div class="field"><label><input type="checkbox" id="ctlSignup" style="width:auto"> ✅ Signup ON (notun account khola)</label></div>
+            <div class="field"><label><input type="checkbox" id="ctlLeaderboard" style="width:auto"> 🏆 Leaderboard ON</label></div>
+            <div class="field"><label><input type="checkbox" id="ctlConvert" style="width:auto"> 💬 Coin Convert / WhatsApp Button ON</label></div>
+            <div class="field"><label><input type="checkbox" id="ctlMaintenance" style="width:auto"> 🛠️ Maintenance Mode ON (student website bondho)</label></div>
+          </div>
+          <div class="field"><label for="ctlMaintenanceNotice">Maintenance Notice</label>
+            <input id="ctlMaintenanceNotice" placeholder="e.g. Aj rate 10ta porjonto maintenance cholbe"></div>
+          <div class="grid2">
+            <div class="field"><label for="ctlWhatsapp">WhatsApp Number (coin convert)</label>
+              <input id="ctlWhatsapp" placeholder="8801341095353"></div>
+            <div class="field"><label for="ctlBlockedFp">Blocked Device Fingerprint (8-char, comma diye onek)</label>
+              <input id="ctlBlockedFp" placeholder="e.g. a1b2c3d4, e5f6a7b8"></div>
+          </div>
+          <h3 style="margin-top:14px">📢 Notice / Announcement (sob student dekhbe)</h3>
+          <div class="field"><label><input type="checkbox" id="ctlAnnActive" style="width:auto"> Notice ON</label></div>
+          <div class="grid2">
+            <div class="field"><label for="ctlAnnTitle">Notice Title</label><input id="ctlAnnTitle" placeholder="e.g. Kal class bondho"></div>
+            <div class="field"><label for="ctlAnnText">Notice Text</label><input id="ctlAnnText" placeholder="Details likho"></div>
+          </div>
+          <button type="submit" class="btn btn-gold" id="saveControlBtn">💾 Save Control</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>🚨 Fraud Alerts — Ajker</h3>
+        <p class="hint">Hothat click spike (ager 6 diner average er 3 gun+) ar ek device theke onek student er click hole ekhane warning asbe.</p>
+        <div id="fraudAlerts"><div class="muted small">Loading…</div></div>
+        <div class="actions" style="margin-top:10px"><button type="button" class="btn btn-outline btn-sm" id="fraudRefreshBtn">↻ Refresh Fraud Check</button></div>
+      </div>
+
+      <div class="card">
+        <h3>👥 Batch Report</h3>
+        <p class="hint">Batch onujayi student, active, ajker visit/coin, total visit, coin balance.</p>
+        <div class="table-wrap"><table style="min-width:760px">
+          <thead><tr><th>Batch</th><th>Students</th><th>Active</th><th>Today Visits</th><th>Today Coins</th><th>Total Visits</th><th>Coin Balance</th><th>Status</th></tr></thead>
+          <tbody id="batchReportBody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
+        </table></div>
+        <div class="actions" style="margin-top:10px">
+          <button type="button" class="btn btn-outline btn-sm" id="batchReportCsvBtn">⬇ Batch Report CSV</button>
+          <button type="button" class="btn btn-outline btn-sm" id="backupJsonBtn">⬇ Full Backup JSON</button>
+          <button type="button" class="btn btn-outline btn-sm" id="backupCsvBtn">⬇ Students CSV (all)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>💬 Coin Convert Record</h3>
+        <p class="hint">WhatsApp e convert request asle ekhane student select kore coin kete record rakho. Coin history teo entry jabe.</p>
+        <div id="convertAlert"></div>
+        <form id="convertForm">
+          <div class="grid3">
+            <div class="field"><label for="cvStudent">Student *</label><select id="cvStudent" required></select></div>
+            <div class="field"><label for="cvCoins">Coins (katbe) *</label><input type="number" id="cvCoins" min="1" step="1" required placeholder="e.g. 500"></div>
+            <div class="field"><label for="cvNote">Note</label><input id="cvNote" placeholder="e.g. Course fee discount / cash"></div>
+          </div>
+          <button type="submit" class="btn btn-emerald" id="convertBtn">✓ Convert Record + Coin Kato</button>
+        </form>
+        <h3 style="margin-top:16px">Recent Convert Records</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Student</th><th>Coins</th><th>Note</th><th>Date</th></tr></thead>
+          <tbody id="convertBody"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody>
         </table></div>
       </div>
     </section>
@@ -380,8 +454,10 @@
   /* ================= State ================= */
   var auth = null, db = null;
   var currentAdmin = null;
-  var students = [], batches = [], redeemRequests = [];
-  var settings = { coinPer100Clicks: 10, dailyTarget: 200, admissionBonusCoins: 200, redeemTiers: [{ coin: 500, off: 500 }, { coin: 1000, off: 1200 }, { coin: 2000, off: 3000 }], adminEmails: [] };
+  var students = [], batches = [], redeemRequests = [], convertRecords = [], todayVisitsDocs = [];
+  var settings = { coinPer100Clicks: 10, dailyTarget: 200, admissionBonusCoins: 200, redeemTiers: [{ coin: 500, off: 500 }, { coin: 1000, off: 1200 }, { coin: 2000, off: 3000 }], adminEmails: [],
+    signupEnabled: true, maintenanceEnabled: false, maintenanceNotice: '', leaderboardEnabled: true,
+    whatsappNumber: '8801341095353', coinConvertEnabled: true, announcement: null, blockedFingerprints: [] };
   var unsubscribers = [];
   var deniedMessage = '';
   var settingsLoadedOnce = false;
@@ -466,6 +542,7 @@
     students: ['Students', 'Add students, manage direct links and coins'],
     batches: ['Batches', 'Group students by batch'],
     redeems: ['Redeem Requests', 'Approve coin-for-discount requests'],
+    control: ['Control Center', 'Sob on/off, notice, fraud alert, report ar backup'],
     settings: ['Settings', 'Coin rates and redeem tiers']
   };
   function gotoPage(page) {
@@ -577,18 +654,22 @@
     stopListeners();
     unsubscribers.push(db.collection('students').onSnapshot(function (snap) {
       students = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
-      renderOverview(); renderPending(); renderStudents(); renderBatches();
+      renderOverview(); renderPending(); renderStudents(); renderBatches(); renderBatchReport(); renderFraudAlerts(); renderConvertStudents();
     }, onListenError));
     unsubscribers.push(db.collection('batches').onSnapshot(function (snap) {
       batches = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); })
         .sort(function (a, b) { return tsMillis(a.createdAt) - tsMillis(b.createdAt); });
-      renderOverview(); renderBatches(); renderBatchSelects();
+      renderOverview(); renderBatches(); renderBatchSelects(); renderBatchReport();
     }, onListenError));
     unsubscribers.push(db.collection('redeem_requests').onSnapshot(function (snap) {
       redeemRequests = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); })
         .sort(function (a, b) { return tsMillis(b.createdAt) - tsMillis(a.createdAt); });
       renderOverview(); renderRedeems();
     }, onListenError));
+    unsubscribers.push(db.collection('convert_records').orderBy('createdAt', 'desc').limit(30).onSnapshot(function (snap) {
+      convertRecords = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+      renderConvertRecords();
+    }, function () { renderConvertRecords(); }));
     unsubscribers.push(db.collection('settings').doc('config').onSnapshot(function (doc) {
       if (doc.exists) {
         var d = doc.data();
@@ -598,10 +679,19 @@
           // Kept only so saving settings preserves any existing value.
           admissionBonusCoins: d.admissionBonusCoins != null ? num(d.admissionBonusCoins) : settings.admissionBonusCoins,
           redeemTiers: Array.isArray(d.redeemTiers) ? d.redeemTiers : settings.redeemTiers,
-          adminEmails: Array.isArray(d.adminEmails) ? d.adminEmails : []
+          adminEmails: Array.isArray(d.adminEmails) ? d.adminEmails : [],
+          signupEnabled: d.signupEnabled !== false,
+          maintenanceEnabled: d.maintenanceEnabled === true,
+          maintenanceNotice: d.maintenanceNotice || '',
+          leaderboardEnabled: d.leaderboardEnabled !== false,
+          whatsappNumber: d.whatsappNumber || '8801341095353',
+          coinConvertEnabled: d.coinConvertEnabled !== false,
+          announcement: d.announcement || null,
+          blockedFingerprints: Array.isArray(d.blockedFingerprints) ? d.blockedFingerprints : []
         };
       }
       renderSettingsForm();
+      renderControlForm();
       renderOverview();
     }, onListenError));
   }
@@ -673,9 +763,10 @@
       return '<tr><td><strong>' + esc(b.name) + '</strong></td><td>' + fmt(list.length) + '</td>' +
         '<td>' + fmt(active) + '</td><td>' + fmt(todayVisits) + '</td><td>' + fmt(totalVisits) + '</td>' +
         '<td class="coin">🪙 ' + fmt(coins) + '</td>' +
-        '<td>' + (b.active === false ? '<span class="pill pill-red">Inactive</span>' : '<span class="pill pill-green">Active</span>') + '</td>' +
-        '<td class="muted">' + fmtDate(b.createdAt) + '</td></tr>';
-    }).join('') : '<tr><td colspan="8" class="empty">No batches yet. Create your first batch above.</td></tr>';
+        '<td>' + (b.active === false ? '<span class="pill pill-red">OFF</span>' : '<span class="pill pill-green">ON</span>') + '</td>' +
+        '<td class="muted">' + fmtDate(b.createdAt) + '</td>' +
+        '<td><button type="button" class="btn btn-outline btn-sm" data-batch-toggle="' + esc(b.id) + '">' + (b.active === false ? '▶ Batch ON Koro' : '⏸ Batch OFF Koro') + '</button></td></tr>';
+    }).join('') : '<tr><td colspan="9" class="empty">No batches yet. Create your first batch above.</td></tr>';
   }
   function renderBatchSelects() {
     var current = $('stBatch').value;
@@ -738,6 +829,8 @@
           '<button class="btn btn-navy btn-sm" data-action="view-student" data-id="' + esc(s.id) + '">👁 View</button>' +
           '<button class="btn btn-outline btn-sm" data-action="edit-student" data-id="' + esc(s.id) + '">✏️ Edit</button>' +
           '<button class="btn btn-outline btn-sm" data-action="adjust-coins" data-id="' + esc(s.id) + '">🪙 Coins</button>' +
+          '<button class="btn btn-outline btn-sm" data-action="control-student" data-id="' + esc(s.id) + '">🎛️ Control</button>' +
+          '<button class="btn btn-outline btn-sm" data-action="message-student" data-id="' + esc(s.id) + '">✉️ Message</button>' +
         '</div></td></tr>';
     }).join('') : '<tr><td colspan="8" class="empty">' +
       (students.length ? 'No students match your search / filter.' : 'No students yet. Add your first student using the form above.') + '</td></tr>';
@@ -797,8 +890,10 @@
       var link = $('mDirectLink').value.trim();
       if (!batch) { toast('Batch select koro.', true); return; }
       if (!validLink(link)) { toast('Direct link https:// diye shuru hote hobe.', true); return; }
+      var histA = Array.isArray(s.linkHistory) ? s.linkHistory.slice(-19) : [];
+      if (link !== (s.directLink || '')) histA.push({ oldLink: s.directLink || '', newLink: link, at: new Date().toISOString(), by: (currentAdmin && currentAdmin.email) || 'admin' });
       db.collection('students').doc(s.id).update({
-        batchId: batch.id, batchName: batch.name,
+        batchId: batch.id, batchName: batch.name, linkHistory: histA,
         roll: $('mRoll').value.trim(), directLink: link,
         phone: $('mPhone').value.trim(),
         active: true, status: 'active',
@@ -891,6 +986,8 @@
     if (btn.dataset.action === 'view-student') viewStudent(s);
     else if (btn.dataset.action === 'edit-student') editStudent(s);
     else if (btn.dataset.action === 'adjust-coins') adjustCoins(s);
+    else if (btn.dataset.action === 'control-student') controlStudent(s);
+    else if (btn.dataset.action === 'message-student') messageStudent(s);
   });
   $('studentsBody').addEventListener('change', function (e) {
     var input = e.target.closest('[data-action="toggle-active"]');
@@ -926,8 +1023,10 @@
       if (name.length < 3) { toast('Puro nam likho.', true); return; }
       if (!validLink(link)) { toast('Direct link https:// diye shuru hote hobe.', true); return; }
       var batch = batches.find(function (b) { return b.id === $('mBatch').value; });
+      var histE = Array.isArray(s.linkHistory) ? s.linkHistory.slice(-19) : [];
+      if (link !== (s.directLink || '')) histE.push({ oldLink: s.directLink || '', newLink: link, at: new Date().toISOString(), by: (currentAdmin && currentAdmin.email) || 'admin' });
       db.collection('students').doc(s.id).update({
-        name: name,
+        name: name, linkHistory: histE,
         phone: $('mPhone').value.trim(),
         batchId: batch ? batch.id : '',
         batchName: batch ? batch.name : '',
@@ -1030,6 +1129,17 @@
             (num(hst.amount) > 0 ? '+' : '') + fmt(hst.amount) + '</b></div>';
         }).join('') : '<div class="muted small">No coin history entries (visit-earned coins are counted in balance directly).</div>') +
       '</div>' +
+      '<h4 style="font-size:13.5px;color:var(--navy);margin:14px 0 6px">🎛️ Control State</h4>' +
+      '<div class="mini-list"><div class="row"><span>Link</span><b>' + (s.linkPaused === true ? '⏸ Paused' : '▶ Active') + '</b></div>' +
+      '<div class="row"><span>Coin rate</span><b>' + (s.coinRateOverride != null ? fmt(s.coinRateOverride) + ' /100 (override)' : fmt(settings.coinPer100Clicks) + ' /100 (default)') + '</b></div>' +
+      '<div class="row"><span>Daily cap</span><b>' + (num(s.dailyCapOverride) > 0 ? fmt(s.dailyCapOverride) : '2000 (default)') + '</b></div>' +
+      (s.adminMessage ? '<div class="row"><span>Admin message</span><b>' + esc(s.adminMessage) + '</b></div>' : '') + '</div>' +
+      '<h4 style="font-size:13.5px;color:var(--navy);margin:14px 0 6px">🔗 Link Change History</h4>' +
+      '<div class="mini-list">' + ((Array.isArray(s.linkHistory) && s.linkHistory.length)
+        ? s.linkHistory.slice().reverse().map(function (h) {
+            return '<div class="row"><span>' + esc(h.newLink || '—') + '<br><span class="muted small">Age: ' + esc(h.oldLink || '—') + ' · ' + esc(h.at || '') + ' · ' + esc(h.by || '') + '</span></span></div>';
+          }).join('')
+        : '<div class="muted small">Link change history nai.</div>') + '</div>' +
       '<div class="detail-actions">' +
         (st === 'pending' || st === 'rejected'
           ? '<button type="button" class="btn btn-emerald btn-sm" data-detail="approve">✓ Approve</button>' +
@@ -1037,6 +1147,8 @@
           : '<button type="button" class="btn btn-outline btn-sm" data-detail="toggle">' + (s.active === true ? '⏸ Deactivate' : '✅ Activate') + '</button>') +
         '<button type="button" class="btn btn-outline btn-sm" data-detail="edit">✏️ Edit</button>' +
         '<button type="button" class="btn btn-outline btn-sm" data-detail="coins">🪙 Coins</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" data-detail="control">🎛️ Control</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" data-detail="message">✉️ Message</button>' +
         '<button type="button" class="btn btn-danger btn-sm" data-detail="delete">🗑 Delete</button>' +
       '</div>';
   }
@@ -1071,6 +1183,8 @@
       else if (action === 'reject') rejectStudent(s);
       else if (action === 'edit') editStudent(s);
       else if (action === 'coins') adjustCoins(s);
+      else if (action === 'control') controlStudent(s);
+      else if (action === 'message') messageStudent(s);
       else if (action === 'delete') deleteStudent(s);
       else if (action === 'toggle') {
         var next = s.active !== true;
@@ -1301,6 +1415,10 @@
     var adminEmails = settings.adminEmails.length ? settings.adminEmails
       : (currentAdmin && currentAdmin.email ? [currentAdmin.email] : []);
     db.collection('settings').doc('config').set({
+      signupEnabled: settings.signupEnabled, maintenanceEnabled: settings.maintenanceEnabled,
+      maintenanceNotice: settings.maintenanceNotice, leaderboardEnabled: settings.leaderboardEnabled,
+      whatsappNumber: settings.whatsappNumber, coinConvertEnabled: settings.coinConvertEnabled,
+      announcement: settings.announcement, blockedFingerprints: settings.blockedFingerprints,
       coinPer100Clicks: coinPer100,
       dailyTarget: dailyTarget,
       admissionBonusCoins: settings.admissionBonusCoins,
@@ -1315,6 +1433,267 @@
       showAlert('settingsAlert', friendlyError(err), false);
     }).finally(function () { setBusy($('saveSettingsBtn'), false); });
   });
+
+  /* ================= Control Center ================= */
+  var controlLoadedOnce = false;
+  function renderControlForm() {
+    if (controlLoadedOnce) return;
+    controlLoadedOnce = true;
+    $('ctlSignup').checked = settings.signupEnabled !== false;
+    $('ctlLeaderboard').checked = settings.leaderboardEnabled !== false;
+    $('ctlConvert').checked = settings.coinConvertEnabled !== false;
+    $('ctlMaintenance').checked = settings.maintenanceEnabled === true;
+    $('ctlMaintenanceNotice').value = settings.maintenanceNotice || '';
+    $('ctlWhatsapp').value = settings.whatsappNumber || '8801341095353';
+    $('ctlBlockedFp').value = (settings.blockedFingerprints || []).join(', ');
+    var ann = settings.announcement || {};
+    $('ctlAnnActive').checked = !!(ann && ann.active !== false && (ann.title || ann.text));
+    $('ctlAnnTitle').value = ann.title || '';
+    $('ctlAnnText').value = ann.text || '';
+  }
+  $('controlForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    showAlert('controlAlert', '');
+    var wa = $('ctlWhatsapp').value.replace(/[^0-9]/g, '');
+    if (wa && wa.length < 10) { showAlert('controlAlert', 'WhatsApp number thik nai — country code shoho dao (8801...).', false); return; }
+    var fps = $('ctlBlockedFp').value.split(',').map(function (x) { return x.trim().toLowerCase(); })
+      .filter(function (x) { return /^[0-9a-f]{8}$/.test(x); });
+    var annOn = $('ctlAnnActive').checked;
+    setBusy($('saveControlBtn'), true, 'Saving…');
+    db.collection('settings').doc('config').set({
+      signupEnabled: $('ctlSignup').checked,
+      leaderboardEnabled: $('ctlLeaderboard').checked,
+      coinConvertEnabled: $('ctlConvert').checked,
+      maintenanceEnabled: $('ctlMaintenance').checked,
+      maintenanceNotice: $('ctlMaintenanceNotice').value.trim(),
+      whatsappNumber: wa || '8801341095353',
+      blockedFingerprints: fps,
+      announcement: annOn ? { title: $('ctlAnnTitle').value.trim(), text: $('ctlAnnText').value.trim(), active: true } : null
+    }, { merge: true }).then(function () {
+      controlLoadedOnce = false; renderControlForm();
+      showAlert('controlAlert', 'Control save hoyeche — student website e live apply hoye geche. ✅', true);
+      toast('Control saved.');
+    }).catch(function (err) { showAlert('controlAlert', friendlyError(err), false); })
+      .finally(function () { setBusy($('saveControlBtn'), false); });
+  });
+
+  /* Batch on/off */
+  $('batchesBody').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-batch-toggle]');
+    if (!btn) return;
+    var b = batches.find(function (x) { return x.id === btn.dataset.batchToggle; });
+    if (!b) return;
+    var next = b.active === false;
+    db.collection('batches').doc(b.id).update({ active: next })
+      .then(function () { toast(b.name + (next ? ' ON hoyeche.' : ' OFF hoyeche — oi batch er link count bondho.')); })
+      .catch(function (err) { toast(friendlyError(err), true); });
+  });
+
+  /* Per-student control */
+  function controlStudent(s) {
+    openModal('🎛️ Control — ' + s.name,
+      'Link pause, per-student coin rate ar daily cap. Khali rakhle default cholbe.',
+      '<div class="field"><label><input type="checkbox" id="mLinkPaused" style="width:auto"' + (s.linkPaused === true ? ' checked' : '') + '> ⏸ Link Paused (click count + redirect bondho)</label></div>' +
+      '<div class="grid2">' +
+      '<div class="field"><label for="mRate">Coin Rate /100 (khali = default ' + fmt(settings.coinPer100Clicks) + ')</label>' +
+      '<input type="number" id="mRate" min="0" step="1" value="' + (s.coinRateOverride != null ? esc(s.coinRateOverride) : '') + '" placeholder="default"></div>' +
+      '<div class="field"><label for="mCap">Daily Cap (khali = 2000)</label>' +
+      '<input type="number" id="mCap" min="0" step="1" value="' + (num(s.dailyCapOverride) > 0 ? esc(s.dailyCapOverride) : '') + '" placeholder="2000"></div></div>',
+      'Save Control'
+    ).then(function (ok) {
+      if (!ok) return;
+      var rateV = $('mRate').value.trim(), capV = $('mCap').value.trim();
+      db.collection('students').doc(s.id).update({
+        linkPaused: $('mLinkPaused').checked,
+        coinRateOverride: rateV === '' ? null : Math.max(0, Math.trunc(num(rateV))),
+        dailyCapOverride: capV === '' ? null : Math.max(0, Math.trunc(num(capV)))
+      }).then(function () { toast(s.name + ' er control save hoyeche.'); })
+        .catch(function (err) { toast(friendlyError(err), true); });
+    });
+  }
+  function messageStudent(s) {
+    openModal('✉️ Message — ' + s.name,
+      'Ei message student er dashboard e banner hisebe dekhabe. Khali kore save korle message muche jabe.',
+      '<div class="field"><label for="mAdminMsg">Message</label><input id="mAdminMsg" value="' + esc(s.adminMessage || '') + '" placeholder="e.g. Kal class e aso, link share baraw"></div>',
+      'Send Message'
+    ).then(function (ok) {
+      if (!ok) return;
+      db.collection('students').doc(s.id).update({
+        adminMessage: $('mAdminMsg').value.trim(),
+        adminMessageAt: firebase.firestore.FieldValue.serverTimestamp()
+      }).then(function () { toast(s.name + ' ke message pathano hoyeche.'); })
+        .catch(function (err) { toast(friendlyError(err), true); });
+    });
+  }
+
+  /* Fraud alerts */
+  function fraudList() {
+    var today = todayStr(), alerts = [];
+    students.forEach(function (s) {
+      if (s.active !== true) return;
+      var tv = s.todayDate === today ? num(s.todayVisits) : 0;
+      if (tv < 50) return;
+      var week = (s.weekVisits && typeof s.weekVisits === 'object') ? s.weekVisits : {};
+      var sum = 0, days = 0;
+      for (var i = 1; i <= 6; i++) {
+        var d = new Date(); d.setDate(d.getDate() - i);
+        var key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        sum += num(week[key]); days++;
+      }
+      var avg = days ? sum / days : 0;
+      if (avg > 0 && tv > avg * 3) alerts.push('⚠️ <b>' + esc(s.name) + '</b> — aj ' + fmt(tv) + ' visit, ager average ' + fmt(Math.round(avg)) + '/din (3 gun+ spike). Check koro.');
+      else if (avg === 0 && tv >= 200) alerts.push('⚠️ <b>' + esc(s.name) + '</b> — age visit chilo na, aj hothat ' + fmt(tv) + ' visit. Check koro.');
+    });
+    var byFp = {};
+    todayVisitsDocs.forEach(function (v) {
+      if (!v.fp) return;
+      if (!byFp[v.fp]) byFp[v.fp] = { count: 0, students: {} };
+      byFp[v.fp].count++; byFp[v.fp].students[v.studentId] = true;
+    });
+    Object.keys(byFp).forEach(function (fp) {
+      var rec = byFp[fp], n = Object.keys(rec.students).length;
+      if (n >= 4 || rec.count >= 6) {
+        alerts.push('🛡️ Device <b>' + esc(fp) + '</b> — aj ' + fmt(rec.count) + ' click, ' + fmt(n) + ' student er link e. Sondheho hole Control e fingerprint block koro.');
+      }
+    });
+    return alerts;
+  }
+  function renderFraudAlerts() {
+    var el = $('fraudAlerts'); if (!el) return;
+    var list = fraudList();
+    el.innerHTML = list.length
+      ? list.map(function (a) { return '<div class="alert alert-error" style="margin-bottom:8px">' + a + '</div>'; }).join('')
+      : '<div class="alert alert-ok">✅ Aj kono fraud alert nai.</div>';
+  }
+  function loadTodayVisits() {
+    db.collection('visits').where('date', '==', todayStr()).limit(2000).get()
+      .then(function (snap) {
+        todayVisitsDocs = snap.docs.map(function (d) { return d.data() || {}; });
+        renderFraudAlerts();
+      }).catch(function () { renderFraudAlerts(); });
+  }
+  $('fraudRefreshBtn').addEventListener('click', function () { loadTodayVisits(); toast('Fraud check refresh hocche…'); });
+
+  /* Batch report + backup */
+  function batchReportRows() {
+    var today = todayStr();
+    return batches.map(function (b) {
+      var list = students.filter(function (s) { return s.batchId === b.id; });
+      var row = { name: b.name, students: list.length, active: 0, todayVisits: 0, todayCoins: 0, totalVisits: 0, coins: 0, status: b.active === false ? 'OFF' : 'ON' };
+      list.forEach(function (s) {
+        if (s.active === true) row.active++;
+        if (s.todayDate === today) { row.todayVisits += num(s.todayVisits); row.todayCoins += num(s.todayCoins); }
+        row.totalVisits += num(s.totalVisits); row.coins += num(s.coins);
+      });
+      return row;
+    });
+  }
+  function renderBatchReport() {
+    var el = $('batchReportBody'); if (!el) return;
+    var rows = batchReportRows();
+    el.innerHTML = rows.length ? rows.map(function (r) {
+      return '<tr><td><strong>' + esc(r.name) + '</strong></td><td>' + fmt(r.students) + '</td><td>' + fmt(r.active) +
+        '</td><td>' + fmt(r.todayVisits) + '</td><td class="coin">🪙 ' + fmt(r.todayCoins) + '</td><td>' + fmt(r.totalVisits) +
+        '</td><td class="coin">🪙 ' + fmt(r.coins) + '</td><td>' + (r.status === 'ON' ? '<span class="pill pill-green">ON</span>' : '<span class="pill pill-red">OFF</span>') + '</td></tr>';
+    }).join('') : '<tr><td colspan="8" class="empty">Batch nai.</td></tr>';
+  }
+  function downloadFile(name, content, type) {
+    var blob = new Blob([content], { type: type });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+  function csvCell(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
+  $('batchReportCsvBtn').addEventListener('click', function () {
+    var rows = [['Batch','Students','Active','Today Visits','Today Coins','Total Visits','Coin Balance','Status']];
+    batchReportRows().forEach(function (r) { rows.push([r.name, r.students, r.active, r.todayVisits, r.todayCoins, r.totalVisits, r.coins, r.status]); });
+    downloadFile('nsit-batch-report-' + todayStr() + '.csv', '\ufeff' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n'), 'text/csv;charset=utf-8');
+    toast('Batch report CSV download hoyeche.');
+  });
+  $('backupCsvBtn').addEventListener('click', function () {
+    var today = todayStr();
+    var rows = [['Name','Email','Phone','Batch','Roll','Status','Link Paused','Rate Override','Daily Cap','Today Visits','Total Visits','Coins','Direct Link']];
+    students.forEach(function (s) {
+      rows.push([s.name, s.email, s.phone || '', s.batchName || '', s.roll || '', studentStatus(s),
+        s.linkPaused === true ? 'yes' : 'no', s.coinRateOverride != null ? s.coinRateOverride : '',
+        num(s.dailyCapOverride) > 0 ? s.dailyCapOverride : '', s.todayDate === today ? num(s.todayVisits) : 0,
+        num(s.totalVisits), num(s.coins), s.directLink || '']);
+    });
+    downloadFile('nsit-students-backup-' + today + '.csv', '\ufeff' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n'), 'text/csv;charset=utf-8');
+    toast('Students CSV backup download hoyeche.');
+  });
+  $('backupJsonBtn').addEventListener('click', function () {
+    function clean(v) {
+      return JSON.parse(JSON.stringify(v, function (k, val) {
+        if (val && typeof val === 'object' && typeof val.toDate === 'function') return val.toDate().toISOString();
+        return val;
+      }));
+    }
+    var data = { exportedAt: new Date().toISOString(), settings: clean(settings),
+      batches: clean(batches), students: clean(students), redeemRequests: clean(redeemRequests),
+      convertRecords: clean(convertRecords) };
+    downloadFile('nsit-backup-' + todayStr() + '.json', JSON.stringify(data, null, 2), 'application/json');
+    toast('Full backup JSON download hoyeche.');
+  });
+
+  /* Coin convert record */
+  function renderConvertStudents() {
+    var el = $('cvStudent'); if (!el) return;
+    var cur = el.value;
+    var list = students.filter(function (s) { return s.active === true; })
+      .sort(function (a, b) { return String(a.name || '').localeCompare(String(b.name || '')); });
+    el.innerHTML = list.length
+      ? list.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + ' — 🪙 ' + fmt(s.coins) + ' (' + esc(s.batchName || '') + ')</option>'; }).join('')
+      : '<option value="">— active student nai —</option>';
+    if (cur) el.value = cur;
+  }
+  function renderConvertRecords() {
+    var el = $('convertBody'); if (!el) return;
+    el.innerHTML = convertRecords.length ? convertRecords.map(function (r) {
+      return '<tr><td><strong>' + esc(r.name) + '</strong><br><span class="muted small">' + esc(r.batchName || '') + '</span></td>' +
+        '<td class="coin">🪙 ' + fmt(r.coins) + '</td><td>' + esc(r.note || '—') + '</td>' +
+        '<td class="muted">' + fmtDate(r.createdAt) + '</td></tr>';
+    }).join('') : '<tr><td colspan="4" class="empty">Convert record ekhono nai.</td></tr>';
+  }
+  $('convertForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    showAlert('convertAlert', '');
+    var sid = $('cvStudent').value;
+    var coins = Math.trunc(num($('cvCoins').value));
+    var note = $('cvNote').value.trim() || 'Coin convert';
+    var s = findStudent(sid);
+    if (!s) { showAlert('convertAlert', 'Student select koro.', false); return; }
+    if (coins <= 0) { showAlert('convertAlert', 'Coin amount thik dao.', false); return; }
+    setBusy($('convertBtn'), true, 'Recording…');
+    var studentRef = db.collection('students').doc(sid);
+    var historyRef = coinHistoryRef(sid);
+    var recordRef = db.collection('convert_records').doc();
+    db.runTransaction(function (tx) {
+      return tx.get(studentRef).then(function (doc) {
+        if (!doc.exists) throw new Error('Student not found.');
+        var data = doc.data();
+        if (num(data.coins) < coins) throw new Error(s.name + ' er balance matro ' + fmt(data.coins) + ' coin — ' + fmt(coins) + ' kata jabe na.');
+        tx.update(studentRef, { coins: num(data.coins) - coins });
+        tx.set(historyRef, { title: 'Coin convert', detail: note, amount: -coins,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+        tx.set(recordRef, { studentId: sid, name: s.name || '', batchName: s.batchName || '',
+          coins: coins, note: note, by: (currentAdmin && currentAdmin.email) || 'admin',
+          createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      });
+    }).then(function () {
+      showAlert('convertAlert', s.name + ' er ' + fmt(coins) + ' coin convert record hoyeche. ✅', true);
+      $('cvCoins').value = ''; $('cvNote').value = '';
+      toast('Convert record saved.');
+    }).catch(function (err) { showAlert('convertAlert', friendlyError(err), false); })
+      .finally(function () { setBusy($('convertBtn'), false); });
+  });
+
+  // Fraud device check once listeners start (also on refresh button)
+  var fraudTimer = setInterval(function () {
+    if (currentAdmin && db) { loadTodayVisits(); clearInterval(fraudTimer); }
+  }, 1500);
+
 })();
 </script>
 </body>
