@@ -358,6 +358,63 @@ svg{display:block}
   #intro3d.form-open #replayBtn3d{display:inline-flex}
   #intro3d.no-3d #replayBtn3d{display:none !important}
   /* Form overlay */
+
+/* ===== PREMIUM UI + OFFICE 3D MOTION (2026-12-16) ===== */
+:root{--sh:0 14px 36px rgba(6,60,40,.12);--sh2:0 4px 16px rgba(6,60,40,.08)}
+body{background:radial-gradient(900px 480px at 85% -10%,rgba(0,229,160,.20),transparent 60%),radial-gradient(700px 420px at -10% 12%,rgba(245,200,66,.16),transparent 55%),linear-gradient(180deg,var(--bg),var(--bg2));background-attachment:fixed}
+.app-hdr{background:color-mix(in srgb,var(--sf) 78%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 6px 24px rgba(6,60,40,.07)}
+.logo-mark{box-shadow:0 8px 20px rgba(0,168,112,.35);transform:perspective(300px) rotateY(-8deg)}
+.coin-pill{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 16px rgba(217,119,6,.15)}
+.card{background:linear-gradient(165deg,color-mix(in srgb,var(--sf) 92%,#fff),var(--sf));border-radius:20px;box-shadow:var(--sh2);transition:transform .35s cubic-bezier(.2,.8,.25,1),box-shadow .35s}
+.sec.on{animation:secIn .5s cubic-bezier(.2,.8,.25,1)}
+@keyframes secIn{from{opacity:0;transform:translateY(14px) scale(.995)}to{opacity:1;transform:none}}
+.hero{background:linear-gradient(135deg,#00c882,#00935f 45%,#065f46);box-shadow:0 22px 44px rgba(0,147,95,.32);transform-style:preserve-3d;will-change:transform}
+.hero::before{content:'';position:absolute;width:280px;height:280px;border-radius:50%;right:-90px;top:-130px;background:radial-gradient(circle,rgba(255,217,102,.55),transparent 65%);animation:orbFloat 7s ease-in-out infinite}
+.hero::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.22) 48%,transparent 62%);transform:translateX(-120%);animation:heroShine 5.5s ease-in-out infinite;pointer-events:none}
+@keyframes orbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(16px)}}
+@keyframes heroShine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+.avatar{box-shadow:0 10px 22px rgba(0,0,0,.22);animation:avaFloat 4s ease-in-out infinite}
+@keyframes avaFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.btn-copy{box-shadow:0 14px 28px rgba(0,168,112,.32);transition:transform .2s,box-shadow .2s}
+.btn-copy:hover{transform:translateY(-1px);box-shadow:0 18px 34px rgba(0,168,112,.38)}
+.s-btn{transition:transform .2s,box-shadow .2s}.s-btn:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(6,60,40,.12)}
+.stat-grid{perspective:900px}
+.stat-card{border-radius:20px;transform-style:preserve-3d;transition:transform .3s cubic-bezier(.2,.8,.25,1),box-shadow .3s;will-change:transform}
+.stat-card:hover{box-shadow:0 18px 36px rgba(6,60,40,.16)}
+.stat-card .val{text-shadow:0 2px 10px rgba(0,168,112,.12)}
+/* Office 3D */
+#screen-office{perspective:1200px}
+.alert-card{border-radius:20px;box-shadow:0 14px 30px rgba(217,119,6,.16);animation:alertGlow 3.2s ease-in-out infinite}
+@keyframes alertGlow{0%,100%{box-shadow:0 14px 30px rgba(217,119,6,.12)}50%{box-shadow:0 18px 38px rgba(217,119,6,.26)}}
+.of-order{border-radius:14px;transition:transform .25s,border-color .25s,box-shadow .25s;background:linear-gradient(150deg,var(--sf2),var(--s2))}
+.of-order:hover{transform:translateX(4px) translateY(-1px);box-shadow:0 12px 24px rgba(6,60,40,.12)}
+.of-grid{perspective:1100px}
+.of-card{border-radius:22px;transform-style:preserve-3d;will-change:transform;transition:transform .35s cubic-bezier(.2,.8,.25,1),box-shadow .35s;position:relative;overflow:hidden}
+.of-card::before{content:'';position:absolute;inset:0;background:radial-gradient(420px 200px at var(--mx,80%) var(--my,-10%),rgba(0,229,160,.16),transparent 60%);pointer-events:none}
+.of-card:hover{box-shadow:0 26px 50px rgba(6,60,40,.20)}
+.office-anim .of-card{animation:ofIn .65s cubic-bezier(.2,.85,.3,1.15) both;animation-delay:calc(var(--i,0)*80ms)}
+@keyframes ofIn{from{opacity:0;transform:translateY(26px) rotateX(10deg) scale(.97)}to{opacity:1;transform:none}}
+.of-ava{box-shadow:0 12px 24px rgba(6,60,40,.18),inset 0 1px 0 rgba(255,255,255,.6);transform:translateZ(28px);animation:avaFloat 4.5s ease-in-out infinite}
+.of-head,.of-stat,.of-report,.of-btns{transform:translateZ(14px)}
+.of-dot{animation:pulse 1.8s ease-in-out infinite}
+.of-online{box-shadow:0 6px 14px rgba(0,168,112,.18)}
+.of-bar i{transition:width .8s cubic-bezier(.2,.8,.25,1);box-shadow:0 0 12px rgba(0,229,160,.55)}
+.of-btn{transition:transform .2s,box-shadow .2s}.of-btn.gr{box-shadow:0 12px 24px rgba(0,168,112,.28)}.of-btn:hover{transform:translateY(-1px)}
+.lb-row{transition:background .25s,transform .25s;border-radius:14px}.lb-row:hover{transform:translateX(3px)}
+.toggle button,.histFilters button{transition:all .25s}
+.bot-nav{background:color-mix(in srgb,var(--sf) 82%,transparent);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 -10px 30px rgba(6,60,40,.10)}
+.nav-i{transition:all .3s cubic-bezier(.2,.8,.25,1)}
+.nav-i.on{background:var(--emb);box-shadow:inset 0 0 0 1px var(--embd),0 8px 18px rgba(0,168,112,.16);transform:translateY(-3px)}
+.nav-i .nav-ic{transition:transform .3s}.nav-i.on .nav-ic{transform:scale(1.18) translateY(-1px)}
+/* click notification */
+#clickToast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:50%;transform:translate(-50%,-140%);z-index:10000;width:min(430px,calc(100vw - 28px));background:linear-gradient(140deg,#06351f,#00935f);color:#fff;border:1.5px solid rgba(0,229,160,.55);border-radius:20px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 24px 54px rgba(0,60,35,.42);transition:transform .55s cubic-bezier(.2,.9,.25,1.2);pointer-events:none}
+#clickToast.show{transform:translate(-50%,0)}
+#clickToast .ct-ic{font-size:1.7rem;animation:ctPop .6s cubic-bezier(.2,.9,.3,1.6)}
+@keyframes ctPop{0%{transform:scale(.4) rotate(-14deg)}100%{transform:scale(1) rotate(0)}}
+#clickToast b{display:block;font-size:.95rem}#clickToast span{font-size:.8rem;opacity:.92;line-height:1.5}
+.notif-bell{position:relative}
+@media (prefers-reduced-motion: reduce){.hero::after,.avatar,.of-ava,.alert-card{animation:none}.office-anim .of-card{animation:none}}
+
 </style>
 </head>
 <body>
@@ -461,7 +518,7 @@ svg{display:block}
 <header class="app-hdr">
   <div class="brand"><div class="logo-mark">NS</div>
     <div class="bt"><b>NS IT Academy</b><span>Student Dashboard</span></div></div>
-  <div class="hdr-right"><div class="coin-pill">🪙 <span id="hdrCoins">0</span></div></div>
+  <div class="hdr-right"><button class="icon-btn notif-bell" id="notifBell" type="button" aria-label="Click notification on koro" title="Click notification">🔔<span class="notif-dot hidden" id="notifDot"></span></button><div class="coin-pill">🪙 <span id="hdrCoins">0</span></div></div>
 </header>
 <main class="wrap">
 <div id="announceBanner" class="card hidden" style="background:var(--emb);border-color:var(--embd)"><b id="announceTitle">📢 Notice</b><p id="announceText" style="font-size:.85rem;color:var(--tx2);margin-top:4px;line-height:1.6"></p></div>
@@ -590,6 +647,7 @@ svg{display:block}
     <button class="menu-row" type="button" data-goto="office"><span class="ic">🏢</span>আমার Office</button>
     <button class="menu-row" type="button" data-goto="leaderboard"><span class="ic">🏆</span>লিডারবোর্ডে আমার অবস্থান</button>
     <button class="menu-row" type="button" data-goto="wallet"><span class="ic">💰</span>ওয়ালেট ও কয়েন হিসাব</button>
+    <button class="menu-row" type="button" id="notifBtn"><span class="ic">🔔</span><span>Click Notification <small id="notifStatus" style="display:block;color:var(--tx2);font-weight:600">Off — click hole phone e janabe</small></span></button>
     <button class="menu-row" type="button" id="profileLogout"><span class="ic">🚪</span><span style="color:var(--rd)">Logout</span></button>
   </div>
   <p style="text-align:center;font-size:.72rem;color:var(--tx3);margin-top:14px;line-height:1.7">NS IT Academy · শ্রীনগর কলেজ গেট, মুন্সীগঞ্জ</p>
@@ -605,6 +663,7 @@ svg{display:block}
   <button class="nav-i" type="button" data-tab="profile"><span class="nav-ic">👤</span>প্রোফাইল</button>
 </nav>
 <div id="toast" role="status"></div>
+<div id="clickToast" role="status" aria-live="polite"><div class="ct-ic">🖱️</div><div><b id="clickToastTitle">Notun click!</b><span id="clickToastText"></span></div></div>
 
 <script src="config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -825,10 +884,100 @@ function showTab(name){
     btn.classList.toggle('on', btn.dataset.tab === name); btn.classList.toggle('active', btn.dataset.tab === name);
   });
   window.scrollTo(0, 0);
+  if (name === 'office'){
+    var og = $('officeGrid');
+    if (og){ og.classList.remove('office-anim'); void og.offsetWidth; og.classList.add('office-anim'); }
+  }
+  attachTilt(document);
 }
 document.querySelectorAll('[data-tab]').forEach(function(btn){
   btn.addEventListener('click', function(){ showTab(btn.dataset.tab); });
 });
+
+
+/* ================= Click notification + 3D tilt ================= */
+var lastTodayVisits = null, lastTodayCoins = null, clickToastTimer = null, notifAudioCtx = null;
+function notifSupported(){ return 'Notification' in window; }
+function updateNotifUI(){
+  var st = $('notifStatus'), dot = $('notifDot');
+  if (!st) return;
+  if (!notifSupported()){ st.textContent = 'Ei browser e notification support nai — in-app alert thakbe'; if (dot) dot.classList.add('hidden'); return; }
+  if (Notification.permission === 'granted'){ st.textContent = 'ON ✓ — click holei phone e notification jabe'; if (dot) dot.classList.add('hidden'); }
+  else if (Notification.permission === 'denied'){ st.textContent = 'Blocked — browser settings theke notification allow koro'; if (dot) dot.classList.remove('hidden'); }
+  else { st.textContent = 'Off — ekhane chap diye ON koro, click hole phone e janabe'; if (dot) dot.classList.remove('hidden'); }
+}
+function requestNotifPermission(){
+  if (!notifSupported()){ showToast('Ei browser e notification support nai'); updateNotifUI(); return; }
+  if (Notification.permission === 'granted'){ showToast('🔔 Notification already ON ache'); updateNotifUI(); return; }
+  if (Notification.permission === 'denied'){ showToast('Notification blocked — browser settings theke allow koro'); updateNotifUI(); return; }
+  Notification.requestPermission().then(function(p){
+    updateNotifUI();
+    if (p === 'granted'){ showToast('🔔 Notification ON! Click holei janabe'); playClickSound(); if (navigator.vibrate) navigator.vibrate(60); }
+    else showToast('Notification ON holo na');
+  }).catch(function(){ updateNotifUI(); });
+}
+function playClickSound(){
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    if (!notifAudioCtx) notifAudioCtx = new AC();
+    if (notifAudioCtx.state === 'suspended') notifAudioCtx.resume();
+    [880, 1318].forEach(function(freq, i){
+      var o = notifAudioCtx.createOscillator(), g = notifAudioCtx.createGain();
+      o.type = 'sine'; o.frequency.value = freq;
+      var t = notifAudioCtx.currentTime + i * 0.12;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.16, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+      o.connect(g); g.connect(notifAudioCtx.destination);
+      o.start(t); o.stop(t + 0.3);
+    });
+  } catch(e){}
+}
+function notifyNewClick(deltaVisits, deltaCoins){
+  var title = '🖱️ Notun click asche!';
+  var body = '+' + fmt(deltaVisits) + ' visit' + (deltaCoins > 0 ? ' · +' + fmt(deltaCoins) + ' coin' : '') +
+    ' · Ajke total ' + fmt(todayVisitsOf(me)) + ' visit, ' + fmt(todayCoinsOf(me)) + ' coin';
+  var ct = $('clickToast');
+  if (ct){
+    $('clickToastTitle').textContent = title;
+    $('clickToastText').textContent = body;
+    ct.classList.remove('show'); void ct.offsetWidth; ct.classList.add('show');
+    clearTimeout(clickToastTimer);
+    clickToastTimer = setTimeout(function(){ ct.classList.remove('show'); }, 5200);
+  }
+  playClickSound();
+  if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+  if (notifSupported() && Notification.permission === 'granted'){
+    try {
+      var n = new Notification('NS IT Academy — ' + title, { body: body, tag: 'nsit-click', renotify: true });
+      n.onclick = function(){ window.focus(); n.close(); };
+    } catch(e){}
+  }
+  logOffice('Sumon (Traffic)', 'Notun click! +' + fmt(deltaVisits) + ' visit' + (deltaCoins > 0 ? ', +' + fmt(deltaCoins) + ' coin' : ''));
+}
+function checkClickIncrease(data){
+  var v = todayVisitsOf(data), c = todayCoinsOf(data);
+  if (lastTodayVisits !== null && v > lastTodayVisits){
+    notifyNewClick(v - lastTodayVisits, Math.max(0, c - (lastTodayCoins || 0)));
+  }
+  lastTodayVisits = v; lastTodayCoins = c;
+}
+function attachTilt(scope){
+  (scope || document).querySelectorAll('.of-card,.stat-card').forEach(function(card){
+    if (card.dataset.tiltBound) return; card.dataset.tiltBound = '1';
+    card.addEventListener('pointermove', function(e){
+      var r = card.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      card.style.setProperty('--mx', (x * 100) + '%');
+      card.style.setProperty('--my', (y * 100) + '%');
+      card.style.transform = 'perspective(900px) rotateY(' + ((x - .5) * 7).toFixed(2) + 'deg) rotateX(' + ((.5 - y) * 7).toFixed(2) + 'deg) translateY(-3px)';
+    });
+    card.addEventListener('pointerleave', function(){ card.style.transform = ''; });
+  });
+}
+document.addEventListener('DOMContentLoaded', function(){ updateNotifUI(); });
+var _nb = $('notifBtn'); if (_nb) _nb.addEventListener('click', requestNotifPermission);
+var _bell = $('notifBell'); if (_bell) _bell.addEventListener('click', requestNotifPermission);
 
 /* ================= Dashboard (Home: coin + link + stats only) ================= */
 function renderDashboard(){
@@ -1074,7 +1223,7 @@ function renderOffice(){
   var officers = buildOfficers();
   $('officeGrid').innerHTML = officers.map(function(o, i){
     var open = !!openReports[i];
-    return '<div class="of-card"><div class="of-head"><div class="of-ava" style="background:' + o.bg + '">' + o.icon + '</div>' +
+    return '<div class="of-card" style="--i:' + i + '"><div class="of-head"><div class="of-ava" style="background:' + o.bg + '">' + o.icon + '</div>' +
       '<div><div class="of-name">' + o.name + ' — ' + o.role + '</div>' +
       '<div class="of-role"><span class="of-dot"></span>Live data theke report dicche</div></div>' +
       '<span class="of-online">ONLINE</span></div>' +
@@ -1097,6 +1246,7 @@ function renderOffice(){
     btn.addEventListener('click', function(){ runOrder(btn.dataset.order); });
   });
   renderActivity();
+  attachTilt($('officeGrid'));
 }
 document.querySelectorAll('.of-order[data-order]').forEach(function(btn){
   btn.addEventListener('click', function(){ runOrder(btn.dataset.order); });
@@ -1359,6 +1509,8 @@ function startListeners(uid){
     if (idx >= 0) allStudents[idx] = me; else allStudents.push(me);
     showView('appView');
     renderAll();
+    updateNotifUI();
+    checkClickIncrease(me);
   }, function(err){
     showBlocked('Could Not Load Account',
       'Something went wrong while loading your student record. ' +
@@ -1412,6 +1564,7 @@ function loginErrorText(err){
 }
 function logout(){
   cleanupListeners();
+  lastTodayVisits = null; lastTodayCoins = null;
   me = null; allStudents = []; coinHistory = []; myVisits = []; visitsError = '';
   if (auth) auth.signOut().catch(function(){});
   showView('loginView');
@@ -1598,10 +1751,10 @@ function loadPublicSettings(){
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function setStep(phase){
-    [stepGate, stepOffice, stepForm].forEach(function(el){ el.classList.remove('active','done'); });
-    if(phase === 'gate'){ stepGate.classList.add('active'); statusText.textContent = 'Gate opening…'; }
-    if(phase === 'office'){ stepGate.classList.add('done'); stepOffice.classList.add('active'); statusText.textContent = 'Walking through the office…'; }
-    if(phase === 'form'){ stepGate.classList.add('done'); stepOffice.classList.add('done'); stepForm.classList.add('active'); statusText.textContent = 'You are inside — welcome!'; }
+    [stepGate, stepOffice, stepForm].forEach(function(el){ if(el) el.classList.remove('active','done'); });
+    if(phase === 'gate'){ if(stepGate) stepGate.classList.add('active'); if(statusText) statusText.textContent = 'Gate opening…'; }
+    if(phase === 'office'){ if(stepGate) stepGate.classList.add('done'); if(stepOffice) stepOffice.classList.add('active'); if(statusText) statusText.textContent = 'Walking through the office…'; }
+    if(phase === 'form'){ if(stepGate) stepGate.classList.add('done'); if(stepOffice) stepOffice.classList.add('done'); if(stepForm) stepForm.classList.add('active'); if(statusText) statusText.textContent = 'You are inside — welcome!'; }
   }
   var overlay = document.getElementById('intro3d');
   var replayIntroBtn = document.getElementById('replayIntroBtn');
@@ -1609,9 +1762,9 @@ function loadPublicSettings(){
     if(finished) return;
     finished = true;
     setStep('form');
-    overlay.classList.add('form-open');
+    if(overlay) overlay.classList.add('form-open');
     setTimeout(function(){
-      overlay.classList.add('gone');
+      if(overlay) overlay.classList.add('gone');
       window.__intro3dPlaying = false;
       var lv = document.getElementById('loginView');
       if(replayIntroBtn && lv && !lv.classList.contains('hidden')) replayIntroBtn.style.display = 'block';
@@ -1628,19 +1781,19 @@ function loadPublicSettings(){
     startTime = performance.now();
     if(window.__resetScene) window.__resetScene();
   }
-  skipBtn.addEventListener('click', finish);
-  replayBtn.addEventListener('click', resetJourney);
+  if (skipBtn) skipBtn.addEventListener('click', finish);
+  if (replayBtn) replayBtn.addEventListener('click', resetJourney);
   if(replayIntroBtn) replayIntroBtn.addEventListener('click', resetJourney);
   if(reduced){ finish(); return; }
 
   /* ---------- Three.js scene ---------- */
   if(typeof THREE === 'undefined'){
-    document.getElementById('intro3d').classList.add('no-3d');
+    var _ov=document.getElementById('intro3d'); if(_ov) _ov.classList.add('no-3d');
     finish();
     return;
   }
   try { initScene(); } catch(err){
-    document.getElementById('intro3d').classList.add('no-3d');
+    var _ov=document.getElementById('intro3d'); if(_ov) _ov.classList.add('no-3d');
     finish();
   }
 
