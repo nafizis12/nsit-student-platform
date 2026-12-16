@@ -2137,7 +2137,7 @@ function loadPublicSettings(){
 </script>
 <style>
 .ov2{margin:13px 0}.ov2 h4{font-size:.95rem;margin-bottom:4px}.ov2 .sub{font-size:.76rem;color:var(--tx2);line-height:1.55;margin-bottom:10px}
-.room{position:relative;height:430px;border-radius:18px;overflow:hidden;background:linear-gradient(#eaf6ff 0 42%,#dbeafe 42% 55%,#c8a87a 55%);border:1px solid var(--bd);perspective:700px}
+.room{position:relative;height:475px;border-radius:18px;overflow:hidden;background:linear-gradient(#eaf6ff 0 42%,#dbeafe 42% 55%,#c8a87a 55%);border:1px solid var(--bd);perspective:700px}
 .room:before{content:"NS IT ACADEMY";position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#0b2e4f;color:#fff;font-weight:900;letter-spacing:.12em;padding:8px 16px;border-radius:8px;font-size:.8rem;white-space:nowrap}
 .room:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-30px;height:190px;background:repeating-linear-gradient(90deg,rgba(90,55,20,.25) 0 2px,transparent 2px 54px),repeating-linear-gradient(0deg,rgba(90,55,20,.2) 0 2px,transparent 2px 34px),linear-gradient(#d9b98c,#b98d5a);transform:rotateX(58deg);transform-origin:bottom}
 .win{position:absolute;top:58px;width:74px;height:92px;background:linear-gradient(#fff,#bae6fd);border:5px solid #334155;border-radius:4px;opacity:.9}
@@ -2157,6 +2157,24 @@ function loadPublicSettings(){
 .badge{display:inline-block;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#451a03;font-weight:900;font-size:.7rem;border-radius:100px;padding:5px 11px}
 .meet-line{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--bd);font-size:.8rem;line-height:1.55}.meet-line b{white-space:nowrap}
 .lvl-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid var(--bd);font-size:.79rem}.lvl-row .bar{flex:1;height:8px;background:var(--s3);border-radius:100px;overflow:hidden}.lvl-row .bar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+
+/* contrast + cartoon office fix */
+.ov2{color:#f8fafc}.ov2 h4{color:#ffffff}.ov2 .sub{color:#cbd5e1}
+.ov2 .chip{color:#0f172a;background:#e2e8f0;border-color:#94a3b8}.ov2 .chip.on{background:#047857;color:#fff}
+.chatbox{background:#0f172a;border-color:#334155}
+.msg.bot{background:#fff;color:#0f172a;border-color:#cbd5e1;font-weight:600}
+.msg.me{background:#059669;color:#fff;font-weight:700}
+.chatrow input{background:#fff;color:#0f172a}.chatrow input::placeholder{color:#64748b}
+.quick button{background:#ecfdf5;color:#065f46;border-color:#6ee7b7}
+.feed-item,.meet-line,.lvl-row{color:#f8fafc}.feed-item time{color:#cbd5e1}
+.task{background:#f1f5f9;color:#0f172a;border-color:#cbd5e1}.task.done{background:#d1fae5}.task p{color:#334155}
+.desk .person{display:block;height:74px;margin-bottom:-18px;position:relative;z-index:1}
+.desk .person svg{height:74px;width:auto;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
+.desk .top{display:block;height:auto;background:linear-gradient(#b07a45,#7c4f27);border-radius:8px 8px 0 0;padding:4px 2px 2px;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
+.desk .front{display:block;background:linear-gradient(#8a5a30,#5f3c1d);border-radius:0 0 8px 8px;padding:6px 3px 7px;box-shadow:0 12px 16px rgba(0,0,0,.3);border-top:2px solid rgba(0,0,0,.25)}
+.desk .plate{display:block;background:#0b2e4f;color:#fff;border:1px solid #fbbf24;border-radius:6px;padding:4px 3px;font-size:.68rem;font-weight:900;letter-spacing:.02em;white-space:nowrap;overflow:hidden}
+.desk .role{display:block;color:#fde68a;font-size:.56rem;font-weight:800;margin-top:2px}
+.desk .lv{color:#7c2d12;background:#fde68a;display:inline-block;border-radius:100px;padding:1px 7px;margin-top:4px}
 </style>
 <script>
 (function(){
@@ -2194,11 +2212,18 @@ function tasks(){
   {done:!!top&&top.value>=10,t:'Ek source theke 10 visit ano',p:top?(SOURCES[top.key].label+' theke '+fmt(top.value)+' visit'):'Facebook/WhatsApp theke traffic ano.'},
   {done:ranks.today<=3,t:'Top 3 rank e utho',p:'Ekhn rank #'+ranks.today}
  ];}
+
+function avatar(i){
+ var skin=['#f2c09a','#c68642','#8d5524','#f2c09a','#e0ac69','#c68642'][i];
+ var shirt=['#2563eb','#059669','#d97706','#7c3aed','#dc2626','#0891b2'][i];
+ var hair=['#1f2937','#111827','#374151','#1f2937','#111827','#4b5563'][i];
+ return '<svg viewBox="0 0 100 90" aria-hidden="true"><circle cx="50" cy="30" r="19" fill="'+skin+'"/><path d="M31 28a19 19 0 0 1 38 0l-3-13H34z" fill="'+hair+'"/><circle cx="43" cy="31" r="2.4" fill="#111"/><circle cx="57" cy="31" r="2.4" fill="#111"/><path d="M43 39q7 6 14 0" stroke="#7c2d12" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M22 90c2-24 12-34 28-34s26 10 28 34z" fill="'+shirt+'"/><path d="M42 58l8 10 8-10-8-4z" fill="#fff"/><path d="M28 78l-14 8M72 78l14 8" stroke="'+shirt+'" stroke-width="9" stroke-linecap="round"/></svg>';
+}
 function renderOv2(){
  var room=el('ov2Room');if(!room||!window.me&&typeof me==='undefined')return;
- var pos=[[2,140],[35,140],[68,140],[2,285],[35,285],[68,285]];
+ var pos=[[2,118],[35,118],[68,118],[2,288],[35,288],[68,288]];
  room.innerHTML='<div class="win" style="left:18px"></div><div class="win" style="right:18px"></div>'+OFF.map(function(o,i){
-  var L=level(i);return '<button class="desk" data-off="'+i+'" style="left:'+pos[i][0]+'%;top:'+pos[i][1]+'px"><span class="person">'+o[2]+'</span><span class="top">💻</span><span class="plate">'+o[0]+'</span><span class="lv">⭐ Level '+L.lv+'</span></button>'}).join('');
+  var L=level(i);return '<button class="desk" data-off="'+i+'" style="left:'+pos[i][0]+'%;top:'+pos[i][1]+'px"><span class="person">'+avatar(i)+'</span><span class="top">💻</span><span class="front"><span class="plate">'+o[2]+' '+o[0]+'</span><span class="role">'+o[1]+'</span></span><span class="lv">⭐ Level '+L.lv+'</span></button>'}).join('');
  room.querySelectorAll('[data-off]').forEach(function(b){b.onclick=function(){cur=+b.dataset.off;chat.push({text:OFF[cur][0]+' report dicche: '+answer('report')});renderChat();el('ov2ChatCard').scrollIntoView({behavior:'smooth'})}});
  var ts=tasks(),done=ts.filter(function(t){return t.done}).length;
  el('ov2Tasks').innerHTML=ts.map(function(t){return '<div class="task'+(t.done?' done':'')+'"><span class="box">'+(t.done?'✅':'⬜')+'</span><div><b>'+t.t+'</b><p>'+t.p+'</p></div></div>'}).join('')+(done===3?'<span class="badge">🏅 Daily Task Badge unlocked!</span>':'<span class="badge">'+done+'/3 task complete</span>');
