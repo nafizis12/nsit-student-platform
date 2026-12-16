@@ -427,6 +427,60 @@ body{background:radial-gradient(900px 480px at 85% -10%,rgba(0,229,160,.20),tran
 .hero-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ffd966,#fff3b0);transition:width 1s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 12px rgba(255,217,102,.8)}
 @media (prefers-reduced-motion: reduce){.hero-coin{animation:none}.hero::after,.avatar,.of-ava,.alert-card{animation:none}.office-anim .of-card{animation:none}}
 
+
+/* ===== LAMP LOGIN (reference reel style) ===== */
+#loginView{--lamp:#f5c542;--lamp2:#ffdf8a;min-height:100dvh;background:radial-gradient(900px 520px at 22% 18%,color-mix(in srgb,var(--lamp) 16%,transparent),transparent 60%),radial-gradient(800px 500px at 85% 90%,rgba(20,60,90,.35),transparent 60%),linear-gradient(160deg,#070b14,#0b1120 55%,#05070d);display:flex;align-items:center;justify-content:center;gap:clamp(10px,5vw,70px);padding:28px 18px;overflow:hidden;position:relative;color:#eef2ff}
+#loginView::before{content:'';position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(180deg,transparent,rgba(0,0,0,.55));pointer-events:none}
+.lamp-scene{position:relative;width:230px;height:min(560px,78dvh);flex:none;display:flex;justify-content:center}
+.lamp-cone{position:absolute;top:86px;left:50%;transform:translateX(-50%);width:340px;height:430px;background:linear-gradient(180deg,color-mix(in srgb,var(--lamp) 42%,transparent),color-mix(in srgb,var(--lamp) 7%,transparent) 78%,transparent);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);opacity:0;transition:opacity .9s ease;filter:blur(2px);pointer-events:none}
+#loginView.lamp-on .lamp-cone{opacity:1}
+.lamp-floor-glow{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:300px;height:54px;border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--lamp) 45%,transparent),transparent 70%);opacity:0;transition:opacity .9s}
+#loginView.lamp-on .lamp-floor-glow{opacity:1}
+.floor-lamp{position:relative;width:150px;height:100%}
+.lamp-shade{position:absolute;top:0;left:50%;transform:translateX(-50%);width:132px;height:92px;background:linear-gradient(180deg,#1c2436,#111827);clip-path:polygon(22% 0,78% 0,100% 100%,0 100%);border-radius:6px;box-shadow:inset 0 -18px 24px color-mix(in srgb,var(--lamp) 35%,transparent);transition:box-shadow .6s}
+#loginView.lamp-on .lamp-shade{background:linear-gradient(180deg,#2a3350,#171f33)}
+.lamp-bulb{position:absolute;top:80px;left:50%;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;background:#39415a;transition:all .6s}
+#loginView.lamp-on .lamp-bulb{background:radial-gradient(circle,#fff 0,var(--lamp2) 45%,var(--lamp) 100%);box-shadow:0 0 34px 14px color-mix(in srgb,var(--lamp) 65%,transparent),0 0 90px 40px color-mix(in srgb,var(--lamp) 30%,transparent)}
+.lamp-pole{position:absolute;top:92px;bottom:26px;left:50%;transform:translateX(-50%);width:7px;border-radius:99px;background:linear-gradient(90deg,#0d1322,#3a435f,#0d1322)}
+.lamp-base{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:112px;height:20px;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#465273,#121a2e 75%);box-shadow:0 12px 22px rgba(0,0,0,.6)}
+#lampCord{position:absolute;top:78px;left:calc(50% + 44px);background:none;border:none;cursor:pointer;padding:6px;display:flex;flex-direction:column;align-items:center;z-index:3;-webkit-tap-highlight-color:transparent}
+.cord-line{width:2px;height:74px;background:repeating-linear-gradient(180deg,#cbd5e1 0 4px,#64748b 4px 8px);transition:height .18s}
+#lampCord:active .cord-line,#lampCord.pulled .cord-line{height:96px}
+.cord-knob{width:16px;height:22px;border-radius:8px;background:linear-gradient(180deg,var(--lamp2),var(--lamp));box-shadow:0 0 14px color-mix(in srgb,var(--lamp) 70%,transparent);transition:background .4s}
+.lamp-hint{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.68rem;font-weight:700;letter-spacing:.08em;color:rgba(226,232,255,.55);text-transform:uppercase}
+#loginView .authcard{position:relative;z-index:2;width:min(420px,100%);background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.035));border:1px solid color-mix(in srgb,var(--lamp) 38%,rgba(255,255,255,.14));border-radius:26px;padding:32px 28px;box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.04) inset,0 0 54px color-mix(in srgb,var(--lamp) 22%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#eef2ff;opacity:.25;transform:translateY(14px);transition:opacity .8s ease,transform .8s ease,box-shadow .6s,border-color .6s}
+#loginView.lamp-on .authcard{opacity:1;transform:none}
+#loginView .authcard .mark{display:none}
+.auth-eyebrow{text-align:center;font-size:.68rem;font-weight:900;letter-spacing:.34em;color:var(--lamp);text-transform:uppercase;transition:color .4s}
+#loginView .authcard h1{font-family:Georgia,'Times New Roman',serif;font-size:2.15rem;font-weight:600;letter-spacing:.01em;margin:8px 0 4px;color:#fff}
+#loginView .authcard .asub{color:rgba(226,232,255,.68);margin-bottom:18px}
+#loginView .authtabs{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.10);border-radius:999px;padding:4px}
+#loginView .authtabs button{color:rgba(226,232,255,.65);border-radius:999px;transition:all .35s}
+#loginView .authtabs button.on{background:linear-gradient(135deg,var(--lamp2),var(--lamp));color:#171106;box-shadow:0 8px 20px color-mix(in srgb,var(--lamp) 40%,transparent)}
+#loginView .authcard label{color:rgba(226,232,255,.72);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase}
+#loginView .authcard input{background:rgba(3,6,14,.62);border:1px solid rgba(255,255,255,.13);color:#fff;border-radius:14px;box-shadow:inset 0 2px 10px rgba(0,0,0,.55);padding-left:44px;background-repeat:no-repeat;background-position:15px center;background-size:17px}
+#loginView .authcard input::placeholder{color:rgba(226,232,255,.35)}
+#loginView .authcard input:focus{border-color:var(--lamp);box-shadow:inset 0 2px 10px rgba(0,0,0,.55),0 0 0 3px color-mix(in srgb,var(--lamp) 25%,transparent)}
+#loginView input[type=email]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='m3 7 9 6 9-6'/%3E%3C/svg%3E")}
+#loginView input[type=password]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2'%3E%3Crect x='5' y='11' width='14' height='9' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E")}
+#loginView input[type=text],#loginView #suName{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 4-6 8-6s8 2 8 6'/%3E%3C/svg%3E")}
+#loginView input[type=tel]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2'%3E%3Cpath d='M5 4h4l2 5-3 2a13 13 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z'/%3E%3C/svg%3E")}
+#loginView .loginbtn{background:linear-gradient(135deg,var(--lamp2),var(--lamp) 60%,color-mix(in srgb,var(--lamp) 70%,#000));color:#171106;box-shadow:0 16px 34px color-mix(in srgb,var(--lamp) 38%,transparent);transition:all .4s}
+#loginView .authswitch{color:var(--lamp2)}
+#loginView .authnote{color:rgba(226,232,255,.6)}
+#loginView .autherr{background:rgba(225,29,72,.16);color:#fda4af}
+@media (max-width:720px){
+ #loginView{flex-direction:column;gap:0;padding:16px 14px 26px;justify-content:flex-start}
+ .lamp-scene{width:170px;height:238px;margin-bottom:-58px;z-index:1}
+ .lamp-cone{top:64px;width:280px;height:300px}
+ .lamp-shade{width:104px;height:72px}.lamp-bulb{top:62px;width:28px;height:28px}.lamp-pole{top:72px;bottom:18px}
+ #lampCord{top:60px;left:calc(50% + 34px)}.cord-line{height:54px}
+ .lamp-hint{display:none}
+ #loginView .authcard{padding:26px 20px}
+ #loginView .authcard h1{font-size:1.85rem}
+}
+@media (prefers-reduced-motion:reduce){#loginView .authcard,.lamp-cone{transition:none}}
+
 </style>
 </head>
 <body>
@@ -454,13 +508,21 @@ body{background:radial-gradient(900px 480px at 85% -10%,rgba(0,229,160,.20),tran
 
 <!-- LOGIN / SIGNUP -->
 <div class="authwrap hidden" id="loginView">
+  <div class="lamp-scene">
+    <div class="lamp-cone"></div><div class="lamp-floor-glow"></div>
+    <div class="floor-lamp">
+      <div class="lamp-shade"></div><div class="lamp-bulb"></div><div class="lamp-pole"></div><div class="lamp-base"></div>
+      <button id="lampCord" type="button" aria-label="Pull cord to change light color" title="Pull cord — light color change"><span class="cord-line"></span><span class="cord-knob"></span></button>
+    </div>
+    <div class="lamp-hint">Pull cord · color</div>
+  </div>
   <div class="authcard">
-    <div class="mark">NS</div>
-    <h1>NS IT Academy</h1>
-    <p class="asub">Student Platform — share your link, earn coins, and get a discount on your course fee.</p>
+    <div class="auth-eyebrow">NS IT Academy</div>
+    <h1 id="authTitle">Welcome</h1>
+    <p class="asub" id="authSub">Student Platform — share your link, earn coins, and get a discount on your course fee.</p>
     <div class="authtabs" role="tablist">
       <button type="button" id="tabLogin" class="on">Login</button>
-      <button type="button" id="tabSignup">Create Account</button>
+      <button type="button" id="tabSignup">Sign Up</button>
     </div>
     <form id="loginForm">
       <label for="loginEmail">Email</label>
@@ -2297,5 +2359,33 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
+
+<script>
+/* Lamp login: auto-on after intro, cord cycles accent colors */
+(function(){
+  var view=document.getElementById('loginView'); if(!view) return;
+  var colors=[['#f5c542','#ffdf8a'],['#14b8a6','#5eead4'],['#ec4899','#f9a8d4'],['#22c55e','#86efac'],['#3b82f6','#93c5fd']];
+  var idx=0;
+  function apply(){view.style.setProperty('--lamp',colors[idx][0]);view.style.setProperty('--lamp2',colors[idx][1]);}
+  function turnOn(){ if(!view.classList.contains('hidden')) view.classList.add('lamp-on'); }
+  // auto-on: when login view becomes visible (intro done / skip / no-3d)
+  new MutationObserver(function(){ if(!view.classList.contains('hidden')) setTimeout(turnOn,350); })
+    .observe(view,{attributes:true,attributeFilter:['class']});
+  setTimeout(turnOn,600);
+  var cord=document.getElementById('lampCord');
+  if(cord) cord.addEventListener('click',function(){
+    cord.classList.add('pulled'); setTimeout(function(){cord.classList.remove('pulled')},220);
+    if(!view.classList.contains('lamp-on')){ view.classList.add('lamp-on'); return; }
+    idx=(idx+1)%colors.length; apply();
+  });
+  function heading(signup){
+    var t=document.getElementById('authTitle'), sub=document.getElementById('authSub');
+    if(t) t.textContent=signup?'Sign Up':'Welcome';
+    if(sub) sub.textContent=signup?'Notun student account kholo — admin approve korlei dashboard khulbe.':'Student Platform — share your link, earn coins, and get a discount on your course fee.';
+  }
+  ['tabLogin','goLogin'].forEach(function(id){var el=document.getElementById(id); if(el) el.addEventListener('click',function(){heading(false)});});
+  ['tabSignup','goSignup'].forEach(function(id){var el=document.getElementById(id); if(el) el.addEventListener('click',function(){heading(true)});});
+})();
+</script>
 </body>
 </html>
