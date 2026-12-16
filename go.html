@@ -79,20 +79,29 @@
     (function () {
       'use strict';
 
-      // TEST MODE (2026-12-15, owner order): all click protections removed
-      // so counting can be tested. Every click counts, exactly 12 coins.
-      var COINS_PER_CLICK = 12;
+      var DEFAULT_COIN_PER_100_CLICKS = 10;
       var COUNT_TIMEOUT_MS = 3000; // max wait for counting before redirecting anyway
-      var STUDENT_ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
+
+      // ---- Link protection (NS PRIME gateway style) ----
+      var DEVICE_DAILY_LIMIT = 6;    // counted visits per device per day (all students)
+      var STUDENT_DAILY_CAP = 2000;  // counted visits per student per day
+      var TOKEN_MAX_AGE_SEC = 180 * 24 * 60 * 60; // shared-link token window
+      var STUDENT_ID_RE = /^[A-Za-z0-9_-]{10,128}$/;
+      var BAD_UA_RE = /bot|crawl|spider|curl|wget|python|headless|phantom|scrapy|httpclient/i;
 
       var redirected = false;
       var fallbackTimer = null;
       var knownDirectLink = null;
 
-      function showMessage() {
+      function showMessage(customText) {
         if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
         document.getElementById('loading').style.display = 'none';
-        document.getElementById('message').style.display = 'block';
+        var m = document.getElementById('message');
+        if (customText) {
+          m.querySelector('h1').textContent = 'Maintenance — ektu opekkha koro';
+          m.querySelector('p').textContent = String(customText);
+        }
+        m.style.display = 'block';
       }
 
       function redirect(url) {
@@ -175,11 +184,88 @@
         return 'other';
       }
 
+      // Small non-crypto hash (FNV-1a) — deterrent-grade link token /
+      // device fingerprint, not a security signature.
+      function hash8(str) {
+        var h = 0x811c9dc5;
+        for (var i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = (h * 0x01000193) >>> 0;
+        }
+        return ('0000000' + h.toString(16)).slice(-8);
+      }
+
+      function linkToken(studentId, t) {
+        return hash8(studentId + '.' + t + '.nsit-link-v1');
+      }
+
+      // If the shared link carries t+k, both must check out and t must be
+      // inside the window. Links without a token (old shares) still work.
+      function tokenOk(params, studentId) {
+        var t = params.get('t');
+        var k = params.get('k');
+        if (t === null && k === null) return true;
+        if (!t || !k || !/^\d{9,11}$/.test(t)) return false;
+        var ts = Number(t);
+        var now = Math.floor(Date.now() / 1000);
+        if (ts > now + 86400 || ts < now - TOKEN_MAX_AGE_SEC) return false;
+        return k === linkToken(studentId, t);
+      }
+
+      function isBot() {
+        if (navigator.webdriver) return true;
+        var ua = navigator.userAgent || '';
+        return !ua || BAD_UA_RE.test(ua);
+      }
+
+      function deviceFingerprint() {
+        var tz = '';
+        try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* old browser */ }
+        return hash8((navigator.userAgent || '') + '|' + screen.width + 'x' + screen.height +
+                     '|' + (navigator.language || '') + '|' + tz);
+      }
+
+      // Students who logged in on this browser leave a marker (index.html);
+      // opening their own marketing link here never counts.
+      function isSelfClick(studentId) {
+        try { return window.localStorage.getItem('nsit_self_uid') === studentId; }
+        catch (e) { return false; }
+      }
+
+      // Device daily record: which students this device already counted for
+      // today. Soft layer — clearing storage resets it, unique-visitor
+      // dedupe in Firestore still applies.
+      function deviceRecord(today) {
+        try {
+          var rec = JSON.parse(window.localStorage.getItem('nsit_device_day') || 'null');
+          if (rec && rec.d === today && Array.isArray(rec.s)) return rec;
+        } catch (e) { /* storage blocked/corrupt */ }
+        return { d: today, s: [] };
+      }
+
+      function deviceLimitReached(today, studentId) {
+        var rec = deviceRecord(today);
+        return rec.s.indexOf(studentId) === -1 && rec.s.length >= DEVICE_DAILY_LIMIT;
+      }
+
+      function deviceMarkCounted(today, studentId) {
+        var rec = deviceRecord(today);
+        if (rec.s.indexOf(studentId) === -1) rec.s.push(studentId);
+        try { window.localStorage.setItem('nsit_device_day', JSON.stringify(rec)); }
+        catch (e) { /* storage blocked */ }
+      }
+
       function main() {
         var params = new URLSearchParams(window.location.search);
         var studentId = (params.get('s') || '').trim();
 
-        if (!STUDENT_ID_RE.test(studentId)) {
+        if (!STUDENT_ID_RE.test(studentId) || !tokenOk(params, studentId)) {
+          showMessage();
+          return;
+        }
+
+        // Bots/automation: no count, no redirect (NS PRIME gateway rule).
+        if (isBot()) {
           showMessage();
           return;
         }
@@ -198,43 +284,88 @@
           return;
         }
 
-        var visitorId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : getVisitorId();
+        var visitorId = getVisitorId();
         var today = todayString();
         var source = classifySource(params);
         var hour = new Date().getHours();
         var studentRef = db.collection('students').doc(studentId);
-        // Unique visit doc per click: visitorId is a fresh random UUID on
-        // every load, so this id is already unique per click. The id must
-        // stay exactly {studentId}_{visitorId}_{date} — firestore.rules
-        // isValidVisitCreate rejects any extra suffix, which silently
-        // failed the whole counting transaction (found 2026-12-15).
-        var visitRef = db.collection('visits').doc(
-          studentId + '_' + visitorId + '_' + today);
+        var visitRef = db.collection('visits').doc(studentId + '_' + visitorId + '_' + today);
+        var settingsRef = db.collection('settings').doc('config');
 
-        // Step 1: only check the student exists, is active, has a link.
-        studentRef.get().then(function (snap) {
+        // Step 1: fetch student + settings (+ batch) so admin controls
+        // (maintenance, link pause, batch off, blocked device) apply.
+        Promise.all([studentRef.get(), settingsRef.get()]).then(function (first) {
+          var snap = first[0], setSnap = first[1];
           if (!snap.exists) { showMessage(); return; }
           var student = snap.data() || {};
+          var cfg = setSnap.exists ? (setSnap.data() || {}) : {};
+          if (cfg.maintenanceEnabled === true) { showMessage(cfg.maintenanceNotice); return; }
+          var blocked = Array.isArray(cfg.blockedFingerprints) ? cfg.blockedFingerprints : [];
+          if (blocked.indexOf(deviceFingerprint()) !== -1) { showMessage(); return; }
           var directLink = validHttpUrl(student.directLink);
-          if (student.active !== true || !directLink) { showMessage(); return; }
+          if (student.active !== true || student.linkPaused === true || !directLink) { showMessage(); return; }
+          var batchCheck = student.batchId
+            ? db.collection('batches').doc(student.batchId).get().catch(function(){ return null; })
+            : Promise.resolve(null);
+          return batchCheck.then(function (bsnap) {
+            if (bsnap && bsnap.exists && (bsnap.data() || {}).active === false) { showMessage(); return; }
 
           knownDirectLink = directLink;
+
+          // Self-click / device-limit: visitor still reaches the offer,
+          // the visit just never counts.
+          if (isSelfClick(studentId) || deviceLimitReached(today, studentId)) {
+            redirect(knownDirectLink);
+            return;
+          }
 
           // Step 2: never make the visitor wait more than ~3s for counting.
           fallbackTimer = setTimeout(function () { redirect(knownDirectLink); }, COUNT_TIMEOUT_MS);
 
-          // Step 3: count EVERY click atomically, exactly 12 coins.
+          // Step 3: count this visit once per visitor per day, atomically.
           return db.runTransaction(function (tx) {
-            return tx.get(studentRef)
-              .then(function (studentSnap) {
+            return Promise.all([tx.get(studentRef), tx.get(visitRef), tx.get(settingsRef)])
+              .then(function (results) {
+                var studentSnap = results[0];
+                var visitSnap = results[1];
+                var settingsSnap = results[2];
+
                 if (!studentSnap.exists) return { action: 'message' };
                 var s = studentSnap.data() || {};
                 var link = validHttpUrl(s.directLink);
-                if (s.active !== true || !link) return { action: 'message' };
+                var cfg2 = settingsSnap.exists ? (settingsSnap.data() || {}) : {};
+                if (cfg2.maintenanceEnabled === true) return { action: 'message' };
+                var blocked2 = Array.isArray(cfg2.blockedFingerprints) ? cfg2.blockedFingerprints : [];
+                if (blocked2.indexOf(deviceFingerprint()) !== -1) return { action: 'message' };
+                if (s.active !== true || s.linkPaused === true || !link) return { action: 'message' };
+
+                // Already counted today for this visitor: redirect, no count.
+                if (visitSnap.exists) return { action: 'redirect', url: link };
+
+                // Per-student daily cap (admin override wins): redirect only.
+                var cap = num(s.dailyCapOverride) > 0 ? num(s.dailyCapOverride) : STUDENT_DAILY_CAP;
+                if (s.todayDate === today && num(s.todayVisits) >= cap) {
+                  return { action: 'redirect', url: link };
+                }
+
+                var rate = DEFAULT_COIN_PER_100_CLICKS;
+                if (settingsSnap.exists) {
+                  var configured = Number((settingsSnap.data() || {}).coinPer100Clicks);
+                  if (isFinite(configured) && configured >= 0) rate = configured;
+                }
+                // Per-student coin rate override (admin set; 0 = no coins).
+                if (s.coinRateOverride != null && isFinite(Number(s.coinRateOverride)) && Number(s.coinRateOverride) >= 0) {
+                  rate = Number(s.coinRateOverride);
+                }
 
                 var oldTotalVisits = num(s.totalVisits);
                 var newTotalVisits = oldTotalVisits + 1;
-                var delta = COINS_PER_CLICK; // exactly 12, settings/overrides ignored
+
+                // Coins are earned on cumulative visits, so fractional
+                // progress is never lost between visits.
+                var delta = Math.floor(newTotalVisits * rate / 100) -
+                            Math.floor(oldTotalVisits * rate / 100);
+                if (delta < 0) delta = 0; // rate was lowered; never take coins away
 
                 var todayVisits, todayCoins;
                 if (s.todayDate !== today) {
@@ -279,6 +410,7 @@
                   date: today,
                   source: source,
                   hour: hour,
+                  fp: deviceFingerprint(),
                   createdAt: firebase.firestore.FieldValue.serverTimestamp()
                 });
 
@@ -298,6 +430,7 @@
                 return { action: 'redirect', url: link };
               });
           }).then(function (result) {
+            deviceMarkCounted(today, studentId);
             if (result && result.action === 'message') {
               showMessage();
             } else {
@@ -308,6 +441,7 @@
             // destination is known: send the visitor there anyway.
             if (window.console && console.warn) console.warn('Visit counting failed:', err);
             redirect(knownDirectLink);
+          });
           });
         }).catch(function (err) {
           if (window.console && console.warn) console.warn('Student lookup failed:', err);
