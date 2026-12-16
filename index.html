@@ -2135,5 +2135,115 @@ function loadPublicSettings(){
   }
 })();
 </script>
+<style>
+.ov2{margin:13px 0}.ov2 h4{font-size:.95rem;margin-bottom:4px}.ov2 .sub{font-size:.76rem;color:var(--tx2);line-height:1.55;margin-bottom:10px}
+.room{position:relative;height:430px;border-radius:18px;overflow:hidden;background:linear-gradient(#eaf6ff 0 42%,#dbeafe 42% 55%,#c8a87a 55%);border:1px solid var(--bd);perspective:700px}
+.room:before{content:"NS IT ACADEMY";position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#0b2e4f;color:#fff;font-weight:900;letter-spacing:.12em;padding:8px 16px;border-radius:8px;font-size:.8rem;white-space:nowrap}
+.room:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-30px;height:190px;background:repeating-linear-gradient(90deg,rgba(90,55,20,.25) 0 2px,transparent 2px 54px),repeating-linear-gradient(0deg,rgba(90,55,20,.2) 0 2px,transparent 2px 34px),linear-gradient(#d9b98c,#b98d5a);transform:rotateX(58deg);transform-origin:bottom}
+.win{position:absolute;top:58px;width:74px;height:92px;background:linear-gradient(#fff,#bae6fd);border:5px solid #334155;border-radius:4px;opacity:.9}
+.desk{position:absolute;width:31%;z-index:2;background:none;border:none;cursor:pointer;text-align:center;font-family:var(--f)}
+.desk .person{font-size:34px;display:block;animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.desk .top{height:34px;background:linear-gradient(#a9743f,#7c4f27);border-radius:6px 6px 3px 3px;box-shadow:0 10px 14px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px}
+.desk .plate{display:inline-block;margin-top:5px;background:#fff;border:1px solid var(--bd);border-radius:100px;padding:3px 8px;font-size:.64rem;font-weight:900;color:var(--tx)}
+.desk .lv{display:block;font-size:.6rem;font-weight:900;color:#b45309;margin-top:2px}
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:8px}.chip{flex:none;border:1px solid var(--bd);background:var(--s2);border-radius:100px;padding:8px 12px;font-weight:800;font-size:.76rem;cursor:pointer}.chip.on{background:var(--em);color:#fff;border-color:var(--em)}
+.chatbox{height:230px;overflow-y:auto;background:var(--s2);border:1px solid var(--bd);border-radius:14px;padding:11px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:86%;padding:9px 11px;border-radius:14px;font-size:.8rem;line-height:1.55}.msg.bot{background:#fff;border:1px solid var(--bd);align-self:flex-start;border-bottom-left-radius:4px}.msg.me{background:var(--em);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.chatrow{display:flex;gap:8px;margin-top:9px}.chatrow input{flex:1;min-width:0;border:1px solid var(--bd);border-radius:12px;padding:12px;font:600 .85rem var(--f)}.chatrow button{background:var(--em);color:#fff;border:none;border-radius:12px;padding:0 18px;font-weight:900}
+.quick{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.quick button{border:1px solid var(--embd);background:var(--emb);color:var(--em);border-radius:100px;padding:7px 11px;font-weight:800;font-size:.72rem;cursor:pointer}
+.feed-item{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--bd);font-size:.79rem;line-height:1.5}.feed-item time{margin-left:auto;color:var(--tx3);font-size:.66rem;font-weight:700;white-space:nowrap}
+.task{display:flex;gap:10px;align-items:flex-start;padding:11px;border:1px solid var(--bd);border-radius:13px;margin-bottom:9px;background:var(--s2)}.task.done{border-color:var(--embd);background:var(--emb)}.task .box{font-size:1.15rem}.task b{font-size:.84rem}.task p{font-size:.75rem;color:var(--tx2);line-height:1.5}
+.badge{display:inline-block;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#451a03;font-weight:900;font-size:.7rem;border-radius:100px;padding:5px 11px}
+.meet-line{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--bd);font-size:.8rem;line-height:1.55}.meet-line b{white-space:nowrap}
+.lvl-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid var(--bd);font-size:.79rem}.lvl-row .bar{flex:1;height:8px;background:var(--s3);border-radius:100px;overflow:hidden}.lvl-row .bar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+</style>
+<script>
+(function(){
+var OFF=[['Arif','Link Officer','🔗'],['Sumon','Traffic Officer','🖱️'],['Tanvir','Rank Officer','🏆'],['Rafi','Time Officer','⏰'],['Inspector Rana','Guard Officer','🛡️'],['Milon','Target Officer','🎯']];
+var cur=1, chat=[];
+function el(id){return document.getElementById(id)}
+function safe(fn,d){try{return fn()}catch(e){return d}}
+function level(i){var score=safe(function(){return num(me.totalVisits)+num(me.totalCoinsEarned)*2},0)+i*37;var lv=Math.min(5,1+Math.floor(score/500));var pct=Math.min(100,Math.round((score%500)/5));if(lv>=5)pct=100;return{lv:lv,pct:pct,score:score}}
+function answer(q){
+ q=(q||'').toLowerCase();
+ var today=safe(function(){return todayVisitsOf(me)},0),coin=safe(function(){return todayCoinsOf(me)},0),bal=safe(function(){return num(me.coins)},0);
+ var ranks=safe(myRanks,{today:'-',total:'-'}),top=safe(topSource,null),bh=safe(bestHour,null),target=safe(dailyTarget,200);
+ var name=OFF[cur][0];
+ if(/rank|#|position/.test(q))return 'Tumi aj batch e #'+ranks.today+' / '+ranks.total+'. Sondhyay ekta bhalo post dile rank up hobe.';
+ if(/source|facebook|whatsapp|kotha/.test(q))return top?('Sobcheye beshi traffic asche '+SOURCES[top.key].label+' theke ('+fmt(top.value)+' visit). Oikhane age post dao.'):'Aj source data ekhono nai. Facebook post + WhatsApp share diye shuru koro.';
+ if(/time|kokhon|somoy/.test(q))return bh?('Tomar peak time '+hourLabel(bh.hour)+'. Tar 30 min age post dao.'): 'Sondhya 7–10 tay post dao, oi somoy manush beshi online thake.';
+ if(/coin|balance|taka/.test(q))return 'Ajke +'+fmt(coin)+' coin, balance '+fmt(bal)+' coin. Convert korte Wallet theke WhatsApp button chap dao.';
+ if(/target|goal/.test(q))return 'Ajker target '+fmt(target)+' visit, hoyeche '+fmt(today)+', baki '+fmt(Math.max(0,target-today))+'.';
+ if(/link/.test(q))return safe(function(){return me.directLink},null)?'Tomar marketing link active ache. Home theke COPY MY LINK kore share koro.':'Direct link set hoy nai, admin ke bolo bosiye dite.';
+ if(/guard|safe|click.*nij|vpn/.test(q))return 'Nijer link e nije click, VPN, click exchange koro na — coin cancel hote pare. Real visitor ano.';
+ if(/hello|hi|salam|assalamu/.test(q))return 'Salam! Ami '+name+', '+OFF[cur][1]+'. Click, rank, source, time, coin — ja jante chao bolo.';
+ return 'Ajke '+fmt(today)+' visit, +'+fmt(coin)+' coin, rank #'+ranks.today+'. Target '+fmt(today)+'/'+fmt(target)+'. '+(today<target?'Link ta Facebook + WhatsApp e share koro.':'Target complete, great!');
+}
+function renderChat(){
+ var box=el('ov2Chat');if(!box)return;
+ box.innerHTML=chat.map(function(m){return '<div class="msg '+(m.me?'me':'bot')+'">'+esc(m.text)+'</div>'}).join('');
+ box.scrollTop=box.scrollHeight;
+ document.querySelectorAll('.ov2 .chip').forEach(function(c,i){c.classList.toggle('on',i===cur)});
+}
+function ask(q){if(!q)return;chat.push({me:1,text:q});chat.push({text:answer(q)});renderChat()}
+function tasks(){
+ var today=safe(function(){return todayVisitsOf(me)},0),target=safe(dailyTarget,200),top=safe(topSource,null),ranks=safe(myRanks,{today:99});
+ return [
+  {done:today>=Math.ceil(target/2),t:'Target er ordhek puron koro',p:fmt(today)+'/'+fmt(Math.ceil(target/2))+' visit — link share chaliye jao.'},
+  {done:!!top&&top.value>=10,t:'Ek source theke 10 visit ano',p:top?(SOURCES[top.key].label+' theke '+fmt(top.value)+' visit'):'Facebook/WhatsApp theke traffic ano.'},
+  {done:ranks.today<=3,t:'Top 3 rank e utho',p:'Ekhn rank #'+ranks.today}
+ ];}
+function renderOv2(){
+ var room=el('ov2Room');if(!room||!window.me&&typeof me==='undefined')return;
+ var pos=[[2,140],[35,140],[68,140],[2,285],[35,285],[68,285]];
+ room.innerHTML='<div class="win" style="left:18px"></div><div class="win" style="right:18px"></div>'+OFF.map(function(o,i){
+  var L=level(i);return '<button class="desk" data-off="'+i+'" style="left:'+pos[i][0]+'%;top:'+pos[i][1]+'px"><span class="person">'+o[2]+'</span><span class="top">💻</span><span class="plate">'+o[0]+'</span><span class="lv">⭐ Level '+L.lv+'</span></button>'}).join('');
+ room.querySelectorAll('[data-off]').forEach(function(b){b.onclick=function(){cur=+b.dataset.off;chat.push({text:OFF[cur][0]+' report dicche: '+answer('report')});renderChat();el('ov2ChatCard').scrollIntoView({behavior:'smooth'})}});
+ var ts=tasks(),done=ts.filter(function(t){return t.done}).length;
+ el('ov2Tasks').innerHTML=ts.map(function(t){return '<div class="task'+(t.done?' done':'')+'"><span class="box">'+(t.done?'✅':'⬜')+'</span><div><b>'+t.t+'</b><p>'+t.p+'</p></div></div>'}).join('')+(done===3?'<span class="badge">🏅 Daily Task Badge unlocked!</span>':'<span class="badge">'+done+'/3 task complete</span>');
+ var feed=[];
+ safe(function(){myVisits.slice(0,5).forEach(function(v){var s=SOURCES[v.source]||SOURCES.direct;feed.push(['🖱️',s.label+' theke notun click',timeAgo(v.createdAt)])})},null);
+ safe(function(){coinHistory.slice(0,4).forEach(function(h){feed.push(['🪙',(h.title||'Coin update')+' '+(num(h.amount)>=0?'+':'')+fmt(h.amount)+' coin',timeAgo(h.createdAt)])})},null);
+ var ranks=safe(myRanks,{today:'-'});
+ feed.unshift(['🏆','Ekhn tomar rank #'+ranks.today,'live']);
+ el('ov2Feed').innerHTML=feed.slice(0,8).map(function(f){return '<div class="feed-item"><span>'+f[0]+'</span><span>'+esc(f[1])+'</span><time>'+esc(f[2]||'')+'</time></div>'}).join('');
+ var series=safe(function(){return visitSeries(7)},[]),week=series.reduce(function(s,d){return s+d.visits},0);
+ var top=safe(topSource,null),bh=safe(bestHour,null);
+ var lines=[
+  ['Arif 🔗',safe(function(){return me.directLink},null)?'Link active, tracking cholche.':'Link set nai, admin ke bolo.'],
+  ['Sumon 🖱️','Last 7 dine '+fmt(week)+' visit'+(top?', top source '+SOURCES[top.key].label:'')+'.'],
+  ['Tanvir 🏆','Ajker rank #'+ranks.today+'.'],
+  ['Rafi ⏰',bh?'Peak time '+hourLabel(bh.hour)+', tar age post dao.':'Sondhya 7–10 tay post dao.'],
+  ['Rana 🛡️','Self-click/VPN bad, real visitor ano.'],
+  ['Milon 🎯','Ajker target '+fmt(safe(function(){return todayVisitsOf(me)},0))+'/'+fmt(safe(dailyTarget,200))+' visit.']];
+ el('ov2Meeting').innerHTML=lines.map(function(l){return '<div class="meet-line"><b>'+l[0]+'</b><span>'+esc(l[1])+'</span></div>'}).join('');
+ el('ov2Levels').innerHTML=OFF.map(function(o,i){var L=level(i);return '<div class="lvl-row"><span>'+o[2]+' <b>'+o[0]+'</b></span><span class="bar"><i style="width:'+L.pct+'%"></i></span><b>Lv '+L.lv+'</b></div>'}).join('');
+}
+function init(){
+ var sec=el('screen-office');if(!sec||el('ov2Room'))return;
+ var wrap=document.createElement('div');
+ wrap.innerHTML=
+ '<div class="card ov2"><h4>🏢 3D Office Room</h4><p class="sub">Officer er desk e tap koro — report + chat khulbe.</p><div class="room" id="ov2Room"></div></div>'+
+ '<div class="card ov2" id="ov2ChatCard"><h4>💬 Officer Live Chat</h4><p class="sub">Officer select kore question koro, live data theke answer dibe.</p><div class="chips">'+OFF.map(function(o,i){return '<button class="chip" data-chip="'+i+'">'+o[2]+' '+o[0]+'</button>'}).join('')+'</div><div class="chatbox" id="ov2Chat"></div><div class="quick">'+['Ajke click kotto?','Amar rank koto?','Best time kokhon?','Coin kotto?','Target kotto baki?'].map(function(q){return '<button data-q="'+q+'">'+q+'</button>'}).join('')+'</div><div class="chatrow"><input id="ov2Input" placeholder="Officer ke question koro…"><button id="ov2Send">Send</button></div></div>'+
+ '<div class="card ov2"><h4>🔴 Live Activity Feed</h4><div id="ov2Feed"></div></div>'+
+ '<div class="card ov2"><h4>🎯 Officer Daily Task</h4><p class="sub">3 ta task complete korlei badge.</p><div id="ov2Tasks"></div></div>'+
+ '<div class="card ov2"><h4>🤝 Meeting Room — Weekly Summary</h4><div id="ov2Meeting"></div></div>'+
+ '<div class="card ov2"><h4>⭐ Officer Levels</h4><p class="sub">Tomar performance barlei officer level up hobe.</p><div id="ov2Levels"></div></div>';
+ var alert=sec.querySelector('.alert-card');
+ sec.insertBefore(wrap,alert?alert.nextSibling:sec.firstChild);
+ wrap.querySelectorAll('[data-chip]').forEach(function(c){c.onclick=function(){cur=+c.dataset.chip;chat.push({text:'Ami '+OFF[cur][0]+', '+OFF[cur][1]+'. Ki jante chao?'});renderChat()}});
+ wrap.querySelectorAll('[data-q]').forEach(function(c){c.onclick=function(){ask(c.dataset.q)}});
+ el('ov2Send').onclick=function(){ask(el('ov2Input').value.trim());el('ov2Input').value=''};
+ el('ov2Input').addEventListener('keydown',function(e){if(e.key==='Enter')el('ov2Send').click()});
+ chat=[{text:'Salam! Ami Sumon, Traffic Officer. Click, rank, source, time ba coin niye question koro.'}];
+ renderChat();renderOv2();
+ if(typeof renderOffice==='function'){var orig=renderOffice;renderOffice=function(){orig();renderOv2()};}
+ setInterval(function(){if(sec.classList.contains('on')||sec.offsetParent)renderOv2()},15000);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+
 </body>
 </html>
