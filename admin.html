@@ -157,6 +157,18 @@
   .of-item{padding:8px 0;border-bottom:1px solid #eef2f7;font-size:13.5px}
   .inbox-item{background:#fff;border-radius:14px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
   body.simple .adv{display:none!important}
+
+  #loginView{background:radial-gradient(900px 500px at 15% 10%,#14532d 0,transparent 60%),radial-gradient(800px 500px at 90% 90%,#7c5a00 0,transparent 55%),linear-gradient(140deg,#071a2e,#0b2a4a 55%,#0d3b2e)}
+  .login-wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:34px;align-items:center;width:100%;max-width:980px}
+  .login-hero{color:#fff}.login-hero h1{font-size:44px;line-height:1.08;margin:14px 0}.login-hero p{color:#cfe8dc;font-size:16px;line-height:1.6}
+  .login-feats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}.login-feats div{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:13px;font-weight:700}
+  .login-card{animation:rise .6s ease both}@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  @media(max-width:820px){.login-wrap{grid-template-columns:1fr}.login-hero h1{font-size:32px}.login-feats{display:none}}
+  .quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .quick-btn{border:0;border-radius:16px;padding:17px 13px;text-align:left;cursor:pointer;color:#fff;background:linear-gradient(135deg,#0b2a4a,#0f766e);box-shadow:0 10px 24px rgba(11,42,74,.18);transition:.2s}
+  .quick-btn:hover{transform:translateY(-3px)}.quick-btn b{display:block;font-size:16px;margin:6px 0 3px}.quick-btn span{font-size:12px;opacity:.85}.quick-btn .qi{font-size:24px}
+  .status-strip{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.status-pill{background:#e8f6ef;border:1px solid #bfe6d2;color:#14532d;border-radius:999px;padding:7px 12px;font-weight:800;font-size:13px}
+  .status-pill.warn{background:#fff4d6;border-color:#f0d48a;color:#7c5a00}.status-pill.bad{background:#ffe4e6;border-color:#fecdd3;color:#881337}
 </style>
 </head>
 <body>
@@ -164,7 +176,10 @@
 <div id="bootView"><span class="spinner"></span> Loading NS IT Admin Panel…</div>
 
 <!-- ================= LOGIN ================= -->
-<div id="loginView" class="hidden">
+<div id="loginView" class="hidden"><div class="login-wrap">
+  <div class="login-hero"><div class="brand-badge">NS</div><h1>NS IT Academy<br>Admin Control Center</h1>
+  <p>Student, batch, direct link, coin, notice, maintenance — puro academy ek jayga theke control koro.</p>
+  <div class="login-feats"><div>🏠 Home Dashboard</div><div>🤖 AI Office</div><div>📥 Inbox</div><div>🎛️ Full Control</div></div></div>
   <div class="login-card">
     <div class="brand-badge">NS</div>
     <h1>NS IT Student Platform</h1>
@@ -179,7 +194,7 @@
         <button type="button" class="btn" id="forgotBtn" style="margin-top:8px;width:100%">Forgot password? Reset email pathao</button>
     </form>
     <div class="login-note"><strong>First-time setup:</strong> create your admin user in Firebase Console → Authentication, then add a document <code>admins/{your-uid}</code> in Firestore (with an <code>email</code> field) — or list your email in <code>settings/config</code> → <code>adminEmails</code>. Only those accounts can open this panel.</div>
-  </div>
+  </div></div>
 </div>
 
 <!-- ================= APP ================= -->
@@ -198,8 +213,8 @@
       <button data-page="batches" class="adv">👥 Batches</button>
       <button data-page="redeems">🎁 Redeem Requests <span class="badge hidden" id="redeemBadge">0</span></button>
       <button data-page="control" class="adv">🎛️ Control</button>
-      <button data-page="settings" class="adv">
-      <button data-page="guide">📖 Bangla Guide</button>⚙️ Settings</button>
+      <button data-page="settings" class="adv">⚙️ Settings</button>
+      <button data-page="guide">📖 Bangla Guide</button>
     </nav>
     <div class="sidebar-foot"><button class="btn btn-sm" id="simpleToggle" style="margin-bottom:9px">✨ Simple Mode: OFF</button>
       <div class="email" id="adminEmailLabel"></div>
@@ -225,6 +240,21 @@
         <div class="stat emerald"><div class="num" id="statTodayClicks">–</div><div class="lbl">🖱️ Today Clicks</div></div>
         <div class="stat emerald"><div class="num" id="statActive">–</div><div class="lbl">Active Students</div></div>
       </div>
+
+      <div class="status-strip" id="homeStatus"></div>
+      <div class="card"><h3>🎛️ Full Control — Quick Actions</h3><p class="hint">Puro NS IT Academy ekhan theke control koro.</p>
+      <div class="quick-grid">
+        <button class="quick-btn" data-goto="students"><span class="qi">🎓</span><b>Students</b><span>Approve, edit, link, coin</span></button>
+        <button class="quick-btn" data-goto="batches"><span class="qi">👥</span><b>Batches</b><span>Batch on/off, student group</span></button>
+        <button class="quick-btn" data-goto="inbox"><span class="qi">📥</span><b>Inbox</b><span>Pending approval/request</span></button>
+        <button class="quick-btn" data-goto="office"><span class="qi">🤖</span><b>AI Office</b><span>Officer live report</span></button>
+        <button class="quick-btn" data-goto="control"><span class="qi">📢</span><b>Notice</b><span>Student der announcement</span></button>
+        <button class="quick-btn" data-goto="control"><span class="qi">🛠️</span><b>Maintenance</b><span>Website on/off + notice</span></button>
+        <button class="quick-btn" data-goto="settings"><span class="qi">🪙</span><b>Coin Settings</b><span>Rate, target, redeem tier</span></button>
+        <button class="quick-btn" data-goto="control"><span class="qi">📊</span><b>Reports & Backup</b><span>Batch CSV, fraud, backup</span></button>
+        <button class="quick-btn" data-goto="redeems"><span class="qi">🎁</span><b>Redeems</b><span>Coin request review</span></button>
+        <button class="quick-btn" data-goto="guide"><span class="qi">📖</span><b>Bangla Guide</b><span>Panel chalano shikho</span></button>
+      </div></div>
       <div class="card">
         <h3>How earning works</h3>
         <p class="hint" id="earnSummary">Loading settings…</p>
@@ -605,6 +635,7 @@
     $('loginView').classList.add('hidden');
     $('appView').classList.remove('hidden');
     $('adminEmailLabel').textContent = currentAdmin.email || '';
+    gotoPage('overview');
   }
 
   if (!configReady()) {
@@ -743,6 +774,11 @@
 
   /* ================= Overview ================= */
   function renderOverview() { renderOfficeInbox();
+    var hs=$('homeStatus'); if(hs){var st=settings||{};hs.innerHTML=
+      '<span class="status-pill '+(st.maintenanceEnabled?'bad':'')+'">'+(st.maintenanceEnabled?'🛠️ Maintenance ON':'✅ Website Live')+'</span>'+
+      '<span class="status-pill '+(st.signupEnabled===false?'warn':'')+'">'+(st.signupEnabled===false?'🚫 Signup OFF':'✅ Signup ON')+'</span>'+
+      '<span class="status-pill '+(st.leaderboardEnabled===false?'warn':'')+'">🏆 Leaderboard '+(st.leaderboardEnabled===false?'OFF':'ON')+'</span>'+
+      '<span class="status-pill">🪙 100 click = '+fmt(st.coinPer100Clicks||0)+' coin</span>';}
     var totalVisits = 0, coinsIssued = 0;
     students.forEach(function (s) { totalVisits += num(s.totalVisits); coinsIssued += num(s.totalCoinsEarned); });
     var pending = redeemRequests.filter(function (r) { return r.status === 'pending'; }).length;
