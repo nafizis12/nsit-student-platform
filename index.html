@@ -443,7 +443,8 @@ body{background:radial-gradient(900px 480px at 85% -10%,rgba(0,229,160,.20),tran
 #loginView.lamp-on .lamp-bulb{background:radial-gradient(circle,#fff 0,var(--lamp2) 45%,var(--lamp) 100%);box-shadow:0 0 34px 14px color-mix(in srgb,var(--lamp) 65%,transparent),0 0 90px 40px color-mix(in srgb,var(--lamp) 30%,transparent)}
 .lamp-pole{position:absolute;top:92px;bottom:26px;left:50%;transform:translateX(-50%);width:7px;border-radius:99px;background:linear-gradient(90deg,#0d1322,#3a435f,#0d1322)}
 .lamp-base{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:112px;height:20px;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#465273,#121a2e 75%);box-shadow:0 12px 22px rgba(0,0,0,.6)}
-#lampCord{position:absolute;top:78px;left:calc(50% + 44px);background:none;border:none;cursor:pointer;padding:6px;display:flex;flex-direction:column;align-items:center;z-index:3;-webkit-tap-highlight-color:transparent}
+#lampCord{position:absolute;top:78px;left:calc(50% + 44px);background:none;border:none;cursor:pointer;padding:6px 22px 18px;margin:-6px -22px -18px;display:flex;flex-direction:column;align-items:center;z-index:50;pointer-events:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#lampCord .cord-line,#lampCord .cord-knob{pointer-events:none}
 .cord-line{width:2px;height:74px;background:repeating-linear-gradient(180deg,#cbd5e1 0 4px,#64748b 4px 8px);transition:height .18s}
 #lampCord:active .cord-line,#lampCord.pulled .cord-line{height:96px}
 .cord-knob{width:16px;height:22px;border-radius:8px;background:linear-gradient(180deg,var(--lamp2),var(--lamp));box-shadow:0 0 14px color-mix(in srgb,var(--lamp) 70%,transparent);transition:background .4s}
@@ -471,7 +472,7 @@ body{background:radial-gradient(900px 480px at 85% -10%,rgba(0,229,160,.20),tran
 #loginView .autherr{background:rgba(225,29,72,.16);color:#fda4af}
 @media (max-width:720px){
  #loginView{flex-direction:column;gap:0;padding:16px 14px 26px;justify-content:flex-start}
- .lamp-scene{width:170px;height:238px;margin-bottom:-58px;z-index:1}
+ .lamp-scene{width:170px;height:238px;margin-bottom:-58px;z-index:3}
  .lamp-cone{top:64px;width:280px;height:300px}
  .lamp-shade{width:104px;height:72px}.lamp-bulb{top:62px;width:28px;height:28px}.lamp-pole{top:72px;bottom:18px}
  #lampCord{top:60px;left:calc(50% + 34px)}.cord-line{height:54px}
@@ -2373,11 +2374,24 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     .observe(view,{attributes:true,attributeFilter:['class']});
   setTimeout(turnOn,600);
   var cord=document.getElementById('lampCord');
-  if(cord) cord.addEventListener('click',function(){
-    cord.classList.add('pulled'); setTimeout(function(){cord.classList.remove('pulled')},220);
-    if(!view.classList.contains('lamp-on')){ view.classList.add('lamp-on'); return; }
+  var lastPull=0;
+  function pull(e){
+    if(e){ e.preventDefault(); e.stopPropagation(); }
+    var now=Date.now();
+    if(now-lastPull<280) return; /* one cycle per tap/pull, ignore duplicate pointer+click */
+    lastPull=now;
+    if(cord){ cord.classList.remove('pulled'); void cord.offsetWidth; cord.classList.add('pulled');
+      setTimeout(function(){cord.classList.remove('pulled')},240); }
+    if(!view.classList.contains('lamp-on')){ view.classList.add('lamp-on'); apply(); return; }
     idx=(idx+1)%colors.length; apply();
-  });
+  }
+  if(cord){
+    /* pointerdown: fires on tap AND on drag-pull start (click alone misses drags) */
+    cord.addEventListener('pointerdown',pull);
+    cord.addEventListener('click',pull);
+    cord.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ pull(e); } });
+  }
+  apply();
   function heading(signup){
     var t=document.getElementById('authTitle'), sub=document.getElementById('authSub');
     if(t) t.textContent=signup?'Sign Up':'Welcome';
