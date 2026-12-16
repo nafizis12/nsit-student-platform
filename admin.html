@@ -147,6 +147,16 @@
     .topbar h1{font-size:19px}
     .card{padding:17px}
   }
+
+  .of-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+  .of-card{background:#fff;border-radius:16px;padding:18px;box-shadow:var(--shadow);border-top:4px solid var(--emerald)}
+  .of-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .of-ava{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--emerald));display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+  .of-dot{width:10px;height:10px;border-radius:50%;background:#22c55e;display:inline-block}
+  .of-stat{background:#f1f7f4;border-radius:10px;padding:10px 12px;font-weight:700;color:var(--navy);margin:8px 0}
+  .of-item{padding:8px 0;border-bottom:1px solid #eef2f7;font-size:13.5px}
+  .inbox-item{background:#fff;border-radius:14px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+  body.simple .adv{display:none!important}
 </style>
 </head>
 <body>
@@ -181,14 +191,17 @@
       </div>
     </div>
     <nav class="nav" id="mainNav">
-      <button data-page="overview" class="active">📊 Overview</button>
+      <button data-page="overview" class="active">🏠 Home Dashboard</button>
+      <button data-page="office">🤖 AI Office</button>
+      <button data-page="inbox">📥 Inbox <span class="badge hidden" id="inboxBadge">0</span></button>
       <button data-page="students">🎓 Students <span class="badge hidden" id="pendingBadge">0</span></button>
-      <button data-page="batches">👥 Batches</button>
+      <button data-page="batches" class="adv">👥 Batches</button>
       <button data-page="redeems">🎁 Redeem Requests <span class="badge hidden" id="redeemBadge">0</span></button>
-      <button data-page="control">🎛️ Control</button>
-      <button data-page="settings">⚙️ Settings</button>
+      <button data-page="control" class="adv">🎛️ Control</button>
+      <button data-page="settings" class="adv">
+      <button data-page="guide">📖 Bangla Guide</button>⚙️ Settings</button>
     </nav>
-    <div class="sidebar-foot">
+    <div class="sidebar-foot"><button class="btn btn-sm" id="simpleToggle" style="margin-bottom:9px">✨ Simple Mode: OFF</button>
       <div class="email" id="adminEmailLabel"></div>
       <button class="btn btn-sm" id="logoutBtn">Sign Out</button>
     </div>
@@ -209,6 +222,7 @@
         <div class="stat gold"><div class="num" id="statCoins">–</div><div class="lbl">Coins Issued (all time)</div></div>
         <div class="stat gold"><div class="num" id="statRedeems">–</div><div class="lbl">Pending Redeems</div></div>
         <div class="stat gold"><div class="num" id="statPending">–</div><div class="lbl">⏳ Pending Approvals</div></div>
+        <div class="stat emerald"><div class="num" id="statTodayClicks">–</div><div class="lbl">🖱️ Today Clicks</div></div>
         <div class="stat emerald"><div class="num" id="statActive">–</div><div class="lbl">Active Students</div></div>
       </div>
       <div class="card">
@@ -230,6 +244,15 @@
       </div>
     </section>
 
+
+    <section id="page-office" class="hidden"><div class="of-grid" id="officeGrid"></div></section>
+    <section id="page-inbox" class="hidden"><div id="inboxList"></div></section>
+    <section id="page-guide" class="hidden"><div class="card"><h3>📖 Bangla Guide</h3>
+      <div class="of-item"><b>1. Student approve:</b> Inbox ba Students page theke pending student approve kore batch + Adsterra direct link bosao.</div>
+      <div class="of-item"><b>2. Coin rate:</b> Settings theke 100 click e kotto coin set koro.</div>
+      <div class="of-item"><b>3. Control:</b> Control Center theke signup/leaderboard/maintenance on-off, notice, fraud alert dekho.</div>
+      <div class="of-item"><b>4. Coin convert:</b> Student WhatsApp e chaile Control Center theke coin kete record rakho.</div>
+      <div class="of-item"><b>5. Simple Mode:</b> Sidebar er button chap dile advanced menu lukiye jabe.</div></div></section>
     <!-- ===== Students ===== -->
     <section id="page-students" class="hidden">
       <div class="card" id="pendingCard">
@@ -538,7 +561,10 @@
 
   /* ================= Navigation ================= */
   var pageMeta = {
-    overview: ['Overview', 'Platform summary at a glance'],
+    overview: ['🏠 Home Dashboard', 'Ajker sob hisab ek screen e'],
+    office: ['🤖 AI Office', 'Officer der live report'],
+    inbox: ['📥 Inbox', 'Pending approval ar request'],
+    guide: ['📖 Bangla Guide', 'Admin panel kivabe chalabe'],
     students: ['Students', 'Add students, manage direct links and coins'],
     batches: ['Batches', 'Group students by batch'],
     redeems: ['Redeem Requests', 'Approve coin-for-discount requests'],
@@ -561,6 +587,7 @@
     b.addEventListener('click', function () { gotoPage(b.dataset.goto); });
   });
   $('menuBtn').addEventListener('click', function () { $('sidebar').classList.toggle('open'); });
+  $('simpleToggle').addEventListener('click', function(){var on=document.body.classList.toggle('simple'); this.textContent='✨ Simple Mode: '+(on?'ON':'OFF');});
 
   /* ================= Firebase init ================= */
   function configReady() {
@@ -715,7 +742,7 @@
   }
 
   /* ================= Overview ================= */
-  function renderOverview() {
+  function renderOverview() { renderOfficeInbox();
     var totalVisits = 0, coinsIssued = 0;
     students.forEach(function (s) { totalVisits += num(s.totalVisits); coinsIssued += num(s.totalCoinsEarned); });
     var pending = redeemRequests.filter(function (r) { return r.status === 'pending'; }).length;
@@ -744,6 +771,36 @@
         '<td>' + esc(s.batchName || '—') + '</td><td class="coin">🪙 ' + fmt(s.coins) + '</td>' +
         '<td>' + fmt(s.totalVisits) + '</td></tr>';
     }).join('') : '<tr><td colspan="5" class="empty">No students yet. Add your first student from the Students page.</td></tr>';
+  }
+
+
+  function renderOfficeInbox(){
+    var today=todayStr();
+    var todayClicks=students.reduce(function(a,s){return a+(s.todayDate===today?num(s.todayVisits):0);},0);
+    var todayCoins=students.reduce(function(a,s){return a+(s.todayDate===today?num(s.todayCoins):0);},0);
+    var pend=students.filter(function(s){return studentStatus(s)==='pending';});
+    var active=students.filter(function(s){return s.active===true;});
+    var paused=students.filter(function(s){return s.linkPaused===true;});
+    var top=active.slice().sort(function(a,b){return (b.todayDate===today?num(b.todayVisits):0)-(a.todayDate===today?num(a.todayVisits):0);})[0];
+    var el=$('statTodayClicks'); if(el) el.textContent=fmt(todayClicks);
+    var officers=[
+      ['✅','Rahim','Approvals Officer',pend.length+' pending approval',pend.length?'Inbox theke approve kore batch+link bosao':'Sob approval clear ache'],
+      ['📈','Sumon','Traffic Officer','Ajke '+fmt(todayClicks)+' click',top?('Top: '+top.name+' ('+fmt(top.todayDate===today?top.todayVisits:0)+' click)'):'Ajke ekhono click ashe nai'],
+      ['🛡️','Inspector Rana','Fraud Officer',paused.length+' link paused','Fraud alert Control Center e dekho'],
+      ['🪙','Arif','Coin Officer','Ajke +'+fmt(todayCoins)+' coin','Coin convert record Control Center e'],
+      ['👥','Milon','Batch Officer',batches.length+' batch · '+active.length+' active student','Batch report Control Center theke CSV']
+    ];
+    var g=$('officeGrid'); if(g) g.innerHTML=officers.map(function(o){
+      return '<div class="of-card"><div class="of-head"><div class="of-ava">'+o[0]+'</div><div><b>'+o[1]+'</b><br><span class="muted small">'+o[2]+'</span> <span class="of-dot"></span></div></div><div class="of-stat">'+esc(o[3])+'</div><div class="of-item">'+esc(o[4])+'</div></div>';
+    }).join('');
+    var pendR=redeemRequests.filter(function(r){return r.status==='pending';});
+    var ib=$('inboxBadge'); if(ib){var n=pend.length+pendR.length; ib.textContent=n; ib.classList.toggle('hidden',n===0);}
+    var list=$('inboxList'); if(list){
+      var items=pend.map(function(s){return '<div class="inbox-item"><div><b>⏳ '+esc(s.name)+'</b><br><span class="muted small">'+esc(s.email)+' · approval pending</span></div><button class="btn btn-emerald btn-sm" data-goto="students">Approve korte jao</button></div>';})
+        .concat(pendR.map(function(r){return '<div class="inbox-item"><div><b>🎁 Redeem request</b><br><span class="muted small">'+fmt(r.coins)+' coin</span></div><button class="btn btn-outline btn-sm" data-goto="redeems">Review</button></div>';}));
+      list.innerHTML=items.length?items.join(''):'<div class="card">📭 Inbox faka — kono pending kaj nai.</div>';
+      list.querySelectorAll('[data-goto]').forEach(function(b){b.addEventListener('click',function(){gotoPage(b.dataset.goto);});});
+    }
   }
 
   /* ================= Batches ================= */
